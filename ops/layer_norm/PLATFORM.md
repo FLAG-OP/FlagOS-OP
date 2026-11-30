@@ -25,3 +25,14 @@
   （成对委托依据, 三 dtype）; C2 引擎双跑 token 逐位一致
   （tiny-GPT-2 引擎前向 95 次命中, nn.LayerNorm 自然消费）。
 - **边界**: 生产注册仍 AutogradCUDA; 基键口径仅 C2 注入子进程。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 环境锁定/用卡同上; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（grad/no_grad/直调命中; inference_mode 零命中 #19.3） |
+| redispatch 键 | 后端键 CUDA → 组合分解 → 厂商 native_layer_norm |
+| 原生精度 | fp16 3.7e-4 / bf16 2.1e-3 / fp32 1.1e-7（含三向梯度） |
+| 数值边界 | 厂商单遍方差在 \|mean\|>>std 失稳（fp16 c=1000 偏移 rel 8.3e-2 / fp32 3.6e-2; fp32 近常量行 rstd 误差 47）→ `LN_P800_STABLE=1` opt-in 两遍 fp32 稳定路径（默认仍原生, 避免数据依赖分支的每调同步） |
+| 安装版 FlagGems | LN 反向 INVALID PARAMETER（error 1）; c=1000 偏移 rel 9.5e-1; mean/rstd 契约不同（(M,)+输入 dtype vs 原生 (N,1)+fp32）→ 不路由 |

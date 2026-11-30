@@ -101,6 +101,24 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
             env[var] = str(Path(count_dir) / op)
         for k, v in (extra_env or {}).items():
             env[k] = v
+    else:
+        # 基线隔离（审阅 2026-12-03 第 2 点）: 显式关闭注入——父进程已设
+        # FLAGOS_A1_ATEN_INJECT=1 时基线子进程不得继承（否则基线也载入
+        # 注入, 零注入口径失真）。注入类变量逐个清除; 计数文件仍指向
+        # 基线目录——「基线零命中」由实测（文件缺席）记录, 非假设。
+        for var in ("FLAGOS_A1_ATEN_INJECT", "FLAGOS_TEMPLATES_ROOT",
+                    "A1_DISPATCH_KEY", "FLAGOS_C2_COUNT_DIR",
+                    "A1_SDPA_GRADPROBE", "A1_SDPA_MATH_IMPL",
+                    "A1_SDPA_CONSUMER", "A1_SDPA_EVIDENCE_FILE",
+                    *COUNT_ENV.values()):
+            env.pop(var, None)
+        base_dir = Path(count_dir) / "base"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        for op, var in COUNT_ENV.items():
+            env[var] = str(base_dir / op)
+        for k, v in (extra_env or {}).items():
+            if not k.startswith("FLAGOS_A1"):
+                env[k] = v
     cmd = [sys.executable, str(HERE / "_aten_runner.py"), str(out_json), model]
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT))
     return json.loads(Path(out_json).read_text())
@@ -183,6 +201,9 @@ def run_real_vllm(profile) -> dict:
         inj = _run(model, out_inj, inject=True, count_dir=count_dir,
                     dispatch_key=dispatch_key, extra_env=extra_env)
         counts = _agg_counts(count_dir)
+        # 两组计数都在临时目录退出前聚合（审阅 2026-12-05 第 1 点: 此前 base_counts
+        # 在 with 块外读取——目录已删, 永远得到 {}）
+        base_counts = _agg_counts(str(Path(count_dir) / "base"))
         sdpa = _agg_sdpa_evidence(count_dir, inj)
         # 原始命中记录（按 PID 拆分, 含 hit_times——评审 2026-11-30:
         # 生成/探针窗口分开归因; 原始记录随证据归档）
@@ -218,12 +239,19 @@ def run_real_vllm(profile) -> dict:
         probe["all_match"] = all(probe["bitwise_match"].values())
     total = sum(v for k, v in counts.items() if "." not in k
                 and not k.count("_hits_"))
+    # 基线实测计数: 与注入侧 counter 分列; 基线命中 > 0 = 注入泄漏
+    # → 验收失败（审阅 2026-12-05 第 1 点: 空字典也通过的测试检不出泄漏）
+    base_contaminated = any(
+        isinstance(v, (int, float)) and v > 0 for v in base_counts.values())
+    ok = bool(match and total > 0 and not base_contaminated)
     return {
-        "ok": bool(match and total > 0),
+        "ok": ok,
         "engine": "vllm",
         "profile": profile.name,
         "model": model,
         "output_match": match,
+        "baseline_counts": base_counts,
+        "baseline_zero_injection": not base_contaminated,
         "counts": counts,
         "total_calls": total,
         "probe": probe,

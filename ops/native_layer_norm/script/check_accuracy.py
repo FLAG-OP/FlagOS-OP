@@ -31,10 +31,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
     args = ap.parse_args()
 
     if args.impl == "native":
-        fwd = _load("impl_mod", "kernel/thead_ppu.py").native_layer_norm_ppu
+        import sys as _sys
+
+        _sys.path.insert(0, str(HERE))
+        _sys.path.insert(0, str(HERE.parent.parent))
+        from _profile import load_profile
+        from kernel import platform as pf
+        backend = pf.get_backend(load_profile(args.profile).name)
+        fwd = backend.native_layer_norm
     else:
         fwd = _load("torch_mod", "kernel/torch_level.py").native_layer_norm_torch
 

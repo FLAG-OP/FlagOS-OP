@@ -32,12 +32,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
     args = ap.parse_args()
 
+    import sys as _sys
+    _sys.path.insert(0, str(HERE))
+    _sys.path.insert(0, str(HERE.parent.parent))
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.get_backend(load_profile(args.profile).name)
     ref_mod = _load("linear_reference", "reference.py")
     if args.impl == "native":
-        impl_mod = _load("linear_ppu", "kernel/thead_ppu.py")
-        fwd = impl_mod.linear_ppu
+        fwd = backend.linear
     else:
         impl_mod = _load("linear_torch", "kernel/torch_level.py")
         fwd = impl_mod.linear_torch

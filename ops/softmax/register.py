@@ -14,6 +14,7 @@
 # 调用计数: pid 分片文件（docs/testing.md「pid 分片」）。
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 
@@ -24,6 +25,20 @@ _COUNT_BASE = os.environ.get("A1_SOFTMAX_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
+
+_KERNEL = None          # 注册时绑定的平台 backend 模块（中性 API）
+_PLATFORM = None
+
+def _load_kernel():
+    """_KERNEL 未注册时的兜底（单元测试直调 backward 场景 → thead 模块）。"""
+    if _KERNEL is not None:
+        return _KERNEL
+    try:
+        from .kernel import thead_ppu as _m
+    except ImportError:
+        from kernel import thead_ppu as _m
+    return _m
+
 
 
 def _bump() -> None:
@@ -40,34 +55,67 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
-_BACKENDS = {"thead-ppu": "thead_ppu"}
+try:  # 包态: ops.softmax.kernel.*
+    from .kernel import platform as _platform_mod
+    from .kernel import p800_kunlunxin as _p800
+    from .kernel import thead_ppu as _thead
+except ImportError:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
+    from kernel import platform as _platform_mod
+    from kernel import p800_kunlunxin as _p800
+    from kernel import thead_ppu as _thead
+
+_BACKENDS = {"thead-ppu": _thead, "p800-kunlunxin": _p800}
+
+# AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
+# 栈身份进程内不变（T1 教训: 无缓存的 find_spec 路由 80-100µs/调用）。
+_CUDA_IMPL = None
+
+
+def _cuda_backend():
+    global _CUDA_IMPL
+    if _CUDA_IMPL is not None:
+        return _CUDA_IMPL
+    if importlib.util.find_spec("torch_xmlir") is not None:
+        try:
+            import torch_xmlir  # noqa: F401
+
+            _CUDA_IMPL = _p800
+            return _CUDA_IMPL
+        except Exception:
+            pass
+    if _thead._has_ppu_stack():
+        _CUDA_IMPL = _thead
+        return _CUDA_IMPL
+    raise RuntimeError(
+        "AutogradCUDA/CUDA 需要 torch_xmlir（P800）或 PPU 栈（thead），"
+        "当前环境两者皆无（或显式传 platform=）")
 
 
 def _backend_for(dispatch_key: str | None, platform=None):
     if platform is not None:
         if platform not in _BACKENDS:
             raise RuntimeError(
-                f"未知 platform={platform!r}; 已支持: {list(_BACKENDS)}")
+                f"未知 platform={platform!r}; 已支持: {sorted(_BACKENDS)}")
         return _BACKENDS[platform]
     if dispatch_key in ("AutogradCUDA", "CUDA"):
-        return "thead_ppu"
+        return _cuda_backend()
     raise RuntimeError(
         f"未知 dispatch_key={dispatch_key!r}; 已支持: AutogradCUDA/CUDA"
         "（或显式传 platform）")
 
 
-def _probe_ok(backend: str) -> bool:
-    if backend != "thead_ppu":
-        return False
+def _probe_ok(backend) -> bool:
     if not torch.cuda.is_available():
         return False
-    try:
-        return any(
-            "PPU" in torch.cuda.get_device_name(i)
-            for i in range(torch.cuda.device_count())
-        )
-    except Exception:
-        return False
+    if backend is _p800:
+        return _p800._has_kunlunxin_stack()
+    if backend is _thead:
+        try:
+            return any("PPU" in torch.cuda.get_device_name(i)
+                       for i in range(torch.cuda.device_count()))
+        except Exception:
+            return False
+    return False
 
 
 class _SoftmaxFn(torch.autograd.Function):
@@ -82,11 +130,7 @@ class _SoftmaxFn(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, self, dim, dtype):
-        try:
-            from .kernel.thead_ppu import softmax_ppu
-        except ImportError:
-            from kernel.thead_ppu import softmax_ppu
-        out = softmax_ppu(self, dim, dtype)
+        out = _load_kernel().softmax(self, dim, dtype)
         ctx.dim = dim
         ctx.self_dtype = self.dtype
         ctx.save_for_backward(out)
@@ -113,7 +157,7 @@ def softmax_aten(self, dim, dtype=None):
         from .kernel.thead_ppu import softmax_ppu
     except ImportError:
         from kernel.thead_ppu import softmax_ppu
-    return softmax_ppu(self, dim, dtype)
+    return _load_kernel().softmax(self, dim, dtype)
 
 
 def softmax_direct_aten(self, dim, dtype=None):
@@ -122,6 +166,10 @@ def softmax_direct_aten(self, dim, dtype=None):
     基键口径同——仅用于 C2 注入子进程, 生产注册仍 AutogradCUDA）。"""
     _bump()
     try:
+        if _PLATFORM == "p800-kunlunxin":
+            # 审阅 2026-12-03 第 1 点: 直调入口跟随选中的后端
+            from .kernel.p800_kunlunxin import softmax_p800_direct
+            return softmax_p800_direct(self, dim, dtype)
         from .kernel.thead_ppu import softmax_ppu_direct
     except ImportError:
         from kernel.thead_ppu import softmax_ppu_direct
@@ -133,7 +181,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
                 platform=None) -> torch.library.Library:
     """注册 softmax 到 aten；Library 必须保持引用（thead 范式:
     AutogradCUDA + 解析反向, 理由同 ops/native_layer_norm/register.py）。"""
-    global _LIB
+    global _LIB, _KERNEL, _PLATFORM
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
         raise RuntimeError(
@@ -142,6 +190,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     base_fn = softmax_direct_aten if dispatch_key == "CUDA" \
         else softmax_aten
     fn = base_fn
+    _KERNEL, _PLATFORM = backend, backend.PLATFORM
     if counter is not None:
         def fn(*args, **kwargs):
             counter["n"] = counter.get("n", 0) + 1
@@ -153,6 +202,3 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     # （op 层"未被拦截"实证）。
     _LIB.impl("softmax.int", fn, dispatch_key)
     return _LIB
-
-
-register = register_a1

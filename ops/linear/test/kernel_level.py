@@ -41,7 +41,8 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import linear_ppu
+    from kernel.platform import get_backend
+    backend = get_backend(profile.name)
     from kernel.torch_level import linear_torch
     from reference import linear_reference
 
@@ -67,7 +68,7 @@ def run(profile):
             for bias_on in (True, False):
                 b = (torch.randn(n_out, dtype=torch.float32,
                                  device=dev) * 0.05).to(dt) if bias_on else None
-                got = linear_ppu(x, w, b)
+                got = backend.linear(x, w, b)
                 exp = linear_reference(x, w, b)
                 assert got.shape == exp.shape, f"{bshape}->{n_out} shape"
                 err = _relerr(got, exp)
@@ -81,9 +82,9 @@ def run(profile):
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 256, dtype=torch.float16, device=dev)
     w = torch.randn(128, 256, dtype=torch.float16, device=dev) * 0.05
-    o1 = linear_ppu(x, w)
-    assert torch.equal(o1, linear_ppu(x, w)), "同输入两次调用不一致"
-    assert not torch.equal(o1, linear_ppu(x + 1, w)), \
+    o1 = backend.linear(x, w)
+    assert torch.equal(o1, backend.linear(x, w)), "同输入两次调用不一致"
+    assert not torch.equal(o1, backend.linear(x + 1, w)), \
         "输出不随输入变化（疑似静默 no-op）"
 
     # 3) 梯度链路: autograd 经原生节点（注册后场景在 op 层验证）
@@ -91,7 +92,7 @@ def run(profile):
                      requires_grad=True)
     wg = torch.randn(64, 128, dtype=torch.float32, device=dev,
                      requires_grad=True)
-    y = linear_ppu(xg, wg)
+    y = backend.linear(xg, wg)
     y.sum().backward()
     assert xg.grad is not None and wg.grad is not None, "梯度缺失"
     assert torch.isfinite(xg.grad).all() and torch.isfinite(wg.grad).all()
@@ -99,7 +100,7 @@ def run(profile):
     # 4) 性能: 短采样（≤100 次），典型 Transformer linear 形态
     x = torch.randn(4096, 4096, dtype=torch.float16, device=dev)
     w = torch.randn(4096, 4096, dtype=torch.float16, device=dev) * 0.02
-    t_ms = _bench(lambda: linear_ppu(x, w), dev)
+    t_ms = _bench(lambda: backend.linear(x, w), dev)
     flops = 2 * 4096 * 4096 * 4096
     native_t = _bench(lambda: torch.nn.functional.linear(x, w), dev)
 
@@ -119,8 +120,9 @@ def perf_cases(profile):
                         device=p.torch_device)
         w = torch.randn(4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 0.02
-        from kernel.thead_ppu import linear_ppu
-        return lambda: linear_ppu(x, w)
+        from kernel.platform import get_backend
+        backend = get_backend(p.name)
+        return lambda: backend.linear(x, w)
 
     def tflops(t):
         return {"TFLOPS": 2 * 4096 ** 3 / t / 1e9}
