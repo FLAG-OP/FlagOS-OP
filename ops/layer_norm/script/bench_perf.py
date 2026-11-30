@@ -41,12 +41,21 @@ def _bench(fn, warmup=20, iters=100):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
+
+    import sys as _sys
+    _sys.path.insert(0, str(HERE))
+    _sys.path.insert(0, str(HERE.parent.parent))
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.get_backend(load_profile(args.profile).name)
     dev = torch.device(args.device)
     torch.cuda.set_device(dev)
 
-    ppu_mod = _load("ppu_mod", "kernel/thead_ppu.py")
+    backend = pf.get_backend(load_profile(args.profile).name)
     ref_mod = _load("ref_mod", "reference.py")
 
     rows = []
@@ -58,7 +67,7 @@ def main() -> int:
             nshape = (case["hidden"],)
             native = torch.nn.functional.layer_norm(x, nshape, w, b, 1e-5)
             impls = {
-                "native_impl": lambda: ppu_mod.layer_norm_ppu(x, nshape, w, b, 1e-5),
+                "native_impl": lambda: backend.layer_norm(x, nshape, w, b, 1e-5),
                 "native_direct": lambda: torch.nn.functional.layer_norm(
                     x, nshape, w, b, 1e-5),
                 "reference": lambda: ref_mod.layer_norm_reference(x, nshape, w, b, 1e-5),
