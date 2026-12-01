@@ -1,10 +1,18 @@
 """sdpa_math MLU590 (Cambricon) fast path: vendor fused overrideable + exact-P.
 
-实测结论（torch_mlu 1.34.1 / Neuware 4.7.6 / Driver 6.2.29）:
+实测结论（torch_mlu 1.33.1+torch2.11.0 / CNRT 7.7.2 / CNNL 2.2.14 /
+Driver 6.5.52）:
   - _scaled_dot_product_fused_attention_overrideable 返回 9-tuple，
-    [0]=O, [1]=LSE(shape=(B,Hq,Sq), dtype=fp32)，实测无 pad
-    (Sq=100 时 last dim=100)。
-  - LSE 语义 = 标准 logsumexp: P = exp(scale·QKᵀ − LSE)，max_abs_err≈1.2e-4。
+    [0]=O, [1]=LSE(shape=(B,Hq,Sq), dtype=fp32)，实测无 pad。
+  - LSE 语义 = 标准 logsumexp: P = exp(scale·QKᵀ + bias − LSE)。
+    分子必须加回与 vendor 调用一致的 additive bias，否则 P 行和 ≠ 1
+    （评审 P1-1 最小复现）。
+  - 半精度 QK 必须先升 FP32 再 matmul；FP16 下 D=64、q=k=40 时
+    未缩放 QK=102400 超 FP16 上限，先溢出再转 FP32 无法恢复
+    （评审 P1-2 最小复现）。
+  - qk_scale 必须 ∈ (0, 1]：scale > 1 时 vendor 报
+    "qk_scale value 8 is not in valid range (0, 1]"，内部返回 inf；
+    _fast_eligible 在入口拒绝，fallback 到 torch_level。
   - schema: (q,k,v, attn_bias=None, dropout_p=0., is_causal=False,
              return_debug_mask=False, *, scale=None)，无 enable_gqa。
 
@@ -144,23 +152,32 @@ def _fast_eligible(query, key, value, attn_mask, dropout_p, is_causal,
         if not (attn_mask.dtype == torch.bool
                 or attn_mask.dtype.is_floating_point):
             return False
-    if isinstance(scale, torch.Tensor):
+    # CNNL fused overrideable 的 qk_scale 必须 ∈ (0, 1]（实测报错：
+    # "qk_scale value 8 is not in valid range (0, 1]"）。scale > 1 时
+    # fallback 到 torch_level，避免 vendor 内部报错后返回 inf，触发
+    # _materialize_p 的残留 inf 检查。
+    if scale is not None:
         try:
-            float(scale)
+            s = float(scale)
         except Exception:
+            return False
+        if not (0.0 < s <= 1.0):
             return False
     return True
 
 
-def _materialize_p(query, key, lse, is_causal, scale, attn_mask=None):
+def _materialize_p(query, key, lse, is_causal, scale, bias=None):
     """P = exp(scale·QKᵀ − LSE)，fp32 中间计算，mask/causal 显式置 0。"""
     sq = query.shape[-2]
     # 实测无 pad；防御性切片，兼容未来 vendor 变更
     if lse.shape[-1] > sq:
         lse = lse[..., :sq]
 
-    scores = torch.matmul(query, key.transpose(-1, -2)).float()
-    scores = scores * scale - lse.unsqueeze(-1)
+    scores = torch.matmul(query.float(), key.float().transpose(-1, -2))
+    scores = scores * scale
+    if bias is not None:
+        scores = scores + bias.float()
+    scores = scores - lse.float().unsqueeze(-1)
     P = scores.exp()
 
     if is_causal:
@@ -168,14 +185,13 @@ def _materialize_p(query, key, lse, is_causal, scale, attn_mask=None):
         causal = torch.ones((sq, skv), dtype=torch.bool,
                             device=P.device).tril()
         P = P.masked_fill(~causal, 0.0)
-    if attn_mask is not None:
-        if attn_mask.dtype == torch.bool:
-            P = P.masked_fill(~attn_mask, 0.0)
-        else:
-            P = P.masked_fill(torch.isneginf(attn_mask), 0.0)
 
     # 全遮蔽行 exp(-inf - (-inf)) = NaN → 归 0（aten math 语义）
-    P = torch.nan_to_num(P, nan=0.0, posinf=0.0, neginf=0.0)
+    P = torch.where(torch.isnan(P), torch.zeros_like(P), P)
+    if not torch.isfinite(P).all():
+        raise RuntimeError(
+            "P 中出现非有限值（inf）；bias=-inf 位置应为 0，"
+            "有限位置不应溢出。请检查 QK 溢出或 mask 语义。")
     return P.to(query.dtype)
 
 
@@ -276,7 +292,7 @@ def sdpa_math_mlu590_fast(
     output, lse = r[0], r[1]
 
     probs = _materialize_p(
-        query_exp, key_exp, lse, is_causal, actual_scale, attn_mask=attn_mask,
+        query_exp, key_exp, lse, is_causal, actual_scale, bias=bias,
     )
     output = _restore_full_mask_zero(
         query_exp, key_exp, output, attn_mask, is_causal,
