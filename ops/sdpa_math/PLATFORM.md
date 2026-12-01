@@ -126,7 +126,9 @@ vendor O/LSE + exact-P 补偿，新增 `kernel/mlu590_fast_level.py`。
 | fp32 / dropout_p>0 | 回退 torch_level（fast path 只承接半精度、dropout=0） |
 | direct requires_grad | 按设计 fallback torch_level（A1 forward 在 no_grad 下才走 fast path，backward 用数学实现） |
 | P 行和容差 | fp16 1e-3 / bf16 5e-3；overflow 场景放宽到 fp16 5e-3 / bf16 1e-2（score−LSE 的 FP32 大数相消带来 ~2e-3 偏差，浮点减法固有精度，不是 P1-2 回归） |
-| 性能 | `reports/perf_fp16_mlu590.json`：fast path vs native math speedup **0.577–0.718×（自研更慢，如实保留）**。启用边界：fp16/bf16、dropout=0、scale∈(0,1]、causal 方阵、无 fp32 mask；其余回退 torch_level |
+| 性能（中央基线） | `perf/baselines/cambricon.json`：`ops.sdpa_math.mlu590` 2.021 ms vs `ops.sdpa_math.native` 1.066 ms = **0.527×**（独立子进程，单形状 S=1024 D=128 causal）；门禁 FAIL 0 · WARN 0 · NEW 0 |
+| 性能（6 形状参考） | `reports/perf_fp16_mlu590.json`：**0.41–0.44×**（同进程混跑 6 形状，有分配器污染 known-issues #10，仅作参考、不作门禁；修复前 0.577–0.718×） |
+| 启用边界 | fp16/bf16、dropout=0、scale∈(0,1]、causal 方阵、无 fp32 mask；其余回退 torch_level |
 | 性能优化方向 | 当前慢因：`_materialize_p` 的 FP32 matmul + 逐元素 exp 未融合进 vendor kernel。方向：P 物化并入 vendor kernel 后处理，或用 Triton 写 fused PV（参考 p800_custom_triton 实验结论，MLU 待验证） |
 | 跨层一致性缺证 | 容器无 vLLM runtime（锁文件 `quirks.no_vllm_runtime=true`），框架层入口跳过。op 层拦截 + 注册=直调逐位覆盖 |
 
