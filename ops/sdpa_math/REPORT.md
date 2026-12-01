@@ -53,20 +53,19 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | 一键三层 | `python3 example.py ascend910` / `cpu` / `p800-kunlunxin` / `thead-ppu` / `mlu590` | ☑ 全绿（52+21+8/9 项） | — |
 | kernel 层 | `test/kernel_level.py` | ☑ 52 组 ×4 profile，哨兵/dropout/错误路径全过 | [reports/accuracy.md](reports/accuracy.md) |
 | 框架层 | `test/op_level.py` | ☑ 22 项（ascend）/ 41 项（mlu590）：四模式拦截、注册=直调（逐位）、P800 fused backward、6 组 gradcheck、F.sdpa(MATH) 拦截 | [reports/test-report.md](reports/test-report.md) |
-| 应用层 | `test/framework_level.py` | ☑ 8-9 项：mini-decoder + 概率图消费者；P800 在 FlagGems 栈内运行；MLU590 logit_linf=0.0, top1=1.0, greedy=1.0 | [reports/test-report.md](reports/test-report.md) |
+| 应用层 | `test/framework_level.py` | ☑ 8-9 项：mini-decoder + 概率图消费者；P800/MLU590 均在 FlagGems 栈内运行（`flag_gems.only_enable(['gelu'])`）；MLU590 logit_linf=0.0, top1=1.0, greedy=1.0 | [reports/test-report.md](reports/test-report.md) |
 | 黄金回归 | `gen_golden.py` + `check_accuracy.py` | ☑ **175/175**（六实现，含 MLU590）；原生对照 **131/131**（44 bool 跳过） | [reports/accuracy.md](reports/accuracy.md) |
-| 性能 | `script/bench_perf.py`（含 `--register`） | ☑ NPU 1.16-2.03x；CPU 1.05-1.40x；P800 1.46-2.21x；thead **2.38x** native composite；**MLU590 0.577–0.718x（自研更慢）** | [reports/performance.md](reports/performance.md) |
+| 性能 | `script/bench_perf.py`（含 `--register`） | ☑ NPU 1.16-2.03x；CPU 1.05-1.40x；P800 1.46-2.21x；thead **2.38x** native composite；**MLU590 中央基线 0.527x（`perf/baselines/cambricon.json`）/ 6 形状同进程参考 0.41–0.44x（自研更慢）** | [reports/performance.md](reports/performance.md) |
 | 语义证据 | `probes/native_semantics.py` | ☑ 6 节全过（两 profile） | [reports/development.md](reports/development.md) |
 | perf 门禁 | `common/perf_registry.py` → `scripts/perf_run.py --pattern sdpa_math` | ☑ 已登记 `ops.sdpa_math`（含 thead-ppu） | [reports/performance.md](reports/performance.md) |
 | P800 | `python3 example.py p800-kunlunxin` | ☑ kernel 52 · 黄金 175/175 · A1 22 · FlagGems 应用层 9 | [reports/perf_p800-kunlunxin.json](reports/perf_p800-kunlunxin.json) |
 | thead-ppu | `python3 example.py thead-ppu` | ☑ kernel 52 · tail 47 · 黄金 175/175 · A1 21 · framework 8 · perf gate OK | [reports/thead-ppu.md](reports/thead-ppu.md) |
-| MLU590 | `python3 example.py mlu590` | ☑ kernel 52 · 黄金 175/175 · A1 41 · framework 8 · P1-1/P1-2 最小复现 4/4 + 8/8 | [reports/mlu590.md](reports/mlu590.md) |
+| MLU590 | `python3 example.py mlu590` | ☑ kernel 52 · 黄金 175/175 · A1 41 · framework 9（含 FlagOS 栈内 `flag_gems.only_enable(['gelu'])`）· P1-1/P1-2 最小复现 4/4 + 8/8 | [reports/mlu590.md](reports/mlu590.md) |
 | FlagOS E2E | `python3 script/e2e_flagos.py --device cuda:1` | ☑ 4 层 mini-LLM · forward/backward/generate · A1 拦截 856 | [reports/e2e_flagos_p800-kunlunxin.json](reports/e2e_flagos_p800-kunlunxin.json) |
 | **真实 vLLM C2** | `python3 script/e2e_vllm_c2.py --model ... --model-impl transformers` | ☑ EngineCore 内 MATH 路径命中 20 · token 与同路径基线一致 · profile `thead-ppu-c2` | [reports/e2e_vllm_c2_thead-ppu-c2.json](reports/e2e_vllm_c2_thead-ppu-c2.json) · [reports/thead-ppu-c2.md](reports/thead-ppu-c2.md) |
 | **真实 vLLM C2（p800 5.0，2026-10-29）** | `tests/framework_level/test_a1_aten_ops.py`（`FLAGOS_A1_OPS=embedding,sdpa_math`） | ☑ 1 passed；等价消费者（真实 prefill 注意力→A1 private math）命中 9（真实消费 8）· 注入前后 token 逐位一致 · 概率图行和偏差 9.9e-3 · 梯度 probe 对 CPU fp64 参照 max_abs≤0.016（issue #39，4.2 侧待复验） | [evidence json](../../tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json) · [框架级 README](../../tests/framework_level/README.md) |
 | **真实 vLLM C2（ascend910，2026-10-31）** | `ops/sdpa_math/script/c2_real_vllm_ascend.py --mode accept`（profile `ascend910-c2-vllm`） | ☑ 同路径三跑 token 6/6 位级一致 · MATH 路径命中 2880 · prompt logprob max\|Δ\|=0.17 nats · 性能比 1.06 OK · **验收状态 complete-pending-review（证据已采集、待审阅，不写「C2 成立」）** | [reports/c2_ascend910.md](reports/c2_ascend910.md) · [acceptance_redecide.json](reports/c2_ascend910/acceptance_redecide.json) |
-| **MLU590 真实 vLLM** | — | **未完成**：容器无 vLLM runtime（锁文件 `quirks.no_vllm_runtime=true`），mini consumer 已过、真实引擎待补 | — |
-
+| **MLU590 真实 vLLM** | — | **未完成**：`python3 -c "import vllm"` 返回 `ModuleNotFoundError`，`pip list` 无 vllm/vllm_fl，锁文件 `notes` 记录“本环境未安装 vLLM”。**FlagOS 栈内 mini consumer 已通过**（framework_level cases 9，含 `flag_gems.only_enable(['gelu'])`），真实引擎 baseline/injected 待补 | — |
 ## 关键数字
 
 | 指标 | 值 | 对照 |
@@ -106,9 +105,9 @@ P 分子）与 P1-2（QK 升 FP32 再 matmul）已修复并在实机验证。
    同进程参考），自研更慢**：慢因是 `_materialize_p` 的 FP32 matmul +
    逐元素 exp 未融合进 vendor kernel。P1-2 修复把 QK matmul 从半精度
    升到 FP32，是保证正确性的必要代价；修复前为 0.577–0.718×。数值慢本身
-   不等于结果无效——fast path 保留了 `(O, P)`双输出契约；性能优化（P 物
-   化并入 vendor kernel 后处理、Tritonfused PV）是下一阶段的事。
-6. **MLU590 真实 vLLM 未验证**：容器无 runtime，mini consumer 已过，
+   不等于结果无效——fast path 保留了 `(O, P)` 双输出契约；性能优化（P 物化
+   并入 vendor kernel 后处理、Triton fused PV）是下一阶段的事。
+5. **MLU590 真实 vLLM 未验证**：容器无 runtime，mini consumer 已过，
    不以 mini consumer 宣称完整交付。
 
 ## 交付物清单
