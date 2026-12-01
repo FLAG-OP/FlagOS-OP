@@ -78,7 +78,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | A1 包装开销 | 1k D64 直调 0.515ms → A1 0.555ms；decode 直调 0.217ms → A1 0.295ms（≈0.078ms） | 1k 仍 1.13x 于原生；decode A1 0.86x（小形状包装占比高） |
 | P800 fp16 | direct **1.46-2.21x** native；A1 **1.31-2.17x** | 同为返回 out+P 的公平口径 |
 | thead-ppu fp16 | direct **2.38x** native composite（0.328 vs 0.782ms）；A1 ~1.00x（注册后 native 即本实现） | 同为返回 out+P；native 列为未注册 composite |
-| **MLU590 fp16** | **0.577–0.718x** native math（6 形状）；**自研更慢，如实保留** | 同为返回 out+P；慢因与优化方向见 `PLATFORM.md §3b` |
+| **MLU590 fp16** | 中央基线 **0.527x**（2.021 vs 1.066 ms，单形状 S=1024 D=128 causal，独立子进程）；6 形状同进程参考 **0.41–0.44x**；**自研更慢，如实保留** | 同为返回 out+P；慢因与优化方向见 `PLATFORM.md §3b` |
 | P800 no-P 参考 | exact-contract math 比 `F.sdpa` 慢 **1.98-4.46x** | **非同输出契约**：`F.sdpa` 不返回/物化 P，只作融合上限参考 |
 | A100 绝对性能（外部参照） | 同契约 private-math 未测；非等价 no-P 口径下 P800 vendor efficient 为 A100·FA2 的 **36-53%** | 论文读数、非同机复测；不能折算成 exact-P 加速比 |
 | FlagOS E2E | forward **1.07x**；train-out **1.45x**；train+probs **1.48x**；generate **1.09x** | fused backward off/on **1.45-1.50x**，覆盖 dO+dP |
@@ -102,12 +102,13 @@ P 分子）与 P1-2（QK 升 FP32 再 matmul）已修复并在实机验证。
    的 A1 小形状为 1.31-1.53x。
 3. `dropout_p>0` 且走 A1 路径时，`out=(P)@V` 用 ATen matmul 而非
    fused PV（dropout 不是本算子的性能路径，`register.py` 已注明）。
-4. **MLU590 fast path speedup 0.577–0.718×（自研更慢）**：慢因是
-   `_materialize_p` 的 FP32 matmul + 逐元素 exp 未融合进 vendor kernel。
-   数值慢本身不等于结果无效——fast path 保留了 `(O, P)` 双输出契约；
-   性能优化（P 物化并入 vendor kernel 后处理、Triton fused PV）是下一
-   阶段的事。
-5. **MLU590 真实 vLLM 未验证**：容器无 runtime，mini consumer 已过，
+4. **MLU590 fast path speedup 0.527×（中央基线）/ 0.41–0.44×（6 形状
+   同进程参考），自研更慢**：慢因是 `_materialize_p` 的 FP32 matmul +
+   逐元素 exp 未融合进 vendor kernel。P1-2 修复把 QK matmul 从半精度
+   升到 FP32，是保证正确性的必要代价；修复前为 0.577–0.718×。数值慢本身
+   不等于结果无效——fast path 保留了 `(O, P)`双输出契约；性能优化（P 物
+   化并入 vendor kernel 后处理、Tritonfused PV）是下一阶段的事。
+6. **MLU590 真实 vLLM 未验证**：容器无 runtime，mini consumer 已过，
    不以 mini consumer 宣称完整交付。
 
 ## 交付物清单
