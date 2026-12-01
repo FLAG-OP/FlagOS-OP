@@ -83,6 +83,7 @@ catalog 当前建模六个厂商平台家族：
 生成页按 `rank` 输出分组。现有分类不能准确描述新算子时，应新增分组，
 不要把未来算子硬塞进语义不清的组。
 
+<a id="operators"></a>
 ### `operators`
 
 每个算子记录：
@@ -137,8 +138,8 @@ foundation 算子还需要顶层 `route`，除非每个平台条目单独声明 
 - **C2**：真实引擎端到端调用与输出结论——必须给出
   `evidence_basis`、仓库内 `evidence_paths`，并按 profile 记录
   `report`（结构化 JSON 报告须声明相同 `profile` 与通过状态）。
-  C2 只按已实测消费点的 profile 标注；「注册进引擎但未被调用」
-  停在 C1。
+  未观察到业务阶段命中时，按实际记录填报：有真实引擎双跑和默认路由未命中的证据可登记
+  C2-routing-boundary；只有最小消费者命中与对拍时登记 C1。
 
 `evidence`（operator 顶层）是各 `platforms.<family>.evidence[]` 逐 profile
 记录的**派生汇总**（最高等级），门禁校验二者一致；单个 family 下多个
@@ -342,14 +343,22 @@ ops/<operator>/MERGE.md
 校验器要求 `ops/` 下每个目录都出现在 catalog 中，防止新算子合入后没有
 库存索引记录。
 
+<a id="existing-platform"></a>
 ## 新增平台实现
 
-1. 新增 `configs/devices/<profile>.yaml`。
-2. 把 profile 加入厂商家族的 `current_profiles`。
-3. 只有当首个算子的实现和验证合入后，才把家族从 `planned` 改为 `partial`。
-4. 在对应算子的 `platforms` 中登记该家族。
+1. 复用已有算子目录及适用的 `configs/devices/<profile>.yaml`；只有缺少
+   适用配置时才按[设备接入](device-profiles.md)新增 profile 和环境锁，
+   并把新 profile 加入厂商家族的 `current_profiles`。
+2. 完成该平台实现，按该 profile 运行算子的 kernel、op、framework/application
+   测试，补齐 golden、性能对照及报告；中央 `run.py` 不自动发现独立算子测试。
+3. 在对应算子的 `platforms.<family>` 中登记 profile、实现和独立的
+   `evidence[]` 记录，更新顶层证据汇总；C2 与 C2-routing-boundary 按上文
+   要求绑定报告，不能继承其他平台或同硬件不同软件栈的等级。
+4. 只有当首个算子的实现和验证合入后，才把家族从 `planned` 改为 `partial`。
 5. 更新算子的 `PLATFORM.md`；第二个及后续平台还需维护 `MERGE.md`。
-6. 重新生成 `ops/README.md`。
+6. 从仓库根目录重新生成 `ops/README.md`，运行
+   `python3 scripts/build_ops_index.py --check` 和
+   `python3 scripts/evidence_check.py`；包化检查见[贡献指南](../CONTRIBUTING.md#pre-submit)。
 
 新增厂商家族时，先登记 `planned` 家族和不承诺支持的 roadmap 说明；算子
 条目等到实现和验证落地后再添加。

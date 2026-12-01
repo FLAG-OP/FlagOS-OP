@@ -47,8 +47,10 @@ FLAGFIX-REPR none/forward:   PASS rel_err=2.966e-07 abs_err=3.421e-08 all_zero=F
 FLAGFIX-REPR none/backward:  PASS rel_err=4.384e-06 abs_err=3.576e-08 all_zero=False
 FLAGFIX-REPR tanh/forward:   PASS rel_err=2.016e-07 abs_err=2.602e-08 all_zero=False
 FLAGFIX-REPR tanh/backward:  PASS rel_err=1.894e-06 abs_err=4.221e-08 all_zero=False
-[gelu:triton@cuda:0] flagfix 8/8 数值检查通过（另有 zeroed-gradient 突变自检 detected=True；可表示区 4 项为独立记录）
+[gelu:triton@cuda:0] flagfix 8/8 PASS
 ```
+
+8 个数值检查由原值区 4 项和可表示区 4 项组成，另有置零突变自检。
 
 口径说明: 原值区（|x|≥6.08）fp32 erf 公式饱和, 官方 fp32 语义同为 ±0
 （实测官方 CPU 8/8 全 ±0）——置零在该区与官方不可区分, 以官方语义

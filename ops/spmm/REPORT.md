@@ -24,18 +24,23 @@
 
 - 当前: **C1**（framework 层 mini consumer 基线/注入双跑, 恒等/梯度对拍;
   mini consumer 只能支撑 C1——docs/testing.md 证据等级表）。
-- **C2 补充验证（2026-11-28, thead-ppu-c2 锁定栈 torch 2.11.0）**: 三层
+- **目标镜像复验（2026-11-28, thead-ppu-c2 锁定栈 torch 2.11.0）**: 三层
   全绿复跑（kernel/op/framework 3/3 PASS; baseline_calls=0 /
   injected_calls=10; out_diff 2.2e-8, grad_diff ~1e-11, 2 层 GCN
   consumer）——交付路径在目标镜像大版本（2.10→2.11）下行为一致。
   C2 栈上原生 CSR SpMM 缺口同步复现（隔离探针 C++ abort rc=-6, 原始
-  JSON 见 PR #61 分支 probes/out/thead_dense_p0_probe_full_c2stack_
-  2026-11-28.json）。
-- **C2（Gowalla 真实训练双跑）**: 待训练环境。执行清单见
-  [gowalla-c2-runbook.md](reports/gowalla-c2-runbook.md)（调用点映射/
-  环境/双跑步骤/判卷口径/采集清单; Torch-FL + FlagScale 训练栈不在
-  当前容器——2026-11-28 核实 `torch_fl`/`flagscale` 均缺席）;
-  按验收标准 C2 合并门禁清单执行, 完成前不写「C2 成立」。
+  JSON 见 [目标栈探针](../../probes/out/thead_dense_p0_probe_full_c2stack_2026-11-28.json)）。
+- **算子训练步验收（2026-12-01）已完成**。真武目标栈上使用同一初始权重，
+  比较一次 forward/loss/backward/Adam 更新。loss 相同，梯度相对误差
+  `1.31e-7`，更新量相对误差 `9.54e-4`。完整训练步均值为基线
+  `0.625 ms`、注入 `0.881 ms`，峰值显存 `3.54/4.82 MiB`。
+  计数分段为基线 0、注入更新 1、预热 3、测速 20，均已断言。
+  [原始报告](research/gowalla/train_closure_report.json) 记录采集代码
+  `8200c89`，复现入口见 [训练步说明](research/gowalla/README.md)。
+- **消费方集成仍待开展**。Torch-FL/FlagScale 的完整 Gowalla 训练归后续
+  集成，入口、模型和环境由消费方提供。小训练步支撑算子训练验收和 C1，
+  真实消费方 C2 的命中与输出仍需单独取证。
+  [集成清单](reports/gowalla-c2-runbook.md) 保留已知前置条件和执行步骤。
 
 ## 遗留与边界
 

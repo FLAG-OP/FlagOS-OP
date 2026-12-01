@@ -77,6 +77,15 @@ def _sync(device: Optional[str]) -> None:
     """按设备类型同步；P800(XPU 经 XMLIR 伪装 cuda) 与现有样例口径一致。"""
     if device and device.startswith("cpu"):
         return
+    if device:
+        import torch
+
+        device_type = device.split(":", 1)[0]
+        backend = getattr(torch, device_type, None)
+        if not hasattr(backend, "synchronize"):
+            raise RuntimeError(f"无法同步 {device}，请检查设备后端")
+        backend.synchronize(device)
+        return
     try:
         import torch
         if torch.cuda.is_available():

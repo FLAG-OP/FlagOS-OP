@@ -43,16 +43,18 @@ FlagOS-OP 是一套自定义算子的开发模板库。写一个算子并不难�
 独立算子使用本地硬件别名，完整矩阵的已知限制见[复测页](docs/flaggems5-p800-retest.md)。
 
 ```bash
-DEVICE=<profile名> ./scripts/run_all.sh     # 全矩阵 + 一致性
-python3 run.py --route a1 --level kernel    # 单格
-python3 run.py --list                       # 查看可用设备
-python3 examples/b-fullstack/example.py     # 全链路样例（约 3 分钟）
-cp -r templates/operator ops/my_op/         # ← 新算子从这里开始
-python3 scripts/perf_compare.py --device p800-kunlunxin   # P800 4.2 已有性能基线
-python3 scripts/intake_validate.py --validate-only        # AI 生成算子契约
+python3 run.py --list                                    # 查看可用设备与矩阵
+python3 scripts/intake_validate.py --validate-only        # CPU 契约起步，不加载模型或硬件
 ```
 
+目标设备测试需显式选择适用 profile；命令、环境前置条件和独立算子入口见
+[快速开始](docs/getting-started.md)。
+
 ## 文档
+
+开发新算子从[算子样板](templates/operator/README.md)起步；已有算子增加平台按
+[新增平台实现](docs/operator-catalog.md#existing-platform)走。当前交付范围与 C1/C2
+证据见[算子 / 平台索引](ops/README.md)，设备 profile 存在不代表算子已支持。
 
 完整文档在 [docs/](docs/index.md)，建议阅读顺序:
 
@@ -83,7 +85,7 @@ python3 scripts/intake_validate.py --validate-only        # AI 生成算子契�
 | 分区 | 内容 | 何时进入 |
 |---|---|---|
 | [templates/](templates/) | **算子样板** + 报告模板 | 开发新算子的起点 |
-| [ops/](ops/) | **已开发算子**（样板同构，每个算子一个目录） | 开发完成、验证全绿后进入 |
+| [ops/](ops/) | **已开发算子**（样板同构，每个算子一个目录） | 开发与交付目录，按 profile 查证据 |
 | [configs/](configs/) | 设备 profile · 实测环境锁 · 基座镜像索引 | 接入新平台、核对版本与协作镜像 |
 | [routes/](routes/) + [tests/](tests/) | 三路线正式实现 + 3×3 矩阵测试 | 实现稳定后合入 |
 | [examples/](examples/) | 15 个教学样例（按路线×层级定位） | 学习与对照 |

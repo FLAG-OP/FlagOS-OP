@@ -21,17 +21,15 @@
 当前规范以 `templates/operator/` 为算子目录唯一模板。根目录下两个 `op-*.md`
 模板用于兼容旧报告，不再作为新算子目录的第二套结构。
 
-三类报告各司其职，典型用法是: 开发过程中随手维护**总报告**
-（REPORT.md，一页），数据沉淀进**分册**（reports/，精度和性能各一本，
-脚本可直接生成表格），评审或归档时再写完整的**开发报告**——它叙事
-最全但成本也最高，不必每个算子都写。已填样例见
-[reports/examples](../reports/examples/README.md)。
+新算子在 `REPORT.md` 汇总各 profile 的交付范围，链接 `reports/` 中的开发、测试、
+精度和性能报告。已有算子增加平台时，在原目录补充该平台的命令、结果和适用边界。
+填写示例见[样例报告](../reports/examples/README.md)。
 
 ### 应用证据和状态
 
-报告的应用消费者必须填写以下字段：`consumer_type`、证据等级（C1 mini
-consumer 或 C2 真实引擎）、引擎/版本、profile、commit 和测试日期。C1 只能
-支持目标消费者自身的调用链与输出结论；C2 才能支持指定真实引擎的端到端结论。
+逐 profile 记录消费者类型、框架或引擎版本、commit、日期、命中阶段与输出对拍。
+C1 对应最小消费者。C2 对应真实引擎业务阶段命中。真实引擎已测而默认路由绕开目标算子时，
+登记 C2-routing-boundary 并附运行记录。直接调用的证据记为 C0。见[等级定义](testing.md#framework)。
 
 状态统一使用：
 
@@ -49,13 +47,14 @@ consumer 或 C2 真实引擎）、引擎/版本、profile、commit 和测试日�
 ## 一键生成报告骨架
 
 ```bash
-python3 scripts/gen_report_scaffold.py --op <算子名> --route <a1|a2|b> --device <profile>
-# 产出 reports/<算子>_<profile>_report.md
+python3 scripts/gen_report_scaffold.py --op gelu --route a1 --device thead-ppu
+# 产出 reports/gelu_thead-ppu_report.md
 ```
 
 自动填充:
 - [环境配置](#env)整章（硬件 smi / 软件栈版本 / profile 全文 / 关键环境变量）
-- 9 格矩阵中该路线 3 层的验证状态与耗时（读 `results/`）
+- 9 格矩阵中该路线 3 层的验证状态与耗时（读 `results/`）。这些结果按路线和 profile 保存。
+  给某个算子定级前，须核对其运行记录中的目标实现、实际消费者和输出。
 
 `[手填]` 占位部分: 算子定义 / 实现说明 / 各层明细结论 / 性能数据 /
 风险清单 / 结论。
@@ -90,9 +89,9 @@ Python/PyTorch/vLLM/FlagGems/vllm-plugin-FL/Triton/transformers 版本 ·
 
 ## 与全链路开发的关系
 
-[全链路指南](fullstack-guide.md)的第 6 步即报告收尾——开发完成的
-自然出口。`reports/` 已 gitignore（per-op 生成物不入库），
-`templates/` 入库。
+生成器写入仓库根目录的 `reports/`，生成草稿由 Git 忽略。交付时把核实的结论和证据
+写入对应的 `ops/<算子>/REPORT.md` 与 `ops/<算子>/reports/` 并提交。
+见[全链路指南](fullstack-guide.md)第 6 步。
 
 ---
 
