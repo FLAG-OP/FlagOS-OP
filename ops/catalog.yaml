@@ -191,7 +191,7 @@ operators:
         evidence:
           - profile: mlu590
             level: C1
-            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍（logit_linf=0.0, top1=1.0, greedy=1.0）；容器无 vLLM runtime，真实引擎待补
+            basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍（logit_linf=0.0, top1=1.0, greedy=1.0）；FlagOS 栈内 flag_gems.only_enable(['gelu']) 生效（framework_level cases 8→9），见 reports/mlu590.md §5；容器无 vLLM runtime，真实引擎待补
 
   - name: embedding
     directory: embedding
