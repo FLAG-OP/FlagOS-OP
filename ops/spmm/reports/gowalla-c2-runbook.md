@@ -1,11 +1,14 @@
-# Gowalla 训练链路 C2 runbook（issue #57 验收段）
+# Gowalla 消费方训练集成清单
 
-- 状态: **待训练环境**（本 runbook 即接环境后的执行清单; 2026-11-28 整理）
-- 交付实现: `ops/spmm` index_add 组合实现（fp32 累加）, 注册 `aten::_sparse_mm`
-- 已完成: 实现范围 1-2（调用点映射 + CSR×dense 路径 + 三层测试 + C1）;
-  本文覆盖其余项——真实训练双跑、峰值显存、原始训练日志
+算子交付按小型训练步完成验收。复现入口为
+[minimal_train_closure.py](../research/gowalla/minimal_train_closure.py)，
+[报告](../research/gowalla/train_closure_report.json) 包含同初值更新对照、
+完整训练步耗时、峰值显存和真实命中计数。
 
-## 0. 前置事项（接环境前必须闭环）
+本页保留后续 Torch-FL/FlagScale 消费方集成的准备事项与历史预演记录。
+真实消费方入口和环境就绪后，按下列步骤补充 C2 证据。
+
+## 0. 消费方集成前置事项
 
 | # | 事项 | 依据 |
 |---|---|---|

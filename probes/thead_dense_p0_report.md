@@ -32,7 +32,7 @@ gelu 自研裁定依据: gelu 为逐 elementwise, 不踩 PPU Triton `tl.dot`
 
 **证据挂接（评审 2026-11-26 第 3 点）**: 本节为 2026-11-25 首轮探针
 批次结论（dev 栈, torch 2.10.0），属交付前置裁定；落库证据以各算子
-交付分支（FLAG-OP/FlagOS-OP PR #59 分支 `feat/ppu-dense-p0-55`）为准——
+在 [PR #59](https://github.com/FLAG-OP/FlagOS-OP/pull/59) 合入的交付材料为准。
 逐算子 `ops/<op>/reports/test-report.md`（三层真机输出）、`accuracy.md`
 （黄金判卷）、`perf_*.json`（原始计时）与 `PLATFORM.md`（平台绑定结论
 即下表六条的正式登记）。首轮批次的探针原始 JSON 未随分支入库; 本单
@@ -169,7 +169,7 @@ returncode + stderr 尾部由 `--isolated` 落 JSON `stderr_tail` 字段）
 `sparse_mm` 项在目标镜像**同样复现 C++ abort**
 （`terminate called after throwing an instance of 'char const*'`,
 returncode -6, stderr 尾部入库）, 原生不可生产结论在目标镜像成立。
-已落库替代证据见 PR #60 分支 `feat/ppu-spmm-57` 的
+已合并的替代证据见
 `ops/spmm/PLATFORM.md`（缺口登记）、`reports/test-report.md` 与
 `reports/accuracy.md`（自建路径真机验证）, `script/bench_perf.py` 的
 JSON（native/direct/fp64 三方对照, 含冷启动重试观测）。复采命令:
@@ -177,10 +177,15 @@ JSON（native/direct/fp64 三方对照, 含冷启动重试观测）。复采命�
 --item sparse_mm --isolated`（逐 dtype × 逐入口冷/暖双调, 见
 probe_sparse_mm）。
 
-Gowalla 训练端到端（Torch-FL + FlagScale 全链路）待训练环境后按
-issue 验收段补 C2（runbook: PR #60 分支 `ops/spmm/reports/gowalla-c2-runbook.md`）。
+SpMM 小型训练步已完成算子验收，结果见
+[训练步报告](../ops/spmm/research/gowalla/train_closure_report.json)。
+Torch-FL/FlagScale 完整 Gowalla 训练归后续消费方集成，清单见
+[集成说明](../ops/spmm/reports/gowalla-c2-runbook.md)。
 
-## 四、交付状态汇总
+## 四、交付状态
+
+下表保留首轮开发批次的黄金生成状态，后续各算子的实际验证结果见
+对应 `ops/<op>/REPORT.md`，SpMM 训练步见前节链接。
 
 | 算子目录 | 三层测试 | 黄金 | 文档 | catalog |
 |---|---|---|---|---|
@@ -196,7 +201,11 @@ issue 验收段补 C2（runbook: PR #60 分支 `ops/spmm/reports/gowalla-c2-runb
 
 C2（真实引擎 baseline/injected 双跑）: thead-ppu-c2 锁定栈于
 2026-11-28 在本机可用（flagrelease_ppu_vllm024_gems_540:1012,
-check_env OK）——七算子 C2 已按 A1 基键 CUDA 直调注入完成双跑并
-PASS（见 PR #59: ops/<op>/reports/e2e_vllm_c2_thead-ppu-c2.json）。
+check_env OK）。七算子按 A1 基键 CUDA 直调注入采集的结果分别记录在
+`ops/<op>/reports/e2e_vllm_c2_thead-ppu-c2.json`。其中 linear 在两个模型
+生成窗口各命中 153 次；layer_norm/native_layer_norm/gelu 在 GPT2
+生成窗口分别命中 85/85/34 次，基线和注入组 token 一致。
+softmax/_softmax 仅有预热命中，matmul 仅有生成后的显式探针命中，
+三者登记为 C2-routing-boundary，生成消费仍由 #55 跟踪。
 本轮 dev 栈交付为 C1 口径（framework 层 mini consumer 恒等/梯度对拍,
 见各 test/framework_level.py 输出）。

@@ -12,21 +12,21 @@ from __future__ import annotations
 
 import importlib
 
+from .reference import my_op_reference as reference
+
+PLATFORM = "<目标平台>"  # 按交付平台填写，不加载设备后端
+
 
 def _pkg_import(name: str):
     """按包内路径加载子模块。"""
     # <算子名> 与目录名一致; sed 替换时一并更新
-    return importlib.import_module("ops.<算子名>." + name)
+    return importlib.import_module("." + name, __name__)
 
 
 def __getattr__(name: str):
     # 惰性导出（不 eager import torch/triton）——按需增删
     if name == "register_a1":
         return _pkg_import("register").register_a1
-    if name == "reference":
-        return _pkg_import("reference").my_op_reference
-    if name == "PLATFORM":
-        return _pkg_import("kernel.triton_level").PLATFORM
     raise AttributeError(f"ops.<算子名> has no attribute {name!r}")
 
 

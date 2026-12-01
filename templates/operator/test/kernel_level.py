@@ -10,10 +10,9 @@ sys.path.insert(0, str(OP_DIR.parent.parent))   # 仓库根（common 等）
 
 
 def run(profile):
-    import time
-
     import torch
 
+    from common.perf import bench
     from kernel.triton_level import my_op_triton
     from reference import my_op_reference
 
@@ -41,14 +40,8 @@ def run(profile):
     # 3) 性能: 短采样（≤100 次；回归走 script/bench_perf 或 perf_registry）
     x = torch.randn(8192, 8192, dtype=torch.bfloat16, device=dev) * 2
     g = torch.randn_like(x)
-    for _ in range(20):
-        my_op_triton(x, g)
-    torch.cuda.synchronize()
-    t0 = time.perf_counter()
-    for _ in range(100):
-        my_op_triton(x, g)
-    torch.cuda.synchronize()
-    t_ms = (time.perf_counter() - t0) / 100 * 1000
+    t_ms = bench(lambda: my_op_triton(x, g), warmup=20, iters=100,
+                 device=profile.torch_device)
 
     return {"ok": True, "max_err": round(max_err, 8),
             "sentinel": "deterministic+sensitive",

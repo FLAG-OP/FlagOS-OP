@@ -8,19 +8,36 @@
 #   2. torch_npu 栈的 A1 拦截点是 AutogradPrivateUse1（PrivateUse1 永不
 #      命中——sdpa 开发报告 §3.1 的 dispatch 证据链）, 按 dispatch_key
 #      分发 backend
-#   3. 多算子同进程: 模块内 kernel 导入走 _load_kernel_mod_mod 锚定
+#   3. 多算子同进程: 模块内 kernel 导入走 _load_local 锚定
 #      （包态优先 + 文件 fallback, 防顶层名 kernel/register 遮蔽）
 # # wt <wangt635@ustc.edu.cn>
 
 
+def _load_local(name):
+    """按当前算子包定位依赖，避免其他算子占用 kernel/reference 名。"""
+    import importlib
+    import importlib.util
+    from pathlib import Path
+
+    if __package__:
+        return importlib.import_module("." + name, __package__)
+    path = Path(__file__).resolve().parent.joinpath(*name.split(".")).with_suffix(".py")
+    spec = importlib.util.spec_from_file_location("my_op_" + name.replace(".", "_"), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 # ── 平台 backend 选择（第二平台出现时启用 kernel/backends/ 结构）──
 _BACKENDS = {
-    # "ascend910": _load_kernel_mod_mod("backends/ascend910") 占位
+    # "ascend910": _load_local("kernel.backends.ascend910") 占位
 }
 
 
 def _backend_for(dispatch_key: str, platform=None):
-    if platform and platform in _BACKENDS:
+    if platform is not None:
+        if platform not in _BACKENDS:
+            raise NotImplementedError(f"请先实现平台路由: {platform!r}")
         return _BACKENDS[platform]
     by_key = {
         "CUDA": "cuda", "AutogradCUDA": "cuda",
@@ -50,6 +67,8 @@ def register_a1(dispatch_key: str = "AutogradPrivateUse1",
     """
     import torch
 
+    if impl != "triton":
+        raise NotImplementedError("请先实现 auto 路由再选择 impl=" + repr(impl))
     backend = _backend_for(dispatch_key, platform)
     _has_npu = hasattr(torch, "npu")  # torch_npu 扩展（静态检查不识别）
     if dispatch_key in ("PrivateUse1", "AutogradPrivateUse1") \
@@ -57,11 +76,14 @@ def register_a1(dispatch_key: str = "AutogradPrivateUse1",
         raise RuntimeError(
             f"register_a1 platform={backend!r} 需要可用 NPU 设备")
 
+    kernel_module = backend if platform is not None else _load_local("kernel.triton_level")
+    my_op_triton = kernel_module.my_op_triton
+
     def aten_impl(query, *args, **kwargs):     # <TODO: 按 aten 签名>
-        from kernel.triton_level import my_op_triton
+        out = my_op_triton(query, *args, **kwargs)
         if counter is not None:
             counter["n"] = counter.get("n", 0) + 1
-        return my_op_triton(query, *args, **kwargs)
+        return out
 
     lib = torch.library.Library("aten", "IMPL")   # 对象必须保持引用
     lib.impl("<目标算子名>", aten_impl, dispatch_key)  # <TODO: aten 算子名>
@@ -73,8 +95,8 @@ def register(registry) -> None:                  # ← 入口名固定（#8）
     from vllm_fl.dispatch.types import (OpImpl, BackendImplKind,
                                         BackendPriority)
     from vllm_fl.dispatch.backends.base import Backend
-    from kernel.triton_level import my_op_triton
-    from reference import my_op_reference
+    my_op_triton = _load_local("kernel.triton_level").my_op_triton
+    my_op_reference = _load_local("reference").my_op_reference
 
     class MyOpBackend(Backend):
         @property

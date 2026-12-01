@@ -2,7 +2,7 @@
 
 > 按 FlagOS-OP 算子模板交付（issue #57）。CSR × dense（torch.sparse.mm 入口; Gowalla 训练链路消费位）。
 > 当前硬件平台: thead-ppu（PPU-ZW810E ×16, CUDA 兼容层直曝 cuda:N）；
-> C2 真实 vLLM 证据归 thead-ppu-c2 栈 profile 承接（待排期）。
+> 小型训练步验收已完成，证据等级为 C1。真实 Torch-FL/FlagScale 消费方集成见 [集成清单](reports/gowalla-c2-runbook.md)。
 
 ## 一页看全
 
@@ -27,3 +27,14 @@ python3 script/bench_perf.py --device cuda:6 --json-out reports/perf.json
 
 平台绑定（redispatch 键/注册键/平台分化）见 [PLATFORM.md](PLATFORM.md)；
 完整验证矩阵与证据见 [REPORT.md](REPORT.md)。
+
+## 小型训练步复现
+
+```bash
+cd research/gowalla
+CUDA_VISIBLE_DEVICES=14 python3 minimal_train_closure.py --device cuda:0
+```
+
+输入由固定种子生成，CSR 形状为 `(512,512)`、特征宽度为 64。
+脚本检查同初值的一次参数更新，并在预热后测量完整训练步。
+[训练步说明与结果](research/gowalla/README.md) 记录误差、计数和性能。

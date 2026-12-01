@@ -6,7 +6,7 @@
 git clone https://github.com/FLAG-OP/FlagOS-OP.git
 cd FlagOS-OP
 python3 run.py --list                    # 查看设备与矩阵
-python3 run.py --route a1 --level op     # 跑最轻的一格
+python3 scripts/intake_validate.py --validate-only  # CPU 契约检查，不加载硬件或模型
 ```
 
 ## 贡献类型与检查清单
@@ -17,10 +17,10 @@ python3 run.py --route a1 --level op     # 跑最轻的一格
       [ops/](ops/README.md)（`cp -r templates/operator ops/<算子名>/`）
       并在 [ops/catalog.yaml](ops/catalog.yaml) 登记算子、平台和证据
 - [ ] **包化入口必带**: 目录含 `__init__.py`（模板已带，改名后更新
-      导出）；合并前 `python3 ops/test_packaging.py` 全算子导入扫描
-      绿（多算子同进程冲突的硬门，见 #13/#14 实证）
+      导出）；合并前 `python3 ops/test_packaging.py --imports-only` CPU 全算子
+      导入扫描通过；Ascend 同进程双注册验证另见提交前检查（#13/#14 实证）
 - [ ] **交付自查清单**: 按模板 README「交付自查清单」逐项打勾
-      （三层测试/性能对照/黄金/署名等七项）
+      （三层测试、性能对照、黄金与署名等）
 - [ ] **多平台时**: 补 PLATFORM.md（绑定清单）+ MERGE.md（七步
       流程）——范式见 ops/embedding 双份
 - [ ] 补 `goldendata/inputs_spec.yaml` 并生成黄金（含非整倍数维度与
@@ -30,8 +30,8 @@ python3 run.py --route a1 --level op     # 跑最轻的一格
 - [ ] 若含新 kernel: 确认启动包了 `torch_device_fn.device` 上下文（[known-issues #11](docs/known-issues.md)）
 - [ ] 归约类 kernel: 确认尾块安全（pad 或两阶段，[known-issues #15](docs/known-issues.md)）
 - [ ] 标注[开发层级](docs/architecture.md#levels)（Triton 级/torch 级/硬件级）
-- [ ] 更新 `examples/README.md` 索引表与定位图
-- [ ] 产出[测试报告](templates/op-test-report.md)（样例见 [reports/examples](reports/examples/)）
+- [ ] 填写 `REPORT.md` 与 [算子报告分册](templates/operator/reports/)；
+      仅新增教学样例时更新 `examples/README.md` 索引表与定位图
 
 `ops/README.md` 由 `ops/catalog.yaml` 生成，不要手工编辑。登记 catalog 后运行：
 
@@ -39,6 +39,13 @@ python3 run.py --route a1 --level op     # 跑最轻的一格
 python3 scripts/build_ops_index.py
 python3 scripts/build_ops_index.py --check
 ```
+
+<a id="existing-platform"></a>
+### 已有算子增加平台
+
+复用已有算子目录和适用的设备 profile，补平台实现、三层验证和报告；
+逐 profile 登记证据并更新 PLATFORM.md / MERGE.md。完整步骤见
+[新增平台实现](docs/operator-catalog.md#existing-platform)，不要复制成第二份算子。
 
 ### 新增设备 profile
 
@@ -62,13 +69,20 @@ python3 scripts/build_ops_index.py --check
 - [ ] 不引入硬编码设备串/卡号/厂商库名
 - [ ] 修改后跑通该路线全部三层
 
+<a id="pre-submit"></a>
 ## 提交前检查
 
 ```bash
+python3 ops/test_packaging.py --imports-only                               # CPU 全算子包态导入（仍需仓库依赖）
 python3 -m pytest tests/unit -q                                            # 基础设施单测（无 GPU）
 python3 scripts/check_env.py --device <profile>                            # 匹配所用软件栈的环境锁
 python3 scripts/build_ops_index.py --check                                 # catalog 证据等级 / 路径（issue #41）
 ```
+
+`python3 ops/test_packaging.py` 无参数时仍执行 Ascend 真机上的 sdpa / embedding
+同进程双注册与端到端验证，需要 torch_npu 和可用 NPU；CPU 导入扫描不能替代它。
+新增算子或平台还须按[目录维护指南](docs/operator-catalog.md)逐 profile 回填
+应用证据，并通过 `python3 scripts/evidence_check.py`；三层脚本全绿不自动等于 C2。
 
 昆仑芯 4.2 基线使用 `p800-kunlunxin`，5.0 复测栈使用
 `p800-kunlunxin-gems5`（见[环境配置](docs/installation.md#kunlunxin)）。

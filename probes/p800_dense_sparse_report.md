@@ -115,7 +115,7 @@ dtype: bf16 abs 3.64e-3 / rel 2.25e-3, LSE 5.06e-6; **fp32 abs 1.59e-3 / rel
 
 | # | 输入 | 期望（PyTorch CUDA 语义） | P800 实测 |
 |---|---|---|---|
-| 1 | packed: `q=k=v=randn(1,64,4,32)` fp16 **4D (1,T,H,D)**（审阅更正: 先前 3D (T,H,D) 非上游 packed 契约形状）, `cu_seqlens_q=cu_seqlens_k=[0,17,57,64]` int32, `max_seqlen=40` | 逐 token LSE `(1,H,64)`, 输出 `(64,H,D)` | 4D 重跑仍拒绝: `ValueError: Check failed, cu_seqlens_q not supported yet`（命令/输入/原始异常已归档 probes/out/p800_dense_sparse_probe.json `cases.packed_lens_17_40_7`） |
+| 1 | packed: `q=k=v=randn(1,64,4,32)` fp16 **4D (1,T,H,D)**（审阅更正: 先前 3D (T,H,D) 非上游 packed 契约形状）, `cu_seqlens_q=cu_seqlens_k=[0,17,57,64]` int32, `max_seqlen=40` | 逐 token LSE `(1,H,64)`, 输出 `(1,64,H,D)` | 4D 重跑仍拒绝: `ValueError: Check failed, cu_seqlens_q not supported yet`（命令/输入/原始异常已归档 probes/out/p800_dense_sparse_probe.json `cases.packed_lens_17_40_7`） |
 | 2 | 未打包, 显式 `max_seqlen_q=max_seqlen_k=64` | 接受 | `ValueError: Check failed, max_seqlen_q not supported yet`（只能传 None） |
 | 3 | `seqlen_k=tensor(48)` / `window_size=16` | 截断 / 滑窗 | `… seqlen_k not supported yet` / `… window_size not supported yet`（**功能性缺口**; 签名与上游 2.9 一致, 见 §1.2 更正） |
 | 4 | 任意带 `requires_grad` 输入的稠密调用 + backward | 梯度 | 前向要求无 `cu_seqlens`, 反向却报 `Check failed, cu_seqlens_q not supported yet`——**autograd 链路不可用**。参考侧已独立自检通过（审阅后修正: cpu64 参考叶不再被 attn_ref 内部 detach 断链; dq/dk/dv/dbias 四梯度可求、形状齐全, ref_selfcheck ok——设备侧失败非参考侧缺陷） |

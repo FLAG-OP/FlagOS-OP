@@ -1,8 +1,7 @@
 # 精度报告: &lt;算子名&gt;
 
-> 数据来源: `python3 script/check_accuracy.py --impl <名> --device <profile>`
->（读 [goldendata](../goldendata/README.md)）；三方对比用仓库级
-> `scripts/accuracy_report.py`。
+> 在算子目录运行 `python3 script/check_accuracy.py --impl torch --device cpu` 可校验样板的 torch 实现。
+> 真机对拍时选择目标实现并传入 PyTorch 设备串，记录所用 profile、命令和[黄金数据](../goldendata/README.md)。
 
 ## 1. 用例覆盖
 

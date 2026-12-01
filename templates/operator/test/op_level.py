@@ -22,4 +22,4 @@ def run(profile):
     # assert used == "vendor.myvendor", used
 
     # 拦截验证（A1）: 调 torch 宿主算子，断言计数增加
-    return {"ok": True, "registered": "<TODO>", "pinned": "<TODO>"}
+    raise NotImplementedError("请完成 op 层注册、实际消费和结果断言后再运行三层验收")
