@@ -36,7 +36,8 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import _softmax_ppu
+    from kernel.platform import get_backend
+    backend = get_backend(profile.name)
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -49,7 +50,7 @@ def run(profile):
         for dt in dts:
             x = (torch.randn(*shape, dtype=torch.float32,
                              device=dev) * 8).to(dt)
-            got = _softmax_ppu(x, dim, False)
+            got = backend._softmax(x, dim, False)
             exp = softmax_prim_reference(x, dim, False)
             err = _abserr(got, exp)
             assert err < tol[dt], f"_softmax {shape} dim={dim} {dt} err={err}"
@@ -58,7 +59,7 @@ def run(profile):
     # 1b) half_to_float=True: fp16/bf16 输入 → fp32 输出（ATen 语义）
     for dt in (torch.float16, torch.bfloat16):
         x = (torch.randn(32, 512, dtype=torch.float32, device=dev) * 8).to(dt)
-        got = _softmax_ppu(x, -1, True)
+        got = backend._softmax(x, -1, True)
         exp = softmax_prim_reference(x, -1, True)
         assert got.dtype == torch.float32, f"h2f 输出 {got.dtype}"
         err = _abserr(got, exp)
@@ -66,19 +67,19 @@ def run(profile):
         worst = max(worst, err)
     # fp32 输入 + h2f=True（语义仍成立, 输出 fp32）
     x32 = torch.randn(32, 512, dtype=torch.float32, device=dev) * 8
-    got = _softmax_ppu(x32, -1, True)
+    got = backend._softmax(x32, -1, True)
     assert _abserr(got, softmax_prim_reference(x32, -1, True)) < 2e-5
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8
-    o1 = _softmax_ppu(x, -1, False)
-    assert torch.equal(o1, _softmax_ppu(x, -1, False))
-    assert not torch.equal(o1, _softmax_ppu(-x, -1, False)), \
+    o1 = backend._softmax(x, -1, False)
+    assert torch.equal(o1, backend._softmax(x, -1, False))
+    assert not torch.equal(o1, backend._softmax(-x, -1, False)), \
         "输出不随输入变化（疑似静默 no-op）"
 
     # 3) 性能: 短采样, attention scores 形态
     x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16, device=dev) * 8
-    t_ms = _bench(lambda: _softmax_ppu(x, -1, False), dev)
+    t_ms = _bench(lambda: backend._softmax(x, -1, False), dev)
     bytes_ = x.numel() * x.element_size() * 2
 
     return {"ok": True, "max_err": round(worst, 10),
@@ -94,8 +95,9 @@ def perf_cases(profile):
         import torch
         x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 8
-        from kernel.thead_ppu import _softmax_ppu
-        return lambda: _softmax_ppu(x, -1, False)
+        from kernel.platform import get_backend
+        backend = get_backend(p.name)
+        return lambda: backend._softmax(x, -1, False)
 
     def bw(t):
         return {"GBps": 16 * 32 * 4096 * 4096 * 2 * 2 / t / 1e6}

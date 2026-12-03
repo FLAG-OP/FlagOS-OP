@@ -101,6 +101,24 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
             env[var] = str(Path(count_dir) / op)
         for k, v in (extra_env or {}).items():
             env[k] = v
+    else:
+        # 基线隔离（审阅 2026-12-03 第 2 点）: 显式关闭注入——父进程已设
+        # FLAGOS_A1_ATEN_INJECT=1 时基线子进程不得继承（否则基线也载入
+        # 注入, 零注入口径失真）。注入类变量逐个清除; 计数文件仍指向
+        # 基线目录——「基线零命中」由实测（文件缺席）记录, 非假设。
+        for var in ("FLAGOS_A1_ATEN_INJECT", "FLAGOS_TEMPLATES_ROOT",
+                    "A1_DISPATCH_KEY", "FLAGOS_C2_COUNT_DIR",
+                    "A1_SDPA_GRADPROBE", "A1_SDPA_MATH_IMPL",
+                    "A1_SDPA_CONSUMER", "A1_SDPA_EVIDENCE_FILE",
+                    *COUNT_ENV.values()):
+            env.pop(var, None)
+        base_dir = Path(count_dir) / "base"
+        base_dir.mkdir(parents=True, exist_ok=True)
+        for op, var in COUNT_ENV.items():
+            env[var] = str(base_dir / op)
+        for k, v in (extra_env or {}).items():
+            if not k.startswith("FLAGOS_A1"):
+                env[k] = v
     cmd = [sys.executable, str(HERE / "_aten_runner.py"), str(out_json), model]
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT))
     return json.loads(Path(out_json).read_text())
@@ -218,12 +236,16 @@ def run_real_vllm(profile) -> dict:
         probe["all_match"] = all(probe["bitwise_match"].values())
     total = sum(v for k, v in counts.items() if "." not in k
                 and not k.count("_hits_"))
+    # 基线实测计数（审阅 2026-12-03 第 2 点）: 基线子进程的计数文件
+    # （缺席/空 = 零注入命中的实测记录, 与注入侧 counter 分列）
+    base_counts = _agg_counts(str(Path(count_dir) / "base"))
     return {
         "ok": bool(match and total > 0),
         "engine": "vllm",
         "profile": profile.name,
         "model": model,
         "output_match": match,
+        "baseline_counts": base_counts,
         "counts": counts,
         "total_calls": total,
         "probe": probe,

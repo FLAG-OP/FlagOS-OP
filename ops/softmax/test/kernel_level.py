@@ -40,7 +40,8 @@ def _bench(fn, dev, warmup=20, iters=100):
 def run(profile):
     import torch
 
-    from kernel.thead_ppu import softmax_ppu
+    from kernel.platform import get_backend
+    backend = get_backend(profile.name)
 
     dev = profile.torch_device
     dts = (torch.float32, torch.float16, torch.bfloat16)
@@ -54,7 +55,7 @@ def run(profile):
         for dt in dts:
             x = (torch.randn(*shape, dtype=torch.float32,
                              device=dev) * 8).to(dt)
-            got = softmax_ppu(x, dim)
+            got = backend.softmax(x, dim)
             exp = softmax_reference(x, dim)
             assert got.shape == exp.shape, f"{shape} dim={dim} shape"
             err = _abserr(got, exp)
@@ -66,7 +67,7 @@ def run(profile):
 
     # 1b) dtype 参数语义: fp16 输入 + dtype=fp32 → 输出 fp32（ATen 语义）
     x = torch.randn(32, 512, dtype=torch.float16, device=dev) * 8
-    got = softmax_ppu(x, -1, torch.float32)
+    got = backend.softmax(x, -1, torch.float32)
     exp = softmax_reference(x, -1, torch.float32)
     assert got.dtype == torch.float32, f"dtype 参数输出 {got.dtype}"
     err = _abserr(got, exp)
@@ -75,14 +76,14 @@ def run(profile):
 
     # 2) 哨兵: 确定性 + 输入敏感
     x = torch.randn(64, 1024, dtype=torch.float16, device=dev) * 8
-    o1 = softmax_ppu(x, -1)
-    assert torch.equal(o1, softmax_ppu(x, -1)), "同输入两次调用不一致"
-    assert not torch.equal(o1, softmax_ppu(-x, -1)), \
+    o1 = backend.softmax(x, -1)
+    assert torch.equal(o1, backend.softmax(x, -1)), "同输入两次调用不一致"
+    assert not torch.equal(o1, backend.softmax(-x, -1)), \
         "输出不随输入变化（疑似静默 no-op）"
 
     # 3) 性能: 短采样, attention scores 典型形态
     x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16, device=dev) * 8
-    t_ms = _bench(lambda: softmax_ppu(x, -1), dev)
+    t_ms = _bench(lambda: backend.softmax(x, -1), dev)
     bytes_ = x.numel() * x.element_size() * 2
     native_t = _bench(lambda: torch.softmax(x, -1), dev)
 
@@ -100,8 +101,9 @@ def perf_cases(profile):
         import torch
         x = torch.randn(16, 32, 4096, 4096, dtype=torch.float16,
                         device=p.torch_device) * 8
-        from kernel.thead_ppu import softmax_ppu
-        return lambda: softmax_ppu(x, -1)
+        from kernel.platform import get_backend
+        backend = get_backend(p.name)
+        return lambda: backend.softmax(x, -1)
 
     def bw(t):
         return {"GBps": 16 * 32 * 4096 * 4096 * 2 * 2 / t / 1e6}

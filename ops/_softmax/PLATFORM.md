@@ -23,3 +23,14 @@
   ``.default`` 后写回。成对计数经 ops.softmax 直调显式 ``.out``。
 - **边界**: 生产注册仍 AutogradCUDA; 直接 ``.default`` 消费为原生直通
   （基键口径边界, 如实登记）。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 同上环境; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（grad/no_grad/直调命中; inference_mode 零命中 #19.3） |
+| redispatch 键 | 后端键 CUDA → XMLIR 厂商 kernel |
+| 原生精度 | fp16 2.4e-4 / bf16 2.0e-3 / fp32 3.6e-7 |
+| h2f 边界 | `half_to_float=True` 对 fp16/bf16/fp32 **均原生可用**（输出 fp32, rel ≤ 2.6e-7）——与 thead-ppu「仅 Half」不同, 透传 |
+| 反向 | `_softmax_backward_data` 厂商 kernel 原生可用 |

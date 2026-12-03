@@ -47,19 +47,28 @@ def _bench(fn, warmup=20, iters=100):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
+
+    import sys as _sys
+    _sys.path.insert(0, str(HERE))
+    _sys.path.insert(0, str(HERE.parent.parent))
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.get_backend(load_profile(args.profile).name)
     dev = torch.device(args.device)
     torch.cuda.set_device(dev)
 
-    triton_mod = _load("gelu_triton", "kernel/triton_level.py")
-    ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+    backend = pf.get_backend(load_profile(args.profile).name)
+    backend = pf.get_backend(load_profile(args.profile).name)
     torch_mod = _load("gelu_torch", "kernel/torch_level.py")
     ref_mod = _load("gelu_reference", "reference.py")
 
     impls = {
-        "triton": lambda x: triton_mod.gelu_triton(x, "tanh"),
-        "native": lambda x: ppu_mod.gelu_ppu(x, "tanh"),
+        "triton": lambda x: backend.gelu(x, "tanh"),
+        "native": lambda x: backend.gelu(x, "tanh"),
         "torch": lambda x: torch_mod.gelu_torch(x, "tanh"),
         "reference": lambda x: ref_mod.gelu_reference(x, "tanh"),
     }
