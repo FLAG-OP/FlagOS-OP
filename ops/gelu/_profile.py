@@ -45,7 +45,7 @@ def load_profile(name: str | None = None) -> LocalProfile:
     - 环境变量 GELU_PROFILE 显式指定
     - 位置参数（example.py / test/*.py CLI 透传）
     - 自动探测顺序: torch_mlu → torch_xmlir → PPU 栈（thead）→ torch_npu → cpu
-      （与 embedding/_profile.py 同序, 单平台交付期仅 thead-ppu 有注册实现）
+      （与 embedding/_profile.py 同序）
     """
     name = name or os.environ.get("GELU_PROFILE")
     if name is None:
@@ -77,9 +77,22 @@ def load_profile(name: str | None = None) -> LocalProfile:
             torch_device=os.environ.get("GELU_TEST_DEVICE", "cuda:6"),
             dispatch_key="AutogradCUDA",
         )
+    if name in (
+        "kunlunxin", "p800-kunlunxin", "p800-kunlunxin-gems5",
+        "p800-liyanz-gelu-local",
+    ):
+        # P800 FlagGems 5.0 以 CUDA 兼容键注册；本地单卡复测通过
+        # GELU_TEST_DEVICE=cuda:0 覆盖标准双卡 profile 的 cuda:1。
+        device = "cuda:0" if name == "p800-liyanz-gelu-local" else "cuda:1"
+        return LocalProfile(
+            name=name,
+            vendor="kunlunxin",
+            torch_device=os.environ.get("GELU_TEST_DEVICE", device),
+            dispatch_key="CUDA",
+        )
     if name == "cpu":
         return LocalProfile("cpu", "cpu", "cpu", "CPU")
     raise ValueError(
         f"unknown gelu profile: {name}"
-        "（内置 thead-ppu / cpu; 其余平台随交付扩展）"
+        "（内置 thead-ppu / p800-kunlunxin-gems5 / cpu）"
     )

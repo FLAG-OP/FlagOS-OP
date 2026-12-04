@@ -1,4 +1,4 @@
-# 平台绑定清单（Platform Binding）— thead-ppu
+# 平台绑定清单（Platform Binding）— GELU 多平台
 
 > 环境锁定: flagos-ppu-wt-dev 基座: torch 2.10.0 / triton 3.6.0 / flagtree 0.6.1+ppu3.6（wheel 损坏在册）/ python 3.12.3; 无 flag_gems
 > 用卡 6（物理卡号口径, sdpa PLATFORM §3c-2）;
@@ -37,3 +37,25 @@
   基键直调差异见各自 kernel.<op>_ppu_direct / PLATFORM.md）。
 - C2 引擎双跑 token 逐位一致（tiny-GPT-2 前向 38 次命中, gelu MLP
   自然消费）; 生产注册仍 AutogradCUDA。
+
+---
+
+## Kunlunxin P800 / FlagGems 5.0
+
+> 环境：PyTorch 2.9.0、Triton 3.0.0、FlagGems 5.0.0、XPU-RT 5.0.21；
+> 2026-11-28 仅暴露物理 XPU 1 为 `cuda:0` 复测。
+
+| 绑定项 | 结论 |
+|---|---|
+| profile | 标准 `p800-kunlunxin-gems5`；本地单卡用 `GELU_TEST_DEVICE=cuda:0` |
+| 注册 key | `CUDA`（P800 XMLIR 兼容层） |
+| 生产实现 | `kernel/kunlunxin.py`，FlagGems `pointwise_dynamic` forward |
+| dtype | float16 / bfloat16 / float32；其他类型 ATen redispatch |
+| layout | strided；非连续输入连续化后逐元素计算 |
+| tanh | 不调用 XPU tanh shim；使用 `1-2/(exp(2*inner)+1)` 和 fp32 中间量 |
+| 特殊值 | 有限 `±20/±100` 保持有限；`+inf→+inf`、`-inf→NaN` 与当前 ATen 一致 |
+| 验证等级 | C1 forward；不声明 backward 或 vLLM C2 |
+
+known-issues 第 13 条中的 FlagGems 5.0 随机烟测解决了 4.2 链接失败，
+但本栈直接 FlagGems 基线在饱和值域仍可产生 NaN。P800 自研路径因此
+使用该条推荐的 exp 等价式，并用有限大值/Inf/NaN 专项用例锁定语义。

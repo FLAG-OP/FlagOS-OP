@@ -14,6 +14,10 @@ sys.path.insert(0, str(OP_DIR.parent.parent))   # 仓库根（common 等）
 
 
 def run(profile):
+    if getattr(profile, "vendor", None) == "kunlunxin":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _kunlunxin_levels import run_op
+        return run_op(profile)
     import torch
 
     import register as reg
@@ -22,7 +26,8 @@ def run(profile):
     dev = profile.torch_device
     reg.CALL_COUNT["gelu"] = 0
     _CALLS = {"n": 0}
-    lib = reg.register_a1(profile.dispatch_key, counter=_CALLS)
+    lib = reg.register_a1(
+        profile.dispatch_key, counter=_CALLS, platform=profile.name)
     assert lib is not None
 
     def assert_close(got, expected, dtype, tag):

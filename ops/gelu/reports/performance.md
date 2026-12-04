@@ -21,3 +21,11 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 fp32 同形状为 0.993×。1×5000、128×5120 等小形状受 launch 开销主导
 （约 0.147–0.149×），4096×4096 全 dtype 慢于 native（0.458–0.906×）；
 这些目标形状应走 native。
+
+## Kunlunxin P800（2026-11-28）
+
+72 个“4 shape × 3 dtype × 2 mode × 3 impl”组合独立进程测量。
+2048×2048 exact 自研/原生 `0.724–0.738×`；tanh `0.597–0.663×`；
+tanh 相对当前 FlagGems 直接基线 `0.214–0.278×`。小尺寸仍慢于原生，
+不外推为全尺寸加速。完整机器口径和原始 JSON 见
+[kunlunxin-p800.md](kunlunxin-p800.md)。

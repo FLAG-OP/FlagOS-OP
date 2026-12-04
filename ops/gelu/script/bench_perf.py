@@ -48,18 +48,28 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
     ap.add_argument("--json-out", default=None)
+    ap.add_argument("--platform", choices=["thead-ppu", "kunlunxin"],
+                    default="thead-ppu")
     args = ap.parse_args()
     dev = torch.device(args.device)
     torch.cuda.set_device(dev)
 
-    triton_mod = _load("gelu_triton", "kernel/triton_level.py")
-    ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+    if args.platform == "kunlunxin":
+        triton_mod = _load("gelu_kunlunxin", "kernel/kunlunxin.py")
+        triton_fn = triton_mod.gelu_kunlunxin
+        native_fn = lambda x, approximate: torch.nn.functional.gelu(
+            x, approximate=approximate)
+    else:
+        triton_mod = _load("gelu_triton", "kernel/triton_level.py")
+        ppu_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+        triton_fn = triton_mod.gelu_triton
+        native_fn = ppu_mod.gelu_ppu
     torch_mod = _load("gelu_torch", "kernel/torch_level.py")
     ref_mod = _load("gelu_reference", "reference.py")
 
     impls = {
-        "triton": lambda x: triton_mod.gelu_triton(x, "tanh"),
-        "native": lambda x: ppu_mod.gelu_ppu(x, "tanh"),
+        "triton": lambda x: triton_fn(x, "tanh"),
+        "native": lambda x: native_fn(x, "tanh"),
         "torch": lambda x: torch_mod.gelu_torch(x, "tanh"),
         "reference": lambda x: ref_mod.gelu_reference(x, "tanh"),
     }
