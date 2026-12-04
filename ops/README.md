@@ -29,7 +29,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 ## 平台覆盖口径
 
-目标范围是 **6 个厂商平台家族**。当前登记 **24 个算子**：**3 个核心多平台算子**、**21 个基础 ATen 算子**。
+目标范围是 **6 个厂商平台家族**。当前登记 **25 个算子**：**3 个核心多平台算子**、**22 个基础 ATen 算子**。
 这是一个增量交付子集，不是完整平台矩阵。`planned` 只表示目标范围，
 不表示支持完成；只有进入算子条目并带有测试与报告的平台才计为已交付。
 
@@ -38,7 +38,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | 华为昇腾（`ascend`） | 部分交付 | 3 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 15 | `cambricon` · `mlu590` |
 | 昆仑芯（`kunlunxin`） | 部分交付 | 17 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
-| 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
+| 平头哥（`thead`） | 部分交付 | 19 | `thead-ppu` · `thead-ppu-c2` · `thead-ppu-sail161` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 规划中 | 0 | 待首个交付算子确定 |
 
@@ -64,6 +64,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
+| [scatter_](scatter_/) | 多精度与训练算子组的原地索引写入；Tensor 源与标量源。 | A1 · Triton | C2（thead-ppu-sail161） | 真武 SDK1.6.1 栈直调41+边界14、注册41、黄金41通过；性能落后原生，待验收。 |
 | [type_as](type_as/) | 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 111/111，结果逐位一致。 |
 | [clone](clone/) | 复制 tensor 到独立存储。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 48/48；op 层测试覆盖包态执行。 |
 | [contiguous](contiguous/) | 返回连续存储；输入本身连续时保持别名。 | A1 · Triton | C2（p800-kunlunxin） / C1（cambricon） | 黄金 114/114；转置路径使用 2D swizzle 调度。 |
@@ -76,8 +77,8 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
 | [dropout](dropout/) | 验证随机 dropout 语义和统计行为。 | A1 · Triton | C1（cambricon · p800-kunlunxin） | 黄金 189/189。 |
-| [detach](detach/) | 返回共享存储的非原地 detach 视图。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
-| [detach_](detach_/) | 在基础算子族中保留原地 detach 语义。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 按设计不可 A1 注册，保持 NotImplementedError。 |
+| [detach](detach/) | 返回共享存储的非原地 detach 视图。 | A1 · torch | C1（thead-ppu-sail161 · cambricon · p800-kunlunxin） | 黄金 36/36。 |
+| [detach_](detach_/) | 在基础算子族中保留原地 detach 语义。 | experimental · torch | C1（thead-ppu-sail161） / C0（cambricon · p800-kunlunxin） | 按设计不可 A1 注册，保持 NotImplementedError。 |
 
 ### 分配与元数据
 
@@ -85,10 +86,10 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [empty_like](empty_like/) | 按另一个 tensor 的元数据分配未初始化 tensor。 | A1 · torch | C2（p800-kunlunxin） / C1（cambricon） | 元数据黄金 168/168。 |
+| [empty_like](empty_like/) | 按另一个 tensor 的元数据分配未初始化 tensor。 | A1 · torch | C2（thead-ppu-sail161 · p800-kunlunxin） / C1（cambricon） | 元数据黄金 168/168。 |
 | [empty](empty/) | 按 size 分配未初始化 tensor。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 不注册，避免与 empty_strided 递归；元数据黄金 48/48。 |
-| [empty_strided](empty_strided/) | 按显式 size 和 stride 分配未初始化 tensor。 | A1 · torch | C2（p800-kunlunxin） / C1（cambricon） | 元数据黄金 30/30。 |
-| [result_type](result_type/) | 计算两个输入的 PyTorch dtype 提升结果。 | experimental · torch | C0（cambricon · p800-kunlunxin） | 纯元数据函数；按设计不可 A1 注册。 |
+| [empty_strided](empty_strided/) | 按显式 size 和 stride 分配未初始化 tensor。 | A1 · torch | C2（thead-ppu-sail161 · p800-kunlunxin） / C1（cambricon） | 元数据黄金 30/30。 |
+| [result_type](result_type/) | 计算两个输入的 PyTorch dtype 提升结果。 | experimental · torch | C1（thead-ppu-sail161） / C0（cambricon · p800-kunlunxin） | 纯元数据函数；按设计不可 A1 注册。 |
 
 ### Host 标量
 
@@ -96,8 +97,8 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [item](item/) | 把单元素 tensor 转换为 Python 标量。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
-| [_local_scalar_dense](_local_scalar_dense/) | 覆盖 item 底层的稠密标量私有原语。 | A1 · torch | C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
+| [item](item/) | 把单元素 tensor 转换为 Python 标量。 | A1 · torch | C2（thead-ppu-sail161） / C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
+| [_local_scalar_dense](_local_scalar_dense/) | 覆盖 item 底层的稠密标量私有原语。 | A1 · torch | C2（thead-ppu-sail161） / C1（cambricon · p800-kunlunxin） | 黄金 36/36。 |
 
 ### 稠密计算
 

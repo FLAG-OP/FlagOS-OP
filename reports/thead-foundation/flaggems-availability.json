@@ -1,0 +1,14 @@
+{
+  "version": "4.2.0",
+  "vendor_detection": "nvidia",
+  "public_implementations": {
+    "empty_strided": false,
+    "empty_like": false,
+    "detach_": false,
+    "detach": false,
+    "item": false,
+    "_local_scalar_dense": false,
+    "result_type": false
+  },
+  "sqlalchemy": "2.0.44"
+}

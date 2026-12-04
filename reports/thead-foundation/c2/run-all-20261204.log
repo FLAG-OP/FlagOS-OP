@@ -1,0 +1,10 @@
+baseline rc 0
+inject rc 1
+empty_strided FAILED
+empty_like FAILED
+detach FAILED
+item FAILED
+_local_scalar_dense FAILED
+scatter_ FAILED
+detach_ NOT_APPLICABLE_A1
+result_type NOT_APPLICABLE_A1

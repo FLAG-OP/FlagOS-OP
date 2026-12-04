@@ -32,3 +32,10 @@
 ## 平台差异与兜底
 
 - P800 无 fp64，float64 黄金用例按设备能力 skip（7 pass / 0 fail / 1 skip）。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+原生 torch.result_type 元数据直调，返回 torch.dtype；Tensor/Tensor、Tensor/Scalar、Scalar/Tensor、Scalar/Scalar，无数据转换。ATen raw schema返回整数枚举是另一层接口。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

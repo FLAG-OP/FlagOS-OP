@@ -1,0 +1,32 @@
+# 性能回归对比: thead-ppu-sail161
+生成时间: 2026-12-03T12:36:44.227514+00:00
+
+- 阈值: WARN ≥ 20% · FAIL ≥ 30%（仅对 latency_ms 门禁）
+- 基线: /workspace/FlagOS-OP/perf/baselines/thead-ppu-sail161.json（commit `a19d4562b842`，更新于 2026-12-03T12:33:02）
+- 环境: 一致（仅提示，不阻断）
+
+| case | 基线 ms | 本次 ms | Δ | 判定 | 附加指标 |
+|---|---|---|---|---|---|
+| ops._local_scalar_dense.reference | 0.010 | 0.011 | +1.5% | **OK** |  |
+| ops._local_scalar_dense.torch | 0.012 | 0.013 | +3.4% | **OK** |  |
+| ops.detach.reference | 0.001 | 0.001 | +1.4% | **OK** |  |
+| ops.detach.torch | 0.001 | 0.001 | -6.0% | **OK** |  |
+| ops.detach_.reference | 0.001 | 0.001 | -0.7% | **OK** |  |
+| ops.detach_.torch | 0.000 | 0.000 | +0.4% | **OK** |  |
+| ops.empty_like.reference | 0.003 | 0.003 | +0.7% | **OK** |  |
+| ops.empty_like.torch | 0.006 | 0.006 | -0.1% | **OK** |  |
+| ops.empty_strided.reference | 0.003 | 0.003 | +0.6% | **OK** |  |
+| ops.empty_strided.torch | 0.009 | 0.009 | -0.3% | **OK** |  |
+| ops.item.reference | 0.009 | 0.009 | +2.9% | **OK** |  |
+| ops.item.torch | 0.011 | 0.011 | +4.3% | **OK** |  |
+| ops.result_type.reference | 0.001 | 0.001 | -1.1% | **OK** |  |
+| ops.result_type.torch | 0.001 | 0.001 | -0.4% | **OK** |  |
+| ops.scatter_.flaggems.128x4096 | 0.054 | 0.052 | -4.8% | **OK** |  |
+| ops.scatter_.flaggems.7x1031 | 0.055 | 0.053 | -3.0% | **OK** |  |
+| ops.scatter_.torch.128x4096 | 0.012 | 0.013 | +2.5% | **OK** |  |
+| ops.scatter_.torch.7x1031 | 0.012 | 0.013 | +2.7% | **OK** |  |
+| ops.scatter_.triton.128x4096 | 0.104 | 0.103 | -1.2% | **OK** |  |
+| ops.scatter_.triton.7x1031 | 0.098 | 0.099 | +1.0% | **OK** |  |
+
+## 结论: OK
+FAIL 0 · WARN 0 · NEW 0 · 共 20 条

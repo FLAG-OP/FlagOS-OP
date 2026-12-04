@@ -1,0 +1,7 @@
+# detach_ 真武开发分册
+
+复用原生 Tensor.detach_ 直调。按项目边界不注册 A1；视图限制、对象身份、storage 和前/反向 AD 有断言。
+
+参考：当前基线 ops/detach_/kernel/torch_level.py、register.py；PR42 head 09a8a4af7e1f8410f24d170d9621bf20bd193744，merge 59f5fdf202b293b456e5d3ea50fd90e146faabf2；PR34 head 967570c84a58182692bac0f17a2ab49530583c6a 的注册/测试差异。
+
+详细范围、命令和限制见 [真武报告](thead-ppu.md)。

@@ -1,0 +1,86 @@
+{
+  "op": "detach",
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "engine": "vllm",
+  "engine_version": "0.10.0",
+  "date": "2026-12-04",
+  "status": "PARTIAL",
+  "ok": false,
+  "review_status": "pending",
+  "evidence_level": "C1",
+  "source_commit": "3c404774d26eeb928c4aa4d4ebfd019a5165b287",
+  "working_tree_changes": true,
+  "run": "final-detach-late-20261204",
+  "baseline_median_s": 0.048669819021597505,
+  "inject_median_s": 0.04984895791858435,
+  "late_register": true,
+  "result": {
+    "baseline": {
+      "rc": 0,
+      "ok": true
+    },
+    "inject": {
+      "rc": 0,
+      "ok": true
+    },
+    "forward_hits": 0,
+    "correctness": {
+      "evidence_complete": true,
+      "evidence_errors": [],
+      "correctness_verdict": "PASS",
+      "prompt_logprob_same_path": {
+        "max_abs_diff": 0.0
+      }
+    },
+    "perf": {
+      "ratio": 1.024227312134931,
+      "gate_verdict": "OK"
+    },
+    "hit_attribution": {
+      "by_role": {
+        "engine/worker": {
+          "warmup": 0,
+          "correctness": 0,
+          "measured": 0,
+          "snapshot_gap": 0
+        }
+      },
+      "worker_pids": [
+        19025
+      ]
+    },
+    "hit_attribution_check": {
+      "consistent": true,
+      "hits_total": 0,
+      "phase_attributed_total": 0
+    },
+    "init_hits": 0,
+    "decision": {
+      "mode": "accept",
+      "collection_status": "completed",
+      "acceptance_status": "PARTIAL",
+      "failed_checks": [
+        "hit: forward_hits==0（真实前向未命中目标算子）",
+        "hit: engine/worker correctness 阶段命中=0（正确性验收要求推理进程在 correctness 阶段命中目标算子）",
+        "hit: engine/worker measured 阶段命中=0（性能验收要求 measured 阶段命中目标算子）"
+      ],
+      "warnings": [],
+      "exit_code": 1,
+      "required_runs": [
+        "baseline",
+        "inject"
+      ]
+    }
+  },
+  "evidence_paths": [
+    "reports/thead-foundation/c2/final-detach-late-20261204/baseline.json",
+    "reports/thead-foundation/c2/final-detach-late-20261204/inject.json",
+    "reports/thead-foundation/c2/final-detach-late-20261204/baseline.log",
+    "reports/thead-foundation/c2/final-detach-late-20261204/inject.log",
+    "reports/thead-foundation/c2/final-detach-late-20261204/source-identity.json",
+    "reports/thead-foundation/c2/final-detach-late-20261204/model-identity.json"
+  ],
+  "decision_source_sha256": "4ac407654dc419e94788b8adc92228c5869086b74aec49353ab327c0f114c97f",
+  "scope_note": "random tiny Llama, six prompts, fp16, TP1, eager, PyTorch sampler; no pretrained quality or other model/runtime claim"
+}

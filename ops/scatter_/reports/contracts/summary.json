@@ -1,0 +1,44 @@
+{
+  "17": {
+    "native": {
+      "cases": 43,
+      "hits": 0
+    },
+    "direct": {
+      "cases": 41,
+      "hits": 0
+    },
+    "registered": {
+      "cases": 43,
+      "hits": 44
+    }
+  },
+  "29": {
+    "native": {
+      "cases": 43,
+      "hits": 0
+    },
+    "direct": {
+      "cases": 41,
+      "hits": 0
+    },
+    "registered": {
+      "cases": 43,
+      "hits": 44
+    }
+  },
+  "43": {
+    "native": {
+      "cases": 43,
+      "hits": 0
+    },
+    "direct": {
+      "cases": 41,
+      "hits": 0
+    },
+    "registered": {
+      "cases": 43,
+      "hits": 44
+    }
+  }
+}

@@ -64,3 +64,14 @@
 
 [reports/development.md](reports/development.md) · [reports/test-report.md](reports/test-report.md) ·
 [reports/accuracy.md](reports/accuracy.md) · [reports/performance.md](reports/performance.md)
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+复用已有 meta stride 推导 + empty_strided；dense transpose/preserve_format、切片和扩展布局、显式 dtype/device 覆盖验证。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。
+
+## C2 更新（2026-12-04，thead-ppu-sail161）
+
+PASS；correctness 39、measured 195，详见 [C2证据](reports/c2-thead-ppu.json) 和 [报告](reports/thead-ppu.md)。

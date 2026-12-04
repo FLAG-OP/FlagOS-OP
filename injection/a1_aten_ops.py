@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 # A1 多算子注入: 在单个进程（含 vLLM EngineCore 子进程）内注册 FlagOS-OP
 # 的多个 aten 算子。
 #
@@ -50,6 +52,10 @@ def _purge_kernel() -> None:
 
 
 def _load_isolated(root: Path, op: str):
+    if os.environ.get("FLAGOS_A1_PACKAGE_IMPORT") == "1":
+        # Modern operator packages use relative imports (notably scatter_).
+        # Keep legacy isolation as the default for existing consumers.
+        return importlib.import_module(f"ops.{op}.register"), {}
     opd = root / "ops" / op
     reg = opd / "register.py"
     if not reg.is_file():

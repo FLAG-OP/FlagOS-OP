@@ -32,3 +32,10 @@
 ## 平台差异与兜底
 
 - 共享存储的非原地视图，P800 直接复用。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+直调保留原生detach包装以共享storage和版本计数；仅CUDA backend入口使用CompositeExplicitAutograd redispatch避免递归。不clone；上层原生autograd/ADInplaceOrView维护版本共享。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

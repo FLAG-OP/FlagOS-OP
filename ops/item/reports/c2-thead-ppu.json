@@ -1,0 +1,82 @@
+{
+  "op": "item",
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "engine": "vllm",
+  "engine_version": "0.10.0",
+  "date": "2026-12-04",
+  "status": "PASS",
+  "ok": true,
+  "review_status": "complete-pending-review",
+  "evidence_level": "C2",
+  "source_commit": "3c404774d26eeb928c4aa4d4ebfd019a5165b287",
+  "working_tree_changes": true,
+  "run": "final-no-detach-20261204",
+  "baseline_median_s": 0.05087699997238815,
+  "inject_median_s": 0.05940530891530216,
+  "late_register": false,
+  "result": {
+    "baseline": {
+      "rc": 0,
+      "ok": true
+    },
+    "inject": {
+      "rc": 0,
+      "ok": true
+    },
+    "forward_hits": 306,
+    "correctness": {
+      "evidence_complete": true,
+      "evidence_errors": [],
+      "correctness_verdict": "PASS",
+      "prompt_logprob_same_path": {
+        "max_abs_diff": 0.0
+      }
+    },
+    "perf": {
+      "ratio": 1.1676260185848708,
+      "gate_verdict": "OK"
+    },
+    "hit_attribution": {
+      "by_role": {
+        "engine/worker": {
+          "warmup": 129,
+          "correctness": 51,
+          "measured": 255,
+          "snapshot_gap": 0
+        }
+      },
+      "worker_pids": [
+        17853
+      ]
+    },
+    "hit_attribution_check": {
+      "consistent": true,
+      "hits_total": 435,
+      "phase_attributed_total": 435
+    },
+    "init_hits": 0,
+    "decision": {
+      "mode": "accept",
+      "collection_status": "completed",
+      "acceptance_status": "complete-pending-review",
+      "failed_checks": [],
+      "warnings": [],
+      "exit_code": 0,
+      "required_runs": [
+        "baseline",
+        "inject"
+      ]
+    }
+  },
+  "evidence_paths": [
+    "reports/thead-foundation/c2/final-no-detach-20261204/baseline.json",
+    "reports/thead-foundation/c2/final-no-detach-20261204/inject.json",
+    "reports/thead-foundation/c2/final-no-detach-20261204/baseline.log",
+    "reports/thead-foundation/c2/final-no-detach-20261204/inject.log",
+    "reports/thead-foundation/c2/final-no-detach-20261204/source-identity.json",
+    "reports/thead-foundation/c2/final-no-detach-20261204/model-identity.json"
+  ],
+  "decision_source_sha256": "4ac407654dc419e94788b8adc92228c5869086b74aec49353ab327c0f114c97f",
+  "scope_note": "random tiny Llama, six prompts, fp16, TP1, eager, PyTorch sampler; no pretrained quality or other model/runtime claim"
+}

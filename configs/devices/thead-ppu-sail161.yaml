@@ -1,0 +1,21 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
+# Isolated single-device container: physical host PPU 11 maps to logical cuda:0.
+# Software differs from thead-ppu's SDK 2.1 / torch 2.10 environment.
+name: thead-ppu-sail161
+vendor: thead
+auto_detect:
+  enabled: false
+device:
+  torch_device: cuda:0
+  visible_devices: "0"
+  dispatch_key: CUDA
+framework:
+  tensor_parallel_size: 1
+  model_path: /path/to/placeholder-model
+  quirks:
+    keep_default_prefer: true
+    require_two_visible_devices: false
+vendor_delegate: null
+reference_fallback: reference.torch
+vendor_kernels: []

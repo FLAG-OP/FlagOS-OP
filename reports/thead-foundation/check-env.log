@@ -1,0 +1,19 @@
+[check-env] 真武810E独立rootless容器，本地ASLLM/SAIL1.6.1验证栈 (python 3.12.3)
+包          锁定                       当前                       结果
+------------------------------------------------------------------
+torch      2.7.0                    2.7.0                    ✓
+triton     3.3.0+gitd63d56cc        3.3.0+gitd63d56cc        ✓
+flag_gems  4.2.0                    4.2.0                    ✓
+sqlalchemy 2.0.44                   2.0.44                   ✓
+vllm       0.10.0                   0.10.0                   ✓
+python     3.12.3                   3.12.3                   ✓
+
+说明: 镜像ID sha256:d5f9100b1627efd2bcfaf5282273a97a816d8a366f91c0e0b8128193382aae2c，
+来源 /bmcp_lvm_fs/images/asllm-1.7.5.tar。本任务容器名 daizijian-flagos-op-zw810e。
+这是不同于thead-ppu/thead-ppu-c2的新验证栈，不改旧环境锁和历史性能基线。
+FlagGems4.2.0通过no-deps装入专用容器，补sqlalchemy2.0.44后导入通过。
+该版本vendor探测为nvidia，但实际设备及Triton编译器是PPU；scatter通用实现
+已做27组三方精确对照。前7个算子无FlagGems公开实现。无FlagGems全局注册。
+vLLM只有包版本记录，没有模型和真实引擎验证，证据限C1。
+
+结论: OK
