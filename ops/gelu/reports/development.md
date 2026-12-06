@@ -31,3 +31,11 @@ gen_golden; 真机校验结果见 accuracy.md。
 ## 7. 交付物
 README / REPORT / PLATFORM / reports 四件套 / goldendata（spec+README,
 data 不入库）/ script 三件套 / test 三层 / example 一键 / probes 取证。
+
+## 8. Kunlunxin P800 平台扩展（2026-12-04 同步）
+
+在保留 thead-ppu fwd+bwd 路径的前提下，新增
+`kernel/kunlunxin.py` 的 FlagGems `pointwise_dynamic` forward 后端。
+注册层按 platform 显式分流；P800 tanh 使用 known-issues 第 13 条的
+exp 等价式并保持 fp32 中间精度。详细结果见
+[kunlunxin-p800.md](kunlunxin-p800.md)。

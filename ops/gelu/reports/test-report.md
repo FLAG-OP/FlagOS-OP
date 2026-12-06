@@ -23,3 +23,12 @@
 - 哨兵: 同输入确定性 + 输入敏感（#11 静默 no-op / 不写输出类缺陷）
 - 2026-11-27 复审回归: fp64 参考、FlagFix 负尾 4/4 PASS；op 层
   tanh/边界改为按 dtype 容差判卷，不再要求与 fp64 参考逐位一致。
+
+## Kunlunxin P800（forward C1）
+
+kernel 148 例、A1 有效组合 10 例（共拦截 14 次）、mini Transformer
+MLP 3 dtype × 2 mode 共 6/6 通过；forward 黄金 360/360。该等级不包含
+backward/C2，原始证据见 [kunlunxin-p800.md](kunlunxin-p800.md)。
+
+同步到最新上游后的 XPU 2 复测保持 kernel 148 / op 14 / C1 6/6 全绿；
+最新上游黄金脚本 forward 108/108，36 个 backward case 按平台范围跳过。

@@ -56,6 +56,10 @@ def _autoregressive(model, x, steps):
 
 
 def run(profile):
+    if getattr(profile, "vendor", None) == "kunlunxin":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _kunlunxin_levels import run_framework
+        return run_framework(profile)
     import torch
 
     from register import register_a1
@@ -80,7 +84,8 @@ def run(profile):
 
     # ── injected: A1 注册 gelu 后同输入双跑 ──
     _CALLS["n"] = 0
-    lib = register_a1(profile.dispatch_key, counter=_CALLS)
+    lib = register_a1(
+        profile.dispatch_key, counter=_CALLS, platform=profile.name)
     with torch.no_grad():
         inj_logits = model(x)
     inj_cont = _autoregressive(model, x, 6)

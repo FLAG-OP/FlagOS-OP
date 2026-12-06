@@ -25,6 +25,7 @@ _COUNT_BASE = os.environ.get("A1_GELU_COUNT_FILE")
 COUNT_FILE = f"{_COUNT_BASE}.{os.getpid()}" if _COUNT_BASE else None
 
 _LIB = None
+_ACTIVE_BACKEND = None
 
 
 def _bump() -> None:
@@ -41,8 +42,14 @@ def _bump() -> None:
             json.dump(counts, f)
 
 
-# ── 平台选择（thead-ppu 首平台; 第二平台出现时按 embedding 范式扩表）──
-_BACKENDS = {"thead-ppu": "thead_ppu"}
+# ── 平台选择 ──
+_BACKENDS = {
+    "thead-ppu": "thead_ppu",
+    "kunlunxin": "kunlunxin",
+    "p800-kunlunxin": "kunlunxin",
+    "p800-kunlunxin-gems5": "kunlunxin",
+    "p800-liyanz-gelu-local": "kunlunxin",
+}
 
 
 def _backend_for(dispatch_key: str | None, platform=None):
@@ -62,9 +69,15 @@ def _backend_for(dispatch_key: str | None, platform=None):
 
 
 def _probe_ok(backend: str) -> bool:
-    if backend != "thead_ppu":
-        return False
     if not torch.cuda.is_available():
+        return False
+    if backend == "kunlunxin":
+        try:
+            import torch_xmlir  # noqa: F401, PLC0415
+            return True
+        except ImportError:
+            return False
+    if backend != "thead_ppu":
         return False
     try:
         return any(
@@ -104,6 +117,12 @@ class _GeluFn(torch.autograd.Function):
 def gelu_aten(self, approximate="none"):
     """aten::gelu(Tensor self, *, str approximate='none') -> Tensor"""
     _bump()
+    if _ACTIVE_BACKEND == "kunlunxin":
+        try:
+            from .kernel.kunlunxin import gelu_kunlunxin
+        except ImportError:
+            from kernel.kunlunxin import gelu_kunlunxin
+        return gelu_kunlunxin(self, approximate)
     if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
             and self.requires_grad:
         return _GeluFn.apply(self, approximate)
@@ -128,20 +147,21 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
     真机逐位一致实证 2026-11-28 卡10）, 无需独立直调 impl; 其余六个
     委托型算子的基键直调差异见各自 kernel.<op>_ppu_direct。
     """
-    global _LIB
+    global _LIB, _ACTIVE_BACKEND
     backend = _backend_for(dispatch_key, platform)
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "
-            f"需要可用的 PPU 设备（thead-ppu）")
+            "需要匹配平台的可用设备与运行时")
     # 基键（C2 注入）标记: kernel 层路由关闭（回退的 CUDA redispatch 会
     # 重入自身——评审 2026-11-30 第 4 点; 见 kernel/triton_level.py 头注）
-    if dispatch_key == "CUDA":
+    if backend == "thead_ppu" and dispatch_key == "CUDA":
         try:
             from .kernel import triton_level as _tl
         except ImportError:
             from kernel import triton_level as _tl
         _tl._BASE_KEY_REGISTERED = True
+    _ACTIVE_BACKEND = backend
     fn = gelu_aten
     if counter is not None:
         def fn(*args, **kwargs):

@@ -9,6 +9,7 @@
 | 平台 | 级别 | 文件 | 生产路径 | 状态 |
 |---|---|---|---|---|
 | thead-ppu | A1 · Triton 自研 | kernel/thead_ppu.py | Triton 自研（#11 device 上下文 / #15 不适用[无归约] / geluFIX 写法规约） | ✅ |
+| kunlunxin P800 | A1 · Triton/FlagGems | kernel/kunlunxin.py | pointwise_dynamic forward；手写 exp tanh，规避 XPU shim | ✅ C1 |
 
 ## 验证矩阵（2026-11-25/26, 真机 卡 6）
 
@@ -19,6 +20,20 @@
 | 应用层 | `test/framework_level.py thead-ppu` | ✅ |
 | 黄金 | `script/check_accuracy.py` | triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:native@cuda:6] 150/150 PASS, worst=9.766e-04 |
 | 性能 | `script/bench_perf.py` | 见 [reports/performance.md](reports/performance.md) |
+
+## 昆仑芯 P800 验证矩阵（2026-11-28，物理 XPU 1）
+
+| 层级 | 结果 |
+|---|---|
+| kernel | 148 例 PASS；19 shape × 3 dtype × 2 mode；max abs `6.104e-05` |
+| op | 10 个有效组合 PASS；含错误语义共拦截 14 次 |
+| framework | C1 mini Transformer MLP，3 dtype × 2 mode，6/6 PASS |
+| 黄金 | 既有 P800 forward 矩阵 360/360；最新上游脚本 forward 108/108 PASS（36 backward 按范围跳过） |
+| 性能 | 72/72；2048² tanh 自研/原生 `0.597–0.663×` |
+
+P800 修复、环境、原始日志和 SHA-256 见
+[昆仑芯报告](reports/kunlunxin-p800.md)及
+[原始证据](evidence/kunlunxin-p800-2026-11-28/ANALYSIS.md)。
 
 ## 证据等级
 
@@ -52,3 +67,4 @@
 - inference_mode 下注册零命中（known-issues #19.3, Autograd* 键通病）——
   如实登记为平台边界, 不影响 grad/no_grad 口径拦截。
 - 平台分化与绑定结论逐条见 [PLATFORM.md](PLATFORM.md)。
+- P800 当前仅声明 forward/C1，不继承 thead 的 backward/C2 等级。

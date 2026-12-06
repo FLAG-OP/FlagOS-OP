@@ -37,6 +37,10 @@ def _bench(fn, dev, warmup=20, iters=100):
 
 
 def run(profile):
+    if getattr(profile, "vendor", None) == "kunlunxin":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _kunlunxin_levels import run_kernel
+        return run_kernel(profile)
     import torch
 
     from kernel.triton_level import gelu_backward_triton, gelu_triton

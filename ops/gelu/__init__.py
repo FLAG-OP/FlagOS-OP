@@ -23,7 +23,12 @@ def __getattr__(name: str):
         return _pkg_import("kernel.triton_level").gelu_triton
     if name == "gelu_backward_triton":
         return _pkg_import("kernel.triton_level").gelu_backward_triton
+    if name == "gelu_kunlunxin":
+        return _pkg_import("kernel.kunlunxin").gelu_kunlunxin
     raise AttributeError(f"ops.gelu has no attribute {name!r}")
 
 
-__all__ = ["register_a1", "reference", "gelu_triton", "gelu_backward_triton"]
+__all__ = [
+    "register_a1", "reference", "gelu_triton", "gelu_backward_triton",
+    "gelu_kunlunxin",
+]

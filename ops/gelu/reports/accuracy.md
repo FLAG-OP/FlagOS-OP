@@ -71,3 +71,14 @@ triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:nativ
 ## 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
+
+## Kunlunxin P800 饱和值修复
+
+P800 自研 forward 移除 XPU tanh shim，改用 exp 等价式。有限
+`±20/±100` 不再产生 NaN；`+inf -> +inf`、`-inf -> NaN` 与当前 ATen
+一致。既有 forward 黄金 360/360 通过，最差 abs `1.221e-04`；当前
+kernel 复测 max abs `6.104e-05`。详见
+[kunlunxin-p800.md](kunlunxin-p800.md)。
+
+2026-12-04 同步后，最新上游 150 项黄金中属于 P800 forward 范围的
+108 项全部通过，6 项 Inf 仅观察；36 项 backward 未纳入 P800 判定。

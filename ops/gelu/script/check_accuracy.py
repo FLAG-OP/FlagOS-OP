@@ -46,21 +46,30 @@ def main() -> int:
                     default="triton")
     ap.add_argument("--device", default=None,
                     help="设备（如 cuda:6）; 缺省 CPU 自检")
+    ap.add_argument("--platform", choices=["thead-ppu", "kunlunxin"],
+                    default="thead-ppu")
     ap.add_argument("--flagfix-replay", action="store_true",
                     help="按 none/tanh × forward/backward 重放 FlagFix 负尾反例")
     args = ap.parse_args()
 
     ref_mod = _load("gelu_reference", "reference.py")
     if args.impl == "triton":
-        impl_mod = _load("gelu_triton", "kernel/triton_level.py")
-        # 内核级判卷用 _triton_gelu（无路由的 Triton 计算本体）: 重放/
-        # 黄金验证的是 kernel 数值; 路由（大形状半精度才进 Triton）由
-        # 注册入口与引擎级证据覆盖
-        fwd = impl_mod._triton_gelu
-        bwd = impl_mod.gelu_backward_triton
+        if args.platform == "kunlunxin":
+            impl_mod = _load("gelu_kunlunxin", "kernel/kunlunxin.py")
+            fwd, bwd = impl_mod.gelu_kunlunxin, None
+        else:
+            impl_mod = _load("gelu_triton", "kernel/triton_level.py")
+            # 内核级判卷用无路由的 Triton 计算本体。
+            fwd = impl_mod._triton_gelu
+            bwd = impl_mod.gelu_backward_triton
     elif args.impl == "native":
-        impl_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
-        fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
+        if args.platform == "kunlunxin":
+            fwd = lambda x, mode: torch.nn.functional.gelu(
+                x, approximate=mode)
+            bwd = None
+        else:
+            impl_mod = _load("gelu_ppu", "kernel/thead_ppu.py")
+            fwd, bwd = impl_mod.gelu_ppu, impl_mod.gelu_backward_ppu
     else:
         impl_mod = _load("gelu_torch", "kernel/torch_level.py")
         fwd, bwd = impl_mod.gelu_torch, None
@@ -196,7 +205,7 @@ def main() -> int:
 
     index = json.loads(
         (HERE / "goldendata/data/index.json").read_text())
-    passed, failed, observed, worst = 0, 0, 0, 0.0
+    passed, failed, observed, skipped, worst = 0, 0, 0, 0, 0.0
     for entry in index["files"]:
         payload = torch.load(HERE / "goldendata/data" / entry["file"],
                              weights_only=False)
@@ -204,6 +213,9 @@ def main() -> int:
         expected = payload["expected"].to(dev)
         mode = payload["mode"]
         if entry["tag"] == "backward":
+            if bwd is None:
+                skipped += 1
+                continue
             got = bwd(payload["grad"].to(dev), x, mode)
         else:
             got = fwd(x, mode)
@@ -230,6 +242,8 @@ def main() -> int:
             print(f"FAIL {entry['file']} err={err}")
     total = passed + failed
     suffix = f", observed={observed}" if observed else ""
+    if skipped:
+        suffix += f", skipped_backward={skipped}"
     print(f"[gelu:{args.impl}@{dev}] {passed}/{total} PASS, "
           f"worst={worst:.3e}{suffix}")
     return 1 if failed else 0

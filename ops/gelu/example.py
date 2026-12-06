@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 def main() -> None:
     from _profile import load_profile
 
-    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else "thead-ppu")
+    profile = load_profile(sys.argv[1] if len(sys.argv) > 1 else None)
     print(f"[gelu] {profile.summary()}")
 
     import importlib.util
@@ -76,16 +76,22 @@ def perf_cases(profile):
     def bw(t):
         return {"GBps": 8192 * 8192 * 2 * 2 / t / 1e6}
 
-    gelu_triton = _load_by_path("kernel/triton_level.py", "gelu_triton")
+    if profile.vendor == "kunlunxin":
+        gelu_triton = _load_by_path("kernel/kunlunxin.py", "gelu_kunlunxin")
+        import torch.nn.functional as F
+        gelu_native = lambda x, approximate: F.gelu(  # noqa: E731
+            x, approximate=approximate)
+    else:
+        gelu_triton = _load_by_path("kernel/triton_level.py", "gelu_triton")
+        gelu_native = _load_by_path("kernel/thead_ppu.py", "gelu_ppu")
     gelu_torch = _load_by_path("kernel/torch_level.py", "gelu_torch")
     gelu_reference = _load_by_path("reference.py", "gelu_reference")
-    gelu_ppu = _load_by_path("kernel/thead_ppu.py", "gelu_ppu")
 
     return [
         PerfCase("ops.gelu.triton", group="ops", level="kernel",
                  make_fn=make(gelu_triton), derived=bw),
         PerfCase("ops.gelu.native", group="ops", level="kernel",
-                 make_fn=make(gelu_ppu), derived=bw),
+                 make_fn=make(gelu_native), derived=bw),
         PerfCase("ops.gelu.torch", group="ops", level="kernel",
                  make_fn=make(gelu_torch), derived=bw),
         PerfCase("ops.gelu.reference", group="ops", level="kernel",
