@@ -102,8 +102,9 @@ sdpa_math 必须物化第二输出 P，不能整体替换为 flash/efficient—�
 
 环境锁定：`configs/env/mlu590.lock.yaml`（2026-09-23 采集：torch_mlu
 1.33.1+torch2.11.0 / CNRT 7.7.2 / CNNL 2.2.14 / Driver 6.2.29）。
-本次 P1 修复实测环境 Driver 6.5.52（其余与锁一致）。profile 显式
-`--device mlu590`，测试设备默认 `mlu:0`，`SDPA_MATH_TEST_DEVICE` 可覆盖。
+本次 P1 修复、三层测试与基线采集的**实测环境**为 **Driver 6.5.52**
+（`cnmon` 输出 CNMON v6.5.48，其余 CNRT/CNNL/torch_mlu 版本与历史锁一致）。
+profile 显式 `--device mlu590`，测试设备默认 `mlu:0`，`SDPA_MATH_TEST_DEVICE` 可覆盖。
 
 ### 分叉判定（MERGE.md §0 → **结构级**）
 
