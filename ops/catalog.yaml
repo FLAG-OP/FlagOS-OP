@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 # ops/README.md 的唯一事实来源。
 #
 # Rules:
@@ -47,7 +49,7 @@ platform_families:
   thead:
     display_name: 平头哥
     status: partial
-    current_profiles: [thead-ppu, thead-ppu-c2]
+    current_profiles: [thead-ppu, thead-ppu-c2, thead-ppu-sail161]
     roadmap_note: sdpa、embedding、sdpa_math 已交付（kernel/A1）；thead-ppu-c2 承接 embedding/sdpa_math C2 真实 vLLM 证据（#37）。
   enflame:
     display_name: 燧原 GCU
@@ -105,6 +107,27 @@ operator_groups:
       Torch-FL + FlagScale Gowalla 训练链路消费。
 
 operators:
+  - name: scatter_
+    directory: scatter_
+    group: layout-copy
+    purpose: 多精度与训练算子组的原地索引写入；Tensor 源与标量源。
+    route: A1 · Triton
+    key_result: 公共包按平台选后端（P800/昇腾/PPU）；真武直调41+边界14、注册41、黄金41通过；性能落后原生，待验收。
+    evidence: C2
+    evidence_basis: 真武SDK1.6.1真实vLLM0.10.0 tiny Llama生成阶段命中，src/value分别计数（src命中、value为0），待审阅。
+    evidence_paths:
+      - ops/scatter_/reports/thead-ppu.md
+      - ops/scatter_/reports/c2-thead-ppu.json
+    platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C2
+            basis: 真实vLLM0.10.0生成阶段correctness17/measured85次族级命中；src/value分别计数后确认仅命中scatter_.src（136次，value为0），token/logprob一致。
+            consumer: vllm-v1-tiny-llama
+            report: ops/scatter_/reports/c2-thead-ppu.json
+            status: complete-pending-review
   - name: sdpa
     directory: sdpa
     group: core
@@ -381,6 +404,13 @@ operators:
     key_result: 黄金 36/36。
     evidence: C1
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C1
+            basis: 八算子 buffer/token-mask 消费者三进程对照，CUDA 命中；性能门禁待验收
+            report: ops/detach/reports/thead-ppu.md
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -400,8 +430,15 @@ operators:
     purpose: 在基础算子族中保留原地 detach 语义。
     route: experimental · torch
     key_result: 按设计不可 A1 注册，保持 NotImplementedError。
-    evidence: C0
+    evidence: C1
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C1
+            basis: 八算子消费者实际调用仓库直调实现并与原生独立进程对拍；A1 不适用
+            report: ops/detach_/reports/thead-ppu.md
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -425,7 +462,17 @@ operators:
     evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
     evidence_paths:
       - tests/framework_level/README.md
+      - ops/empty_like/reports/c2-thead-ppu.json
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C2
+            basis: 真实vLLM0.10.0生成correctness39/measured195次命中，token/logprob一致，联合注入性能门禁OK。
+            consumer: vllm-v1-tiny-llama
+            report: ops/empty_like/reports/c2-thead-ppu.json
+            status: complete-pending-review
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -472,7 +519,17 @@ operators:
     evidence_basis: "p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten 命中计入 total（见路径）"
     evidence_paths:
       - tests/framework_level/README.md
+      - ops/empty_strided/reports/c2-thead-ppu.json
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C2
+            basis: 真实vLLM0.10.0生成correctness193/measured965次命中，token/logprob一致，联合注入性能门禁OK。
+            consumer: vllm-v1-tiny-llama
+            report: ops/empty_strided/reports/c2-thead-ppu.json
+            status: complete-pending-review
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -494,8 +551,15 @@ operators:
     purpose: 计算两个输入的 PyTorch dtype 提升结果。
     route: experimental · torch
     key_result: 纯元数据函数；按设计不可 A1 注册。
-    evidence: C0
+    evidence: C1
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C1
+            basis: 八算子消费者实际调用仓库直调实现并与原生独立进程对拍；A1 不适用
+            report: ops/result_type/reports/thead-ppu.md
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -515,8 +579,20 @@ operators:
     purpose: 把单元素 tensor 转换为 Python 标量。
     route: A1 · torch
     key_result: 黄金 36/36。
-    evidence: C1
+    evidence: C2
+    evidence_basis: 真武SDK1.6.1真实vLLM0.10.0 tiny Llama生成阶段CUDA命中，待审阅。
+    evidence_paths:
+      - ops/item/reports/c2-thead-ppu.json
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C2
+            basis: 真实vLLM0.10.0生成correctness51/measured255次命中，token/logprob一致，联合注入性能门禁OK。
+            consumer: vllm-v1-tiny-llama
+            report: ops/item/reports/c2-thead-ppu.json
+            status: complete-pending-review
       cambricon:
         profiles: [cambricon]
         evidence:
@@ -536,8 +612,20 @@ operators:
     purpose: 覆盖 item 底层的稠密标量私有原语。
     route: A1 · torch
     key_result: 黄金 36/36。
-    evidence: C1
+    evidence: C2
+    evidence_basis: 真武SDK1.6.1真实vLLM0.10.0 tiny Llama单独注入验证；与item联合注册会被绕过。
+    evidence_paths:
+      - ops/_local_scalar_dense/reports/c2-thead-ppu.json
     platforms:
+      thead:
+        profiles: [thead-ppu-sail161]
+        evidence:
+          - profile: thead-ppu-sail161
+            level: C2
+            basis: 单独注入真实vLLM，correctness34/measured170次命中，token/logprob一致，性能门禁OK。
+            consumer: vllm-v1-tiny-llama
+            report: ops/_local_scalar_dense/reports/c2-thead-ppu.json
+            status: complete-pending-review
       cambricon:
         profiles: [cambricon]
         evidence:

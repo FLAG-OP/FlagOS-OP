@@ -1,0 +1,83 @@
+{
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "sampler": "torch",
+  "commit": "3c404774d26eeb928c4aa4d4ebfd019a5165b287",
+  "ops": {
+    "detach": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 1,
+        "ok": false
+      },
+      "forward_hits": 0,
+      "correctness": {
+        "evidence_complete": false,
+        "evidence_errors": [
+          "expected prompt identities invalid",
+          "missing correctness outputs",
+          "no comparable prompt logprobs"
+        ],
+        "correctness_verdict": "FAIL",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": null
+        }
+      },
+      "perf": {
+        "ratio": null,
+        "gate_verdict": "FAIL"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 0,
+            "correctness": 0,
+            "measured": 0
+          }
+        },
+        "worker_pids": []
+      },
+      "hit_attribution_check": {
+        "consistent": false,
+        "hits_total": 0,
+        "phase_attributed_total": 0
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "failed",
+        "acceptance_status": "FAILED",
+        "failed_checks": [
+          "collection: inject rc=1 ok=False",
+          "hit: forward_hits==0\uff08\u771f\u5b9e\u524d\u5411\u672a\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker correctness \u9636\u6bb5\u547d\u4e2d=0\uff08\u6b63\u786e\u6027\u9a8c\u6536\u8981\u6c42\u63a8\u7406\u8fdb\u7a0b\u5728 correctness \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker measured \u9636\u6bb5\u547d\u4e2d=0\uff08\u6027\u80fd\u9a8c\u6536\u8981\u6c42 measured \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "correctness: evidence_complete \u975e True\uff08\u503c=False\uff1b\u9884\u671f prompt \u96c6\u975e\u7a7a\u3001\u4e24\u8dd1\u5b8c\u6574\u552f\u4e00\u8986\u76d6\u3001\u8eab\u4efd\u5bf9\u5e94\u3001token \u6709\u6548\u662f\u6570\u503c\u6bd4\u8f83\u7684\u524d\u7f6e\u6761\u4ef6\uff09",
+          "correctness: verdict='FAIL'\uff08\u5fc5\u9700 PASS\uff09",
+          "perf: gate_verdict='FAIL'\uff08\u5fc5\u9700 OK\uff09",
+          "attribution: hits_total=0 != phase_attributed_total=0"
+        ],
+        "warnings": [
+          "logprob: max_abs_diff \u7f3a\u5931\uff08prompt_logprobs \u4e0d\u53ef\u7528\uff09"
+        ],
+        "exit_code": 2,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "detach_": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    },
+    "result_type": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    }
+  }
+}

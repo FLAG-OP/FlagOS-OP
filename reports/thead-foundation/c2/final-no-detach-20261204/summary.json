@@ -1,0 +1,287 @@
+{
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "sampler": "torch",
+  "commit": "3c404774d26eeb928c4aa4d4ebfd019a5165b287",
+  "ops": {
+    "empty_strided": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 1158,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.1676260185848708,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 469,
+            "correctness": 193,
+            "measured": 965,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          17853
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 1627,
+        "phase_attributed_total": 1627
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "complete-pending-review",
+        "failed_checks": [],
+        "warnings": [],
+        "exit_code": 0,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "empty_like": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 234,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.1676260185848708,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 78,
+            "correctness": 39,
+            "measured": 195,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          17853
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 312,
+        "phase_attributed_total": 312
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "complete-pending-review",
+        "failed_checks": [],
+        "warnings": [],
+        "exit_code": 0,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "item": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 306,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.1676260185848708,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 129,
+            "correctness": 51,
+            "measured": 255,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          17853
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 435,
+        "phase_attributed_total": 435
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "complete-pending-review",
+        "failed_checks": [],
+        "warnings": [],
+        "exit_code": 0,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "_local_scalar_dense": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 0,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.1676260185848708,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 0,
+            "correctness": 0,
+            "measured": 0,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          17853
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 0,
+        "phase_attributed_total": 0
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "PARTIAL",
+        "failed_checks": [
+          "hit: forward_hits==0\uff08\u771f\u5b9e\u524d\u5411\u672a\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker correctness \u9636\u6bb5\u547d\u4e2d=0\uff08\u6b63\u786e\u6027\u9a8c\u6536\u8981\u6c42\u63a8\u7406\u8fdb\u7a0b\u5728 correctness \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker measured \u9636\u6bb5\u547d\u4e2d=0\uff08\u6027\u80fd\u9a8c\u6536\u8981\u6c42 measured \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09"
+        ],
+        "warnings": [],
+        "exit_code": 1,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "scatter_": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 102,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.1676260185848708,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 34,
+            "correctness": 17,
+            "measured": 85,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          17853
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 136,
+        "phase_attributed_total": 136
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "complete-pending-review",
+        "failed_checks": [],
+        "warnings": [],
+        "exit_code": 0,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "detach_": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    },
+    "result_type": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    }
+  }
+}

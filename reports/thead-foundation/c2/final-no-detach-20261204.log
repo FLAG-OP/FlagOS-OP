@@ -1,0 +1,9 @@
+baseline rc 0
+inject rc 0
+empty_strided complete-pending-review
+empty_like complete-pending-review
+item complete-pending-review
+_local_scalar_dense PARTIAL
+scatter_ complete-pending-review
+detach_ NOT_APPLICABLE_A1
+result_type NOT_APPLICABLE_A1

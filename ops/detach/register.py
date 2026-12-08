@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 # 注册: 路线 A1（aten::detach 可被 PrivateUse1 拦截）。
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ def detach_aten(self):
         from .kernel.torch_level import detach_torch
     except ImportError:
         from kernel.torch_level import detach_torch
-    return detach_torch(self)
+    return detach_torch(self, _backend_entry=True)
 
 
 # ── 平台选择（cambricon/MLU590 + p800-kunlunxin）──
@@ -41,10 +43,14 @@ def detach_aten(self):
 # Dashener2 2026-10-09-fix register_a1 签名升级（issue #19）: counter + platform，
 # 默认 dispatch_key 对齐模板（AutogradPrivateUse1）；_DEVICE_PROBE 注册守卫。
 # # Dashener2 <dashen272@outlook.com>
-_BACKENDS = {"cambricon": "cambricon", "p800-kunlunxin": "p800-kunlunxin"}
+_BACKENDS = {"cambricon": "cambricon", "p800-kunlunxin": "p800-kunlunxin",
+             "thead-ppu": "thead-ppu"}
 
 
 def _backend_for(dispatch_key: str, platform=None):
+    from common.thead import is_available
+    if platform is None and dispatch_key in ("CUDA", "AutogradCUDA") and is_available():
+        platform = "thead-ppu"
     if platform is not None:
         if platform not in _BACKENDS:
             raise RuntimeError(
@@ -65,6 +71,9 @@ def _backend_for(dispatch_key: str, platform=None):
 
 
 def _probe_ok(backend: str) -> bool:
+    if backend == "thead-ppu":
+        from common.thead import is_available
+        return is_available()
     if backend == "cambricon":
         try:
             import torch_mlu  # noqa: F401  触发 torch.mlu 注册
@@ -89,9 +98,15 @@ def register_a1(dispatch_key: str = "AutogradPrivateUse1",
         为 profile 的 PrivateUse1，两 key 均可命中，platform 显式优先。
     counter: 可选 dict，命中计数写入 counter["n"]（op 层拦截验证）。
     platform: 显式平台名（多平台时优先于 dispatch_key 推断）。
+
+    注意：真实 vLLM 引擎内不要用本 aten 覆盖（会破坏 cuda FakeTensor）；
+    detach 的真实引擎 C2 已按评审意见拆出单独跟踪，保持 C1。
     """
     global _LIB
     backend = _backend_for(dispatch_key, platform)
+    if backend == "thead-ppu":
+        from common.thead import check_dispatch_key
+        check_dispatch_key(dispatch_key)
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "

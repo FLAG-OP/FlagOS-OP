@@ -1,0 +1,437 @@
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+INFO 12-08 17:42:35 [__init__.py:235] Automatically detected platform cuda.
+`torch_dtype` is deprecated! Use `dtype` instead!
+INFO 12-08 17:42:53 [config.py:3446] Downcasting torch.float32 to torch.float16.
+INFO 12-08 17:42:53 [config.py:1610] Using max model len 128
+INFO 12-08 17:42:54 [config.py:2440] Chunked prefill is enabled with max_num_batched_tokens=128.
+INFO 12-08 17:42:54 [config.py:4388] Current acext version: 1050100
+INFO 12-08 17:42:54 [config.py:4368] acext token limit: 64
+WARNING 12-08 17:42:54 [serial_utils.py:45] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+WARNING 12-08 17:42:54 [__init__.py:2904] We must use the `spawn` multiprocessing start method. Overriding VLLM_WORKER_MULTIPROC_METHOD to 'spawn'. See https://docs.vllm.ai/en/latest/usage/troubleshooting.html#python-multiprocessing for more information. Reason: CUDA is initialized
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+INFO 12-08 17:43:05 [__init__.py:235] Automatically detected platform cuda.
+INFO 12-08 17:43:06 [core.py:629] Waiting for init message from front-end.
+INFO 12-08 17:43:06 [core.py:111] Initializing a V1 LLM engine (v0.10.0) with config: model='/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model', speculative_config=None, tokenizer='/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=128, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=True, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=123, served_model_name=/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=True, pooler_config=None, compilation_config={"level":0,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":[],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"use_cudagraph":true,"cudagraph_num_of_warmups":0,"cudagraph_capture_sizes":[],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"max_capture_size":0,"local_cache_dir":null},sail_config=SailConfig(acext_version=1050100, acext_num_tokens=64)
+INFO 12-08 17:43:13 [parallel_state.py:1102] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, TP rank 0, EP rank 0
+WARNING 12-08 17:43:13 [topk_topp_sampler.py:52] FlashInfer is available, but it is not enabled. Falling back to the PyTorch-native implementation of top-p & top-k sampling. For the best performance, please set VLLM_USE_FLASHINFER_SAMPLER=1.
+INFO 12-08 17:43:13 [gpu_model_runner.py:1899] Starting to load model /workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model...
+INFO 12-08 17:43:13 [gpu_model_runner.py:1931] Loading model from scratch...
+INFO 12-08 17:43:14 [cuda.py:311] Using FlexAttention backend for head_size=16 on V1 engine.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 275.20it/s]
+
+INFO 12-08 17:43:14 [default_loader.py:262] Loading weights took 0.00 seconds
+INFO 12-08 17:43:14 [gpu_model_runner.py:1948] Model loading took 0.0002 GiB and 0.412616 seconds
+INFO 12-08 17:43:15 [gpu_worker.py:255] Available KV cache memory: 4.60 GiB
+INFO 12-08 17:43:16 [kv_cache_utils.py:777] Overriding num_gpu_blocks=603528 with num_gpu_blocks_override=64
+INFO 12-08 17:43:16 [kv_cache_utils.py:833] GPU KV cache size: 1,024 tokens
+INFO 12-08 17:43:16 [kv_cache_utils.py:837] Maximum concurrency for 128 tokens per request: 8.00x
+INFO 12-08 17:43:16 [core.py:234] init engine (profile, create kv cache, warmup model) took 1.47 seconds
+WARNING 12-08 17:43:16 [serial_utils.py:45] Allowing insecure serialization using pickle due to VLLM_ALLOW_INSECURE_SERIALIZATION=1
+ERROR 12-08 17:43:16 [dump_input.py:69] Dumping input data for V1 LLM engine (v0.10.0) with config: model='/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model', speculative_config=None, tokenizer='/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, override_neuron_config={}, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=128, download_dir=None, load_format=LoadFormat.AUTO, tensor_parallel_size=1, pipeline_parallel_size=1, disable_custom_all_reduce=False, quantization=None, enforce_eager=True, kv_cache_dtype=auto,  device_config=cuda, decoding_config=DecodingConfig(backend='auto', disable_fallback=False, disable_any_whitespace=False, disable_additional_properties=False, reasoning_backend=''), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None), seed=123, served_model_name=/workspace/FlagOS-OP/reports/thead-foundation/c2/detach-c0-20261208/model, num_scheduler_steps=1, multi_step_stream_outputs=True, enable_prefix_caching=False, chunked_prefill_enabled=True, use_async_output_proc=True, pooler_config=None, compilation_config={"level":0,"debug_dump_path":"","cache_dir":"","backend":"","custom_ops":[],"splitting_ops":[],"use_inductor":true,"compile_sizes":[],"inductor_compile_config":{"enable_auto_functionalized_v2":false},"inductor_passes":{},"use_cudagraph":true,"cudagraph_num_of_warmups":0,"cudagraph_capture_sizes":[],"cudagraph_copy_inputs":false,"full_cuda_graph":false,"max_capture_size":0,"local_cache_dir":null},sail_config=SailConfig(acext_version=1050100, acext_num_tokens=64), 
+ERROR 12-08 17:43:16 [dump_input.py:76] Dumping scheduler output for model execution: SchedulerOutput(scheduled_new_reqs=[NewRequestData(req_id=0,prompt_token_ids_len=5,mm_inputs=[],mm_hashes=[],mm_positions=[],sampling_params=SamplingParams(n=1, presence_penalty=0.0, frequency_penalty=0.0, repetition_penalty=1.0, temperature=0.8, top_p=0.9, top_k=8, min_p=0.0, seed=123, stop=[], stop_token_ids=[], bad_words=[], include_stop_str_in_output=False, ignore_eos=True, max_tokens=8, min_tokens=0, logprobs=None, prompt_logprobs=1, skip_special_tokens=True, spaces_between_special_tokens=True, truncate_prompt_tokens=None, guided_decoding=None, extra_args=None),block_ids=([1],),num_computed_tokens=0,lora_request=None)], scheduled_cached_reqs=CachedRequestData(req_ids=[], resumed_from_preemption=[], new_token_ids=[], new_block_ids=[], num_computed_tokens=[]), num_scheduled_tokens={0: 5}, total_num_scheduled_tokens=5, scheduled_spec_decode_tokens={}, scheduled_encoder_inputs={}, num_common_prefix_blocks=[0], finished_req_ids=[], free_encoder_input_ids=[], structured_output_request_ids={}, grammar_bitmask=null, kv_connector_metadata=null)
+ERROR 12-08 17:43:16 [core.py:691] EngineCore encountered a fatal error.
+ERROR 12-08 17:43:16 [core.py:691] Traceback (most recent call last):
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 682, in run_engine_core
+ERROR 12-08 17:43:16 [core.py:691]     engine_core.run_busy_loop()
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 709, in run_busy_loop
+ERROR 12-08 17:43:16 [core.py:691]     self._process_engine_step()
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 734, in _process_engine_step
+ERROR 12-08 17:43:16 [core.py:691]     outputs, model_executed = self.step_fn()
+ERROR 12-08 17:43:16 [core.py:691]                               ^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 314, in step
+ERROR 12-08 17:43:16 [core.py:691]     model_output = self.execute_model_with_error_logging(
+ERROR 12-08 17:43:16 [core.py:691]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 294, in execute_model_with_error_logging
+ERROR 12-08 17:43:16 [core.py:691]     raise err
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 285, in execute_model_with_error_logging
+ERROR 12-08 17:43:16 [core.py:691]     return model_fn(scheduler_output)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 87, in execute_model
+ERROR 12-08 17:43:16 [core.py:691]     output = self.collective_rpc("execute_model",
+ERROR 12-08 17:43:16 [core.py:691]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/executor/uniproc_executor.py", line 58, in collective_rpc
+ERROR 12-08 17:43:16 [core.py:691]     answer = run_method(self.driver_worker, method, args, kwargs)
+ERROR 12-08 17:43:16 [core.py:691]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/utils/__init__.py", line 2990, in run_method
+ERROR 12-08 17:43:16 [core.py:691]     return func(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 12-08 17:43:16 [core.py:691]     return func(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 337, in execute_model
+ERROR 12-08 17:43:16 [core.py:691]     output = self.model_runner.execute_model(scheduler_output,
+ERROR 12-08 17:43:16 [core.py:691]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+ERROR 12-08 17:43:16 [core.py:691]     return func(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1497, in execute_model
+ERROR 12-08 17:43:16 [core.py:691]     model_output = self.model(
+ERROR 12-08 17:43:16 [core.py:691]                    ^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return self._call_impl(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return forward_call(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 584, in forward
+ERROR 12-08 17:43:16 [core.py:691]     model_output = self.model(input_ids, positions, intermediate_tensors,
+ERROR 12-08 17:43:16 [core.py:691]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 206, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return self.forward(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 392, in forward
+ERROR 12-08 17:43:16 [core.py:691]     hidden_states, residual = layer(positions, hidden_states, residual)
+ERROR 12-08 17:43:16 [core.py:691]                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return self._call_impl(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return forward_call(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 305, in forward
+ERROR 12-08 17:43:16 [core.py:691]     hidden_states = self.self_attn(positions=positions,
+ERROR 12-08 17:43:16 [core.py:691]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return self._call_impl(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return forward_call(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 203, in forward
+ERROR 12-08 17:43:16 [core.py:691]     attn_output = self.attn(q, k, v)
+ERROR 12-08 17:43:16 [core.py:691]                   ^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return self._call_impl(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+ERROR 12-08 17:43:16 [core.py:691]     return forward_call(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/attention/layer.py", line 275, in forward
+ERROR 12-08 17:43:16 [core.py:691]     torch.ops.vllm.unified_attention_with_output(
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 1158, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return self._op(*args, **(kwargs or {}))
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/workspace/FlagOS-OP/ops/detach/register.py", line 111, in __torch_dispatch__
+ERROR 12-08 17:43:16 [core.py:691]     return func(*args, **(kwargs or {}))
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 756, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return self._op(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/attention/layer.py", line 488, in unified_attention_with_output
+ERROR 12-08 17:43:16 [core.py:691]     self.impl.forward(self,
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/attention/backends/flex_attention.py", line 466, in forward
+ERROR 12-08 17:43:16 [core.py:691]     out = flex_attention_compiled(
+ERROR 12-08 17:43:16 [core.py:691]           ^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+ERROR 12-08 17:43:16 [core.py:691]     return fn(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/attention/flex_attention.py", line 1357, in flex_attention
+ERROR 12-08 17:43:16 [core.py:691]     out, lse = torch.compile(
+ERROR 12-08 17:43:16 [core.py:691]                ^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+ERROR 12-08 17:43:16 [core.py:691]     return fn(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/nn/attention/flex_attention.py", line 1345, in _flex_attention_hop_wrapper
+ERROR 12-08 17:43:16 [core.py:691]     return flex_attention_hop(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 92, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return super().__call__(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 471, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return wrapper()
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 467, in wrapper
+ERROR 12-08 17:43:16 [core.py:691]     return self.dispatch(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 455, in dispatch
+ERROR 12-08 17:43:16 [core.py:691]     return kernel(*args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 266, in sdpa_dense
+ERROR 12-08 17:43:16 [core.py:691]     out, lse = math_attention(
+ERROR 12-08 17:43:16 [core.py:691]                ^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 232, in math_attention
+ERROR 12-08 17:43:16 [core.py:691]     _, post_mod_scores = _math_attention_inner(
+ERROR 12-08 17:43:16 [core.py:691]                          ^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 188, in _math_attention_inner
+ERROR 12-08 17:43:16 [core.py:691]     mask_mod(b, h, m, n, *mask_mod_other_buffers),
+ERROR 12-08 17:43:16 [core.py:691]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+ERROR 12-08 17:43:16 [core.py:691]     return vmap_impl(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+ERROR 12-08 17:43:16 [core.py:691]     return _flat_vmap(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+ERROR 12-08 17:43:16 [core.py:691]     batched_outputs = func(*batched_inputs, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+ERROR 12-08 17:43:16 [core.py:691]     return vmap_impl(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+ERROR 12-08 17:43:16 [core.py:691]     return _flat_vmap(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+ERROR 12-08 17:43:16 [core.py:691]     batched_outputs = func(*batched_inputs, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+ERROR 12-08 17:43:16 [core.py:691]     return vmap_impl(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+ERROR 12-08 17:43:16 [core.py:691]     return _flat_vmap(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+ERROR 12-08 17:43:16 [core.py:691]     batched_outputs = func(*batched_inputs, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+ERROR 12-08 17:43:16 [core.py:691]     return vmap_impl(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+ERROR 12-08 17:43:16 [core.py:691]     return _flat_vmap(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+ERROR 12-08 17:43:16 [core.py:691]     batched_outputs = func(*batched_inputs, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/vllm/v1/attention/backends/flex_attention.py", line 207, in final_mask_mod
+ERROR 12-08 17:43:16 [core.py:691]     q_req = request_lookup[q_idx]
+ERROR 12-08 17:43:16 [core.py:691]             ~~~~~~~~~~~~~~^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/_trace_wrapped_higher_order_op.py", line 141, in __torch_function__
+ERROR 12-08 17:43:16 [core.py:691]     return mod_index(args[0], index_args)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/autograd/function.py", line 585, in apply
+ERROR 12-08 17:43:16 [core.py:691]     return custom_function_call(cls, *args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_functorch/autograd_function.py", line 49, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return super().__call__(autograd_function, *args, **kwargs)
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 471, in __call__
+ERROR 12-08 17:43:16 [core.py:691]     return wrapper()
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 467, in wrapper
+ERROR 12-08 17:43:16 [core.py:691]     return self.dispatch(
+ERROR 12-08 17:43:16 [core.py:691]            ^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 435, in dispatch
+ERROR 12-08 17:43:16 [core.py:691]     final_key = resolve_key(self, dispatch_key)
+ERROR 12-08 17:43:16 [core.py:691]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ERROR 12-08 17:43:16 [core.py:691]   File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 247, in resolve_key
+ERROR 12-08 17:43:16 [core.py:691]     raise NotImplementedError(f"could not find kernel for {op} at dispatch key {k}")
+ERROR 12-08 17:43:16 [core.py:691] NotImplementedError: could not find kernel for custom_function_call at dispatch key DispatchKey.CUDA
+Traceback (most recent call last):
+  File "/workspace/FlagOS-OP/tests/framework_level/_foundation_runner.py", line 96, in <module>
+Process EngineCore_0:
+    main()
+  File "/workspace/FlagOS-OP/tests/framework_level/_foundation_runner.py", line 80, in main
+    run_phase('warmup', 2)
+  File "/workspace/FlagOS-OP/tests/framework_level/_foundation_runner.py", line 67, in run_phase
+    outs = llm.generate(prompts, params, use_tqdm=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/utils/__init__.py", line 1519, in inner
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 505, in generate
+    outputs = self._run_engine(use_tqdm=use_tqdm)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/entrypoints/llm.py", line 1701, in _run_engine
+Traceback (most recent call last):
+    step_outputs = self.llm_engine.step()
+                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/llm_engine.py", line 237, in step
+    outputs = self.engine_core.get_output()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 582, in get_output
+    raise self._format_exception(outputs) from None
+vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+  File "/usr/local/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/local/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 693, in run_engine_core
+    raise e
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 682, in run_engine_core
+    engine_core.run_busy_loop()
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 709, in run_busy_loop
+    self._process_engine_step()
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 734, in _process_engine_step
+    outputs, model_executed = self.step_fn()
+                              ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 314, in step
+    model_output = self.execute_model_with_error_logging(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 294, in execute_model_with_error_logging
+    raise err
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 285, in execute_model_with_error_logging
+    return model_fn(scheduler_output)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/executor/abstract.py", line 87, in execute_model
+    output = self.collective_rpc("execute_model",
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/executor/uniproc_executor.py", line 58, in collective_rpc
+    answer = run_method(self.driver_worker, method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/utils/__init__.py", line 2990, in run_method
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 337, in execute_model
+    output = self.model_runner.execute_model(scheduler_output,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/worker/gpu_model_runner.py", line 1497, in execute_model
+    model_output = self.model(
+                   ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 584, in forward
+    model_output = self.model(input_ids, positions, intermediate_tensors,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/compilation/decorators.py", line 206, in __call__
+    return self.forward(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 392, in forward
+    hidden_states, residual = layer(positions, hidden_states, residual)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 305, in forward
+    hidden_states = self.self_attn(positions=positions,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/model_executor/models/llama.py", line 203, in forward
+    attn_output = self.attn(q, k, v)
+                  ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1751, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1762, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/attention/layer.py", line 275, in forward
+    torch.ops.vllm.unified_attention_with_output(
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 1158, in __call__
+    return self._op(*args, **(kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/FlagOS-OP/ops/detach/register.py", line 111, in __torch_dispatch__
+    return func(*args, **(kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 756, in __call__
+    return self._op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/attention/layer.py", line 488, in unified_attention_with_output
+    self.impl.forward(self,
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/attention/backends/flex_attention.py", line 466, in forward
+    out = flex_attention_compiled(
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/attention/flex_attention.py", line 1357, in flex_attention
+    out, lse = torch.compile(
+               ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 655, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/nn/attention/flex_attention.py", line 1345, in _flex_attention_hop_wrapper
+    return flex_attention_hop(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 92, in __call__
+    return super().__call__(
+           ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 471, in __call__
+    return wrapper()
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 467, in wrapper
+    return self.dispatch(
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 455, in dispatch
+    return kernel(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 266, in sdpa_dense
+    out, lse = math_attention(
+               ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 232, in math_attention
+    _, post_mod_scores = _math_attention_inner(
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_higher_order_ops/flex_attention.py", line 188, in _math_attention_inner
+    mask_mod(b, h, m, n, *mask_mod_other_buffers),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+    return vmap_impl(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+    return _flat_vmap(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+    batched_outputs = func(*batched_inputs, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+    return vmap_impl(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+    return _flat_vmap(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+    batched_outputs = func(*batched_inputs, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+    return vmap_impl(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+    return _flat_vmap(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+    batched_outputs = func(*batched_inputs, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/apis.py", line 202, in wrapped
+    return vmap_impl(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 334, in vmap_impl
+    return _flat_vmap(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/vmap.py", line 484, in _flat_vmap
+    batched_outputs = func(*batched_inputs, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/v1/attention/backends/flex_attention.py", line 207, in final_mask_mod
+    q_req = request_lookup[q_idx]
+            ~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_dynamo/_trace_wrapped_higher_order_op.py", line 141, in __torch_function__
+    return mod_index(args[0], index_args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/autograd/function.py", line 585, in apply
+    return custom_function_call(cls, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_functorch/autograd_function.py", line 49, in __call__
+    return super().__call__(autograd_function, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 471, in __call__
+    return wrapper()
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 467, in wrapper
+    return self.dispatch(
+           ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 435, in dispatch
+    final_key = resolve_key(self, dispatch_key)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/_ops.py", line 247, in resolve_key
+    raise NotImplementedError(f"could not find kernel for {op} at dispatch key {k}")
+NotImplementedError: could not find kernel for custom_function_call at dispatch key DispatchKey.CUDA

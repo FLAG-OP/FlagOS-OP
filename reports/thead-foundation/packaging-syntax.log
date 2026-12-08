@@ -1,0 +1,29 @@
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+copy_
+clone
+native_layer_norm
+detach
+spmm
+gelu
+empty_strided
+scatter_
+_softmax
+linear
+sdpa
+result_type
+sdpa_math
+_local_scalar_dense
+empty_like
+embedding
+matmul
+item
+type_as
+dropout
+layer_norm
+softmax
+detach_
+empty
+contiguous
+PACKAGE PASS 25
+SYNTAX PASS

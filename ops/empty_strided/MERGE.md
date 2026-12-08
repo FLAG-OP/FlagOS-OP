@@ -32,3 +32,10 @@
 ## 平台差异与兜底
 
 - 元数据分配，P800 直接复用。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+torch.empty 分配底层 storage + as_strided + detach去掉view身份（无数据复制）；meta 做尺寸检查；零元素保留指定 stride；负 stride 拒绝。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

@@ -1,0 +1,77 @@
+{
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "sampler": "torch",
+  "late_register": false,
+  "commit": "d3f59746df7b805dfba81a5c6c2124595ab4e8d8",
+  "ops": {
+    "scatter_": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 102,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 0.9975470584566725,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 34,
+            "correctness": 17,
+            "measured": 85,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          28840
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 136,
+        "phase_attributed_total": 136
+      },
+      "init_hits": 0,
+      "overload_hits": {
+        "src": 136,
+        "value": 0
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "complete-pending-review",
+        "failed_checks": [],
+        "warnings": [],
+        "exit_code": 0,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "detach_": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    },
+    "result_type": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    }
+  }
+}

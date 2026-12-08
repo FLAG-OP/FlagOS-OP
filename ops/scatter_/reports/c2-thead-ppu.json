@@ -1,0 +1,86 @@
+{
+  "op": "scatter_",
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "engine": "vllm",
+  "engine_version": "0.10.0",
+  "date": "2026-12-05",
+  "status": "PASS",
+  "ok": true,
+  "review_status": "complete-pending-review",
+  "evidence_level": "C2",
+  "source_commit": "d3f59746df7b805dfba81a5c6c2124595ab4e8d8",
+  "working_tree_changes": true,
+  "run": "overload-scatter-20261205",
+  "overload_hits": {
+    "src": 136,
+    "value": 0
+  },
+  "overload_note": "Real generation consumed only scatter_.src (overload split now counted); scatter_.value had zero hits. Family total equals src+value.",
+  "result": {
+    "baseline": {
+      "rc": 0,
+      "ok": true
+    },
+    "inject": {
+      "rc": 0,
+      "ok": true
+    },
+    "forward_hits": 102,
+    "correctness": {
+      "evidence_complete": true,
+      "evidence_errors": [],
+      "correctness_verdict": "PASS",
+      "prompt_logprob_same_path": {
+        "max_abs_diff": 0.0
+      }
+    },
+    "perf": {
+      "ratio": 0.9975470584566725,
+      "gate_verdict": "OK"
+    },
+    "hit_attribution": {
+      "by_role": {
+        "engine/worker": {
+          "warmup": 34,
+          "correctness": 17,
+          "measured": 85,
+          "snapshot_gap": 0
+        }
+      },
+      "worker_pids": [
+        28840
+      ]
+    },
+    "hit_attribution_check": {
+      "consistent": true,
+      "hits_total": 136,
+      "phase_attributed_total": 136
+    },
+    "init_hits": 0,
+    "overload_hits": {
+      "src": 136,
+      "value": 0
+    },
+    "decision": {
+      "mode": "accept",
+      "collection_status": "completed",
+      "acceptance_status": "complete-pending-review",
+      "failed_checks": [],
+      "warnings": [],
+      "exit_code": 0,
+      "required_runs": [
+        "baseline",
+        "inject"
+      ]
+    }
+  },
+  "evidence_paths": [
+    "reports/thead-foundation/c2/overload-scatter-20261205/baseline.json",
+    "reports/thead-foundation/c2/overload-scatter-20261205/inject.json",
+    "reports/thead-foundation/c2/overload-scatter-20261205/baseline.log",
+    "reports/thead-foundation/c2/overload-scatter-20261205/inject.log",
+    "reports/thead-foundation/c2/overload-scatter-20261205/source-identity.json",
+    "reports/thead-foundation/c2/overload-scatter-20261205/model-identity.json"
+  ]
+}

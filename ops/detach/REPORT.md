@@ -63,3 +63,30 @@
 
 [reports/development.md](reports/development.md) · [reports/test-report.md](reports/test-report.md) ·
 [reports/accuracy.md](reports/accuracy.md) · [reports/performance.md](reports/performance.md)
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+直调保留原生detach包装以共享storage和版本计数；仅CUDA backend入口使用CompositeExplicitAutograd redispatch避免递归。不clone；上层原生autograd/ADInplaceOrView维护版本共享。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。
+
+## C2 更新（2026-12-04，thead-ppu-sail161）
+
+PARTIAL；correctness 0、measured 0，详见 [C2证据](reports/c2-thead-ppu.json) 和 [报告](reports/thead-ppu.md)。
+
+## A 方案复验与结论（2026-12-08）
+
+评审允许「修复并补真实命中（A）」或「拆出单独跟踪（B）」。A 方案的两种机制在本真武
+vLLM 栈均失败，已实测：
+
+1. 覆盖 `aten::detach`（CUDA key）：破坏 cuda `FakeTensor` 创建，
+   报 `Creating a new Tensor subclass FakeTensor but the raw Tensor object is
+   already associated to a python object of type Tensor`（换 head64 仍复现）。
+2. 全局 `TorchDispatchMode` 观察委托：注入后 EngineCore 崩溃，
+   `NotImplementedError: could not find kernel for custom_function_call at
+   dispatch key DispatchKey.CUDA`（vLLM 的 `torch.library.custom_op` 与全局 mode 冲突）。
+
+因此按 **B** 收口：`detach` 拆出单独跟踪，维持 **C1**；其余算子按已确认范围交付。
+原 observe 观察路径已从代码中移除，避免在引擎内启用会破坏 vLLM 的路径。
+详见 [真武报告](reports/thead-ppu.md)。

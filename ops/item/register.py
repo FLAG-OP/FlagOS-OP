@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 # 注册: 路线 A1（aten::item 可被 PrivateUse1 拦截）。
 from __future__ import annotations
 
@@ -41,10 +43,14 @@ def item_aten(self):
 # Dashener2 2026-10-09-fix register_a1 签名升级（issue #19）: counter + platform，
 # 默认 dispatch_key 对齐模板（AutogradPrivateUse1）；_DEVICE_PROBE 注册守卫。
 # # Dashener2 <dashen272@outlook.com>
-_BACKENDS = {"cambricon": "cambricon", "p800-kunlunxin": "p800-kunlunxin"}
+_BACKENDS = {"cambricon": "cambricon", "p800-kunlunxin": "p800-kunlunxin",
+             "thead-ppu": "thead-ppu"}
 
 
 def _backend_for(dispatch_key: str, platform=None):
+    from common.thead import is_available
+    if platform is None and dispatch_key in ("CUDA", "AutogradCUDA") and is_available():
+        platform = "thead-ppu"
     if platform is not None:
         if platform not in _BACKENDS:
             raise RuntimeError(
@@ -65,6 +71,9 @@ def _backend_for(dispatch_key: str, platform=None):
 
 
 def _probe_ok(backend: str) -> bool:
+    if backend == "thead-ppu":
+        from common.thead import is_available
+        return is_available()
     if backend == "cambricon":
         try:
             import torch_mlu  # noqa: F401  触发 torch.mlu 注册
@@ -92,6 +101,9 @@ def register_a1(dispatch_key: str = "AutogradPrivateUse1",
     """
     global _LIB
     backend = _backend_for(dispatch_key, platform)
+    if backend == "thead-ppu":
+        from common.thead import check_dispatch_key
+        check_dispatch_key(dispatch_key)
     if not _probe_ok(backend):
         raise RuntimeError(
             f"register_a1 backend={backend!r}, dispatch_key={dispatch_key!r} "

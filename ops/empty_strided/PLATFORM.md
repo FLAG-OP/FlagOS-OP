@@ -39,3 +39,10 @@
 
 按 `MERGE.md` 七步走；`register.py` 的 `_BACKENDS` 加一行，补该平台的
 `_DEVICE_PROBE` 与 kernel/实现选择即可。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+torch.empty 分配底层 storage + as_strided + detach去掉view身份（无数据复制）；meta 做尺寸检查；零元素保留指定 stride；负 stride 拒绝。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

@@ -39,3 +39,10 @@
 
 按 `MERGE.md` 七步走；`register.py` 的 `_BACKENDS` 加一行，补该平台的
 `_DEVICE_PROBE` 与 kernel/实现选择即可。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+原生 torch.result_type 元数据直调，返回 torch.dtype；Tensor/Tensor、Tensor/Scalar、Scalar/Tensor、Scalar/Scalar，无数据转换。ATen raw schema返回整数枚举是另一层接口。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

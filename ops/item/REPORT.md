@@ -63,3 +63,14 @@
 
 [reports/development.md](reports/development.md) · [reports/test-report.md](reports/test-report.md) ·
 [reports/accuracy.md](reports/accuracy.md) · [reports/performance.md](reports/performance.md)
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+复用阻塞 CPU 拷贝后 CPU item；非单元素报错；返回 bool/int/float/complex 类型对照。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。
+
+## C2 更新（2026-12-04，thead-ppu-sail161）
+
+PASS；correctness 51、measured 255，详见 [C2证据](reports/c2-thead-ppu.json) 和 [报告](reports/thead-ppu.md)。

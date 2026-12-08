@@ -1,0 +1,76 @@
+{
+  "profile": "thead-ppu-sail161",
+  "consumer": "vllm-v1-tiny-llama",
+  "sampler": "torch",
+  "late_register": true,
+  "commit": "3c404774d26eeb928c4aa4d4ebfd019a5165b287",
+  "ops": {
+    "detach": {
+      "baseline": {
+        "rc": 0,
+        "ok": true
+      },
+      "inject": {
+        "rc": 0,
+        "ok": true
+      },
+      "forward_hits": 0,
+      "correctness": {
+        "evidence_complete": true,
+        "evidence_errors": [],
+        "correctness_verdict": "PASS",
+        "prompt_logprob_same_path": {
+          "max_abs_diff": 0.0
+        }
+      },
+      "perf": {
+        "ratio": 1.024227312134931,
+        "gate_verdict": "OK"
+      },
+      "hit_attribution": {
+        "by_role": {
+          "engine/worker": {
+            "warmup": 0,
+            "correctness": 0,
+            "measured": 0,
+            "snapshot_gap": 0
+          }
+        },
+        "worker_pids": [
+          19025
+        ]
+      },
+      "hit_attribution_check": {
+        "consistent": true,
+        "hits_total": 0,
+        "phase_attributed_total": 0
+      },
+      "decision": {
+        "mode": "accept",
+        "collection_status": "completed",
+        "acceptance_status": "PARTIAL",
+        "failed_checks": [
+          "hit: forward_hits==0\uff08\u771f\u5b9e\u524d\u5411\u672a\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker correctness \u9636\u6bb5\u547d\u4e2d=0\uff08\u6b63\u786e\u6027\u9a8c\u6536\u8981\u6c42\u63a8\u7406\u8fdb\u7a0b\u5728 correctness \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09",
+          "hit: engine/worker measured \u9636\u6bb5\u547d\u4e2d=0\uff08\u6027\u80fd\u9a8c\u6536\u8981\u6c42 measured \u9636\u6bb5\u547d\u4e2d\u76ee\u6807\u7b97\u5b50\uff09"
+        ],
+        "warnings": [],
+        "exit_code": 1,
+        "required_runs": [
+          "baseline",
+          "inject"
+        ]
+      }
+    },
+    "detach_": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    },
+    "result_type": {
+      "status": "NOT_APPLICABLE_A1",
+      "evidence_level": "C1",
+      "reason": "Project direct-only API; native engine calls do not establish consumption of this package implementation."
+    }
+  }
+}

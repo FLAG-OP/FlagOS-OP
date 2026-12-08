@@ -1,0 +1,11 @@
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/site-packages/torch/library.py:365: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::gelu(Tensor self, *, str approximate="none") -> Tensor
+    registered at /job_3259934/source/pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at /job_3259934/source/pytorch/aten/src/ATen/functorch/BatchRulesUnaryOps.cpp:64
+       new kernel: registered at /dev/null:56 (Triggered internally at /job_3259934/source/pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:154.)
+  self.m.impl(
+A1 aten: 直调=133.7µs  注册后=143.5µs  分发开销≈9.8µs (7%)

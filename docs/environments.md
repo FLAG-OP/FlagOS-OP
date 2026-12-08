@@ -301,6 +301,39 @@ python3 scripts/build_env_index.py --check
 
 备注：镜像 flagrelease-public/flagrelease_ppu_vllm024_gems_540:1012（容器 flagos-ppu-c2）。 vllm 与 vllm-plugin-FL 为 editable 安装（/opt/vllm、/opt/vllm-plugin-FL）。 FL 插件激活后默认 attention_backend=flagos→vendor→reference（FA3 wheel）， **默认路径不消费** aten::_scaled_dot_product_attention_math；sdpa_math C2 用 sitecustomize 把 transformers backend 的 ALL_ATTENTION_FUNCTIONS["vllm"] 换成 F.sdpa+MATH 作为显式消费路径（见 ops/sdpa_math/script/e2e_vllm_c2.py）。 模型权重不在镜像内；C2 证据用 _aten_harness.ensure_model() 生成的 tiny Llama /tmp/flagos_tiny_llama（LlamaForCausalLM，hidden 64、2 层）。 卡况（2026-10-28 快照）: 空闲 2,6,7,10,14（10MiB/0%）；4/5/12/13/15 高占用勿用。torch import 版本 2.11.0+v0.1.0.ppu2.1.0.oe（与 pip metadata 一致）。
 
+<a id="thead-ppu-sail161"></a>
+### 真武810E独立rootless容器，本地ASLLM/SAIL1.6.1验证栈
+
+| 项 | 声明 |
+|---|---|
+| profile | [`thead-ppu-sail161`](../configs/devices/thead-ppu-sail161.yaml) |
+| 平台家族 | `thead` |
+| 硬件 | PPU-ZW810E ×1 · 98304 MiB/卡 · 驱动: 1.5.1-1d747a · 运行时: PPU SDK 1.6.1 / CUDA compatibility 12.8 · 可见设备: 仅host物理11；容器逻辑cuda:0，CUDA_VISIBLE_DEVICES=0 |
+| 系统 / 内核 | Ubuntu 24.04 container / 5.10.134-17.2.al8.x86_64 |
+| Python | `3.12.3` |
+| 声明采集时间 | 软件栈 2026-12-03 · 硬件快照 2026-12-03 |
+| 环境锁 | [`thead-ppu-sail161.lock.yaml`](../configs/env/thead-ppu-sail161.lock.yaml) |
+| 基座镜像 | 未登记 |
+
+适用范围：
+
+- 八个多精度与训练算子的直接调用、A1适用部分、C1消费者
+
+| 软件包 / 组件 | 锁定版本 |
+|---|---|
+| `torch` | `2.7.0` |
+| `triton` | `3.3.0+gitd63d56cc` |
+| `flag_gems` | `4.2.0` |
+| `sqlalchemy` | `2.0.44` |
+| `vllm` | `0.10.0` |
+
+证据入口：
+
+- [reports/thead-foundation/c2/README.md](../reports/thead-foundation/c2/README.md)：真实引擎逐算子结果，含失败及不适用项；不能声称8/8 C2通过
+- [reports/thead-foundation/README.md](../reports/thead-foundation/README.md)：实测环境、逐算子结果和验收边界
+
+备注：镜像ID sha256:d5f9100b1627efd2bcfaf5282273a97a816d8a366f91c0e0b8128193382aae2c， 来源 /bmcp_lvm_fs/images/asllm-1.7.5.tar。本任务容器名 daizijian-flagos-op-zw810e。 这是不同于thead-ppu/thead-ppu-c2的新验证栈，不改旧环境锁和历史性能基线。 FlagGems4.2.0通过no-deps装入专用容器，补sqlalchemy2.0.44后导入通过。 该版本vendor探测为nvidia，但实际设备及Triton编译器是PPU；scatter通用实现 已做27组三方精确对照。前7个算子无FlagGems公开实现。无FlagGems全局注册。 2026-12-04新增真实vLLM0.10.0 tiny Llama验证：5项C2通过待审阅；detach失败/零命中， detach_/result_type仍为直调C1。具体模型、参数、计数和性能边界见C2报告。
+
 <a id="thead-ppu"></a>
 ### T-Head PPU ZW810E dev 基座（未装 FlagGems）实测版本
 

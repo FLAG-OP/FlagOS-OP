@@ -1,0 +1,12 @@
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[perf-run] 设备: thead-ppu-sail161 [vendor=thead dev=cuda:0 visible=0 key=CUDA]
+[perf-run] 用例: 2 个（过滤: pattern=ops.item.）
+
+  case_id                                              latency_ms  附加指标
+  ----------------------------------------------------------------------------
+  ops.item.torch                                            0.011  
+  ops.item.reference                                        0.009  
+
+[perf-run] 完成: 2 记录 / 0 跳过 → results/perf/runs/thead-ppu-sail161/
+[perf-run] 对比: python3 scripts/perf_compare.py --device thead-ppu-sail161

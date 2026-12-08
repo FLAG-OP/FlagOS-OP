@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 from __future__ import annotations
 
 from pathlib import Path
@@ -33,7 +35,7 @@ def test_catalog_models_six_incremental_platform_families():
 
     thead = catalog["platform_families"]["thead"]
     assert thead["status"] == "partial"
-    assert thead["current_profiles"] == ["thead-ppu", "thead-ppu-c2"]
+    assert thead["current_profiles"] == ["thead-ppu", "thead-ppu-c2", "thead-ppu-sail161"]
 
 
 def test_catalog_is_valid_and_covers_every_operator_directory():

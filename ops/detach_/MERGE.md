@@ -32,3 +32,10 @@
 ## 平台差异与兜底
 
 - 按设计不可 A1 注册（autograd key 语义），P800 仅 kernel/应用等价验证。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+复用原生 Tensor.detach_ 直调。按项目边界不注册 A1；视图限制、对象身份、storage 和前/反向 AD 有断言。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

@@ -39,3 +39,10 @@
 
 按 `MERGE.md` 七步走；`register.py` 的 `_BACKENDS` 加一行，补该平台的
 `_DEVICE_PROBE` 与 kernel/实现选择即可。
+
+## 真武810E / thead-ppu-sail161（2026-12-03）
+
+阻塞 CPU 拷贝后调用 CPU aten::_local_scalar_dense；本栈非空多元素返回首元素，区别于 item；空张量按原生报错。
+
+功能验证通过；C1消费者；首份性能基线独立复测通过，待项目验收。
+详见 [真武报告](reports/thead-ppu.md)。

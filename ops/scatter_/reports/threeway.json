@@ -1,0 +1,252 @@
+{
+  "version": "4.2.0",
+  "detected_vendor": "nvidia",
+  "device": "PPU-ZW810E",
+  "cases": [
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        19
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        7,
+        1031
+      ],
+      "seed": 43,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 17,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 29,
+      "status": "pass"
+    },
+    {
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        4096
+      ],
+      "seed": 43,
+      "status": "pass"
+    }
+  ],
+  "scalar_source": "not applicable: FlagGems 4.2 scatter_ requires Tensor src",
+  "global_enable": false
+}

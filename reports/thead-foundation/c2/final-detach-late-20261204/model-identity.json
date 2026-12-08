@@ -1,0 +1,11 @@
+{
+  "path": "/tmp/flagos_tiny_llama",
+  "sha256": {
+    "tokenizer_config.json": "5c03421d87e080a656279a514eafa7661b4f3f78c3f91957d6835a6da6ad9fc1",
+    "model.safetensors": "d070aeab667db35bbb473a3c6f15669e7d07a6eceb9589e55f48f662802a855e",
+    "config.json": "dd9182da3a44e9f56121d29e0525ab630f982fcf5da06dd1ac5ce187b42a397c",
+    "tokenizer.json": "5ff916bd3f30373b773a5140b845cb48cd38d4b14a02efeb47f1dc2bb26c3baa",
+    "generation_config.json": "4a269dfd391f49089f282a875affab6037114da0528d29d325146c168b46d026",
+    "special_tokens_map.json": "9046da57c270c8e74d0f38832b4adce269c9d914ef21d2a0925e7772152dd793"
+  }
+}

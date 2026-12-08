@@ -1,3 +1,5 @@
+# Dashener2 2026-12-04-fix: 真武810E（thead-ppu）适配、C2 验证与证据整理。
+# # Dashener2 <dashen272@outlook.com>
 # 性能用例注册表: 汇总样例与矩阵 kernel 层的 perf_cases()
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ PROVIDERS = [
     ("ops.item", ROOT / "ops/item/example.py"),
     ("ops._local_scalar_dense", ROOT / "ops/_local_scalar_dense/example.py"),
     ("ops.result_type", ROOT / "ops/result_type/example.py"),
+    ("ops.scatter_", ROOT / "ops/scatter_/example.py"),
 ]
 
 _cache: dict[str, object] = {}
