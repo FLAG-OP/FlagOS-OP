@@ -131,7 +131,7 @@ vendor O/LSE + exact-P 补偿，新增 `kernel/mlu590_fast_level.py`。
 | 性能（6 形状参考） | `reports/perf_fp16_mlu590.json`：**0.41–0.44×**（同进程混跑 6 形状，有分配器污染 known-issues #10，仅作参考、不作门禁；修复前 0.577–0.718×） |
 | 启用边界 | fp16/bf16、dropout=0、scale∈(0,1]、causal 方阵、无 fp32 mask；其余回退 torch_level |
 | 性能优化方向 | 当前慢因：`_materialize_p` 的 FP32 matmul + 逐元素 exp 未融合进 vendor kernel。方向：P 物化并入 vendor kernel 后处理，或用 Triton 写 fused PV（参考 p800_custom_triton 实验结论，MLU 待验证） |
-| 真实 vLLM 缺证 | `python3 -c "import vllm"` 返回 `ModuleNotFoundError`，`pip list` 无 vllm/vllm_fl，锁文件 `notes` 记录“本环境未安装 vLLM”。**FlagOS 栈内 mini consumer 已通过**（framework_level cases 9，含 `flag_gems.only_enable(['gelu'])`，数值与原生一致 logit_linf=0）；真实引擎 baseline/injected 待补，不以 mini consumer 宣称完整交付 |
+| 真实引擎 C2 边界 | `vllm_mlu` 底层会在初始化时抢先注册 `aten::_scaled_dot_product_attention_math` 并直调 C++ PagedAttention，导致 Python 层 A1 拦截失效。 |
 
 ## 4. 新平台接入
 
