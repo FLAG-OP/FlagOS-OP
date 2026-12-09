@@ -129,7 +129,8 @@ vendor O/LSE + exact-P 补偿，新增 `kernel/mlu590_fast_level.py`。
 | P 行和容差 | fp16 1e-3 / bf16 5e-3；overflow 场景放宽到 fp16 5e-3 / bf16 1e-2（score−LSE 的 FP32 大数相消带来 ~2e-3 偏差，浮点减法固有精度，不是 P1-2 回归） |
 | 性能（中央基线） | `perf/baselines/cambricon.json`：`ops.sdpa_math.mlu590` 2.021 ms vs `ops.sdpa_math.native` 1.066 ms = **0.527×**（独立子进程，单形状 S=1024 D=128 causal）；门禁 FAIL 0 · WARN 0 · NEW 0 |
 | 性能（6 形状参考） | `reports/perf_fp16_mlu590.json`：**0.41–0.44×**（同进程混跑 6 形状，有分配器污染 known-issues #10，仅作参考、不作门禁；修复前 0.577–0.718×） |
-| 启用边界 | fp16/bf16、dropout=0、scale∈(0,1]、causal 方阵、无 fp32 mask；其余回退 torch_level |
+| 显式选择方式 | 1. **代码调用**：需在 `register_a1` 或测试脚本中显式指定 `impl="mlu590"`（或环境变量 `SDPA_MATH_IMPL=mlu590`），即可将该算子挂载为 A1 拦截实现。<br>2. **原生调用**：直接调用 `sdpa_math_mlu590_fast()` 即可命中 vendor 加速。 |
+| 适用范围 | 仅在同时满足以下所有条件时启用：**fp16/bf16**、**dropout=0**、**无 fp32 mask**、**causal 方阵**（Sq==Skv）、**qk_scale ∈ (0,1]**。若业务涉及上述之外的场景（如 fp32、带 mask、非方阵 causal），算子会自动回退到 `torch_level` 兜底实现，以保证正确性。 |
 | 性能优化方向 | 当前慢因：`_materialize_p` 的 FP32 matmul + 逐元素 exp 未融合进 vendor kernel。方向：P 物化并入 vendor kernel 后处理，或用 Triton 写 fused PV（参考 p800_custom_triton 实验结论，MLU 待验证） |
 | 真实引擎 C2 边界 | `vllm_mlu` 底层会在初始化时抢先注册 `aten::_scaled_dot_product_attention_math` 并直调 C++ PagedAttention，导致 Python 层 A1 拦截失效。 |
 
