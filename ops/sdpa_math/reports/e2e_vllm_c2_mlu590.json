@@ -28,7 +28,6 @@
   "repeats": 5,
   "date": "2026-12-09",
   "commit_hint": "87bad0986134bc33defd3567f9a117f43dade5f2",
-  "full_evidence": "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/evidence.json",
   "timing": "median blocking LLM.generate, includes instrumentation",
   "baseline": {
     "token_ids": [
@@ -59,13 +58,7 @@
       "7236": 0,
       "7410": 0,
       "7411": 0
-    },
-    "count_shards": [
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/baseline/aten_hits.7236",
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/baseline/aten_hits.7410",
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/baseline/aten_hits.7411",
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/baseline/aten_hits.7873"
-    ]
+    }
   },
   "injected": {
     "token_ids": [
@@ -96,12 +89,7 @@
       "7983": 0,
       "8228": 0,
       "8229": 168
-    },
-    "count_shards": [
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/inject/aten_hits.7983",
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/inject/aten_hits.8228",
-      "c2_mlu590/run_7fac1cbcb88b48149d1ea31bc34c977a/inject/aten_hits.8229"
-    ]
+    }
   },
   "assertions": {
     "baseline_worker_observed": true,
