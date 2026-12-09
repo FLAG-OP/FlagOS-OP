@@ -1,6 +1,6 @@
 {
   "op": "sdpa_math",
-  "profile": "mlu590-c2",
+  "profile": "cambricon",
   "consumer_type": "vllm-enginecore",
   "tier": "C2",
   "dispatch_key": "AutogradPrivateUse1",
