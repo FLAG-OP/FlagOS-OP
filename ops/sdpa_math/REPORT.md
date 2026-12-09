@@ -22,7 +22,7 @@
 > 不豁免任何判据。
 > 无补丁时的真实路由仍为 `npu_fusion_attention`（known-issues #19）。
 >
-> **2026-12-09 MLU590 真实 vLLM 栈**（profile `mlu590-c2`）：
+> **2026-12-09 MLU590 真实 vLLM 栈**（profile `cambricon`）：
 > MLU590-M9 + torch 2.12.1 + torch_mlu 1.34.1 + vLLM 0.25.1，
 > 采用 TMOFlashAttentionImpl 显式 MATH 消费路径，
 > baseline = 同 MATH 路径无 A1，injected = 同 MATH 路径 + A1 mlu590。
@@ -79,7 +79,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | **真实 vLLM C2** | `python3 script/e2e_vllm_c2.py --model ... --model-impl transformers` | ☑ EngineCore 内 MATH 路径命中 20 · token 与同路径基线一致 · profile `thead-ppu-c2` | [reports/e2e_vllm_c2_thead-ppu-c2.json](reports/e2e_vllm_c2_thead-ppu-c2.json) · [reports/thead-ppu-c2.md](reports/thead-ppu-c2.md) |
 | **真实 vLLM C2（p800 5.0，2026-10-29）** | `tests/framework_level/test_a1_aten_ops.py`（`FLAGOS_A1_OPS=embedding,sdpa_math`） | ☑ 1 passed；等价消费者（真实 prefill 注意力→A1 private math）命中 9（真实消费 8）· 注入前后 token 逐位一致 · 概率图行和偏差 9.9e-3 · 梯度 probe 对 CPU fp64 参照 max_abs≤0.016（issue #39，4.2 侧待复验） | [evidence json](../../tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json) · [框架级 README](../../tests/framework_level/README.md) |
 | **真实 vLLM C2（ascend910，2026-10-31）** | `ops/sdpa_math/script/c2_real_vllm_ascend.py --mode accept`（profile `ascend910-c2-vllm`） | ☑ 同路径三跑 token 6/6 位级一致 · MATH 路径命中 2880 · prompt logprob max\|Δ\|=0.17 nats · 性能比 1.06 OK · **验收状态 complete-pending-review（证据已采集、待审阅，不写「C2 成立」）** | [reports/c2_ascend910.md](reports/c2_ascend910.md) · [acceptance_redecide.json](reports/c2_ascend910/acceptance_redecide.json) |
-| **真实 vLLM C2（mlu590，2026-12-09）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `mlu590-c2`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · 实验 PASS · **验收状态 complete-pending-review**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
+| **真实 vLLM C2（mlu590，2026-12-09）** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py --mode accept --model ...`（profile `cambricon`） | ☑ 同 MATH 路径双跑 · baseline 零注入 · injected worker 业务阶段命中 168 次（各轮 24 次）· 输入及生成 token 一致 · Dispatcher 注册状态检查通过 · 实验 PASS · **验收状态 complete-pending-review**；仅普通 causal prefill | [reports/mlu590-c2.md](reports/mlu590-c2.md) · [reports/e2e_vllm_c2_mlu590.json](reports/e2e_vllm_c2_mlu590.json) |
 
 ## 关键数字
 
