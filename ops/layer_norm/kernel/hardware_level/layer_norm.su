@@ -1,0 +1,69 @@
+// Independent SUPA G-mode implementation for Biren's brcc toolchain.
+// FP32 accumulation; no calls to native LayerNorm or vendor normalization ops.
+#include <supa.h>
+#include <math.h>
+
+// 中文说明：本文件是 C++/SUPA 设备代码，不是 Python。
+// __global__ 标记芯片上执行的内核；普通主机函数负责启动它。
+// m 为行数、n 为每行元素数；float* 是设备数组的地址。
+
+__global__ void ln_forward(const float* x, const float* w, const float* b,
+                          float* y, float* mean, float* rs, int m, int n, float eps) {
+    // 当前版本每个线程处理一行。块编号×块大小+块内线程编号，得到行号。
+    int row = block_idx.x * block_dim.x + thread_idx.x;
+    if (row >= m) return;
+    // 多启动的线程直接退出；x[row*n+j] 表示第 row 行、第 j 列。
+    float mu = 0.f;
+    for (int j = 0; j < n; ++j) mu += x[row*n+j];
+    mu /= n;
+    // 第二遍求中心化平方差的平均值，再得到标准差倒数。
+    float var = 0.f;
+    for (int j = 0; j < n; ++j) { float z=x[row*n+j]-mu; var += z*z; }
+    float inv = 1.f/sqrtf(var/n+eps);
+    mean[row]=mu; rs[row]=inv;
+    // 第三遍：归一化、缩放、偏移，结果写入 y。
+    for (int j = 0; j < n; ++j) y[row*n+j]=(x[row*n+j]-mu)*inv*w[j]+b[j];
+}
+
+__global__ void ln_dx(const float* dy, const float* x, const float* w,
+                     const float* mean, const float* rs, float* dx, int m, int n) {
+    // 输入梯度：先汇总一行所需的两个中间量，再计算该行的各个 dx。
+    int row=block_idx.x*block_dim.x+thread_idx.x;
+    if (row>=m) return;
+    float a=0.f, b=0.f, mu=mean[row], inv=rs[row];
+    for(int j=0;j<n;++j) { float g=dy[row*n+j]*w[j]; a+=g; b+=g*(x[row*n+j]-mu)*inv; }
+    a/=n; b/=n;
+    for(int j=0;j<n;++j) dx[row*n+j]=(dy[row*n+j]*w[j]-a-(x[row*n+j]-mu)*inv*b)*inv;
+}
+
+__global__ void ln_affine(const float* dy,const float* x,const float* mean,
+                         const float* rs,float* dw,float* db,int m,int n) {
+    // 参数梯度：一个线程负责一列，累加所有行的贡献。
+    int j=block_idx.x*block_dim.x+thread_idx.x;
+    if(j>=n) return;
+    float a=0.f,b=0.f;
+    for(int i=0;i<m;++i) { float g=dy[i*n+j]; a+=g*(x[i*n+j]-mean[i])*rs[i]; b+=g; }
+    dw[j]=a; db[j]=b;
+}
+
+extern "C" int bishe_ln_forward(const float* x,const float* w,const float* b,
+                                float* y,float* mean,float* rs,int m,int n,float eps) {
+    // Python ctypes 调用这个 C 接口；它启动设备内核并检查错误。
+    // 每块 256 个线程，块数向上取整；尾部线程由 row>=m 保护。
+    suLaunchKernel(ln_forward,(m+255)/256,256,0,NULL,x,w,b,y,mean,rs,m,n,eps);
+    auto status=suGetLastError();
+    if(status) return static_cast<int>(status);
+    return static_cast<int>(suDeviceSynchronize());
+}
+
+extern "C" int bishe_ln_backward(const float* dy,const float* x,const float* w,
+                                 const float* mean,const float* rs,float* dx,
+                                 float* dw,float* db,int m,int n) {
+    suLaunchKernel(ln_dx,(m+255)/256,256,0,NULL,dy,x,w,mean,rs,dx,m,n);
+    auto status=suGetLastError();
+    if(status) return static_cast<int>(status);
+    suLaunchKernel(ln_affine,(n+255)/256,256,0,NULL,dy,x,mean,rs,dw,db,m,n);
+    status=suGetLastError();
+    if(status) return static_cast<int>(status);
+    return static_cast<int>(suDeviceSynchronize());
+}

@@ -1,0 +1,13 @@
+schema: 1
+operator: native_layer_norm
+seeds: [17, 42, 123]
+dtypes: [float32, float16, bfloat16]
+cases:
+  - {shape: [2, 127], normalized_shape: [127]}
+  - {shape: [4, 256], normalized_shape: [256]}
+  - {shape: [2, 3, 32], normalized_shape: [3, 32]}
+  - {shape: [2, 768], normalized_shape: [768]}
+  - {shape: [1, 5000], normalized_shape: [5000]}
+  - {shape: [2, 8, 32], normalized_shape: [32]}
+eps: 0.00001
+oracle: CPU ATen native_layer_norm with output and all first-order gradients

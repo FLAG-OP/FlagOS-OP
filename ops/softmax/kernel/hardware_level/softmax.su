@@ -1,0 +1,68 @@
+// Biren Softmax: one 256-thread block per reduction group, FP32 arithmetic.
+// Same validated SUPA launch/stream-boundary pattern as this project's LayerNorm.
+#include <supa.h>
+#include <math.h>
+#include <stdint.h>
+
+__device__ float reduce_sum(float v,float* scratch) {
+    int t=thread_idx.x;scratch[t]=v;__syncthreads();
+    for(int s=128;s>0;s>>=1) { if(t<s)scratch[t]+=scratch[t+s];__syncthreads(); }
+    float result=scratch[0];__syncthreads();return result;
+}
+__device__ float reduce_max(float v,float* scratch) {
+    int t=thread_idx.x;scratch[t]=v;__syncthreads();
+    for(int s=128;s>0;s>>=1) { if(t<s)scratch[t]=fmaxf(scratch[t],scratch[t+s]);__syncthreads(); }
+    float result=scratch[0];__syncthreads();return result;
+}
+__global__ void softmax_forward(const float* x,float* y,int rows,int n,int inner,int step) {
+    __shared__ float scratch[256];
+    int t=thread_idx.x;
+    for(int row=block_idx.x;row<rows;row+=step) {
+    long long base=(long long)(row/inner)*n*inner+row%inner;
+    float maximum=-INFINITY;
+    for(int j=t;j<n;j+=256)maximum=fmaxf(maximum,x[base+(long long)j*inner]);
+    maximum=reduce_max(maximum,scratch);
+    float sum=0.f;
+    for(int j=t;j<n;j+=256)sum+=expf(x[base+(long long)j*inner]-maximum);
+    sum=reduce_sum(sum,scratch);
+    for(int j=t;j<n;j+=256)y[base+(long long)j*inner]=expf(x[base+(long long)j*inner]-maximum)/sum;
+    }
+}
+__global__ void softmax_backward(const float* g,const float* y,float* dx,int rows,int n,int inner,int step) {
+    __shared__ float scratch[256];
+    int t=thread_idx.x;
+    for(int row=block_idx.x;row<rows;row+=step) {
+    long long base=(long long)(row/inner)*n*inner+row%inner;
+    float dot=0.f;
+    for(int j=t;j<n;j+=256) { long long o=base+(long long)j*inner;dot+=g[o]*y[o]; }
+    dot=reduce_sum(dot,scratch);
+    for(int j=t;j<n;j+=256) { long long o=base+(long long)j*inner;dx[o]=y[o]*(g[o]-dot); }
+    }
+}
+extern "C" int bishe_softmax_forward(const float* x,float* y,int rows,int n,int inner) {
+    int blocks=1;while(blocks<rows && blocks<32)blocks*=2;
+    suLaunchKernel(softmax_forward,blocks,256,0,NULL,x,y,rows,n,inner,blocks);
+    auto status=suGetLastError();if(status)return (int)status;
+    return (int)suDeviceSynchronize();
+}
+extern "C" int bishe_softmax_backward(const float* g,const float* y,float* dx,int rows,int n,int inner) {
+    int blocks=1;while(blocks<rows && blocks<32)blocks*=2;
+    suLaunchKernel(softmax_backward,blocks,256,0,NULL,g,y,dx,rows,n,inner,blocks);
+    auto status=suGetLastError();if(status)return (int)status;
+    return (int)suDeviceSynchronize();
+}
+
+// Exact BF16 round-to-nearest-even packing. Vendor FP32->BF16 conversion loses
+// NaN in the tested stack, including through where(), so store the bits directly.
+__global__ void pack_bf16(const float* x,uint16_t* y,long long n) {
+    for(long long i=(long long)block_idx.x*block_dim.x+thread_idx.x;i<n;i+=(long long)32*256) {
+        union { float f; uint32_t u; } bits;bits.f=x[i];
+        if((bits.u & 0x7fffffffU)>0x7f800000U) y[i]=(uint16_t)((bits.u>>16)|0x0040U);
+        else { bits.u+=0x7fffU+((bits.u>>16)&1U);y[i]=(uint16_t)(bits.u>>16); }
+    }
+}
+extern "C" int bishe_softmax_pack_bf16(const float* x,void* y,long long n) {
+    suLaunchKernel(pack_bf16,32,256,0,NULL,x,(uint16_t*)y,n);
+    auto status=suGetLastError();if(status)return (int)status;
+    return (int)suDeviceSynchronize();
+}

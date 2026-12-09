@@ -1,0 +1,13 @@
+operator: softmax
+platforms: [cambricon, kunlunxin, biren]
+interfaces: [aten.softmax.int, aten._softmax, aten._softmax_backward_data]
+dtypes: [float32, float16, bfloat16]
+seeds: [17, 42, 123]
+golden:
+  reference: cpu_float64_stable_formula_with_output_dtype_rounding
+  shapes: [[2, 127], [4, 768], [2, 5000], [2, 3, 17], [1, 16385], [2, 1]]
+  cases: 54
+kernel:
+  axes: [first, middle, last, negative]
+  special: [scalar, empty, noncontiguous, zero, constant, large, low_variance, nan, positive_inf, negative_inf, all_negative_inf, masked]
+  backward: first_order
