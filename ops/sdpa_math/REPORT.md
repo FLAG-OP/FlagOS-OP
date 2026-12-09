@@ -65,7 +65,7 @@ thead fast / MLU fast 均过同一 175 组黄金。
 | **真实 vLLM C2** | `python3 script/e2e_vllm_c2.py --model ... --model-impl transformers` | ☑ EngineCore 内 MATH 路径命中 20 · token 与同路径基线一致 · profile `thead-ppu-c2` | [reports/e2e_vllm_c2_thead-ppu-c2.json](reports/e2e_vllm_c2_thead-ppu-c2.json) · [reports/thead-ppu-c2.md](reports/thead-ppu-c2.md) |
 | **真实 vLLM C2（p800 5.0，2026-10-29）** | `tests/framework_level/test_a1_aten_ops.py`（`FLAGOS_A1_OPS=embedding,sdpa_math`） | ☑ 1 passed；等价消费者（真实 prefill 注意力→A1 private math）命中 9（真实消费 8）· 注入前后 token 逐位一致 · 概率图行和偏差 9.9e-3 · 梯度 probe 对 CPU fp64 参照 max_abs≤0.016（issue #39，4.2 侧待复验） | [evidence json](../../tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json) · [框架级 README](../../tests/framework_level/README.md) |
 | **真实 vLLM C2（ascend910，2026-10-31）** | `ops/sdpa_math/script/c2_real_vllm_ascend.py --mode accept`（profile `ascend910-c2-vllm`） | ☑ 同路径三跑 token 6/6 位级一致 · MATH 路径命中 2880 · prompt logprob max\|Δ\|=0.17 nats · 性能比 1.06 OK · **验收状态 complete-pending-review（证据已采集、待审阅，不写「C2 成立」）** | [reports/c2_ascend910.md](reports/c2_ascend910.md) · [acceptance_redecide.json](reports/c2_ascend910/acceptance_redecide.json) |
-| **MLU590 真实 vLLM** | — | **未完成**：`python3 -c "import vllm"` 返回 `ModuleNotFoundError`，`pip list` 无 vllm/vllm_fl，锁文件 `notes` 记录“本环境未安装 vLLM”。**FlagOS 栈内 mini consumer 已通过**（framework_level cases 9，含 `flag_gems.only_enable(['gelu'])`），真实引擎 baseline/injected 待补 | — |
+| **MLU590 真实 vLLM** | `ops/sdpa_math/script/e2e_vllm_c2_mlu590.py` | **受限（按 C1 结项）**：容器内 vLLM 可运行（已打补丁修复 `cache_size_bytes` 等接口不兼容，并成功生成 Token），但 `vllm_mlu` 在底层 C++ 层抢先注册并直调厂商 PagedAttention 算子（报 `already registered` 且绕过 Python 层），导致 A1 拦截无法生效。 | — |
 ## 关键数字
 
 | 指标 | 值 | 对照 |
