@@ -492,7 +492,7 @@ def main():
         return 0
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--version', action='version', version=VERSION)
-    ap.add_argument('--profile', default='mlu590-c2', help='evidence label, not a device YAML lookup')
+    ap.add_argument('--profile', default='cambricon', help='evidence label, not a device YAML lookup')
     ap.add_argument('--model', required=True, help='local HF model directory')
     ap.add_argument('--prompt-ids', default='[1,5,6,7]', help='JSON token IDs or list of lists')
     ap.add_argument('--max-tokens', type=int, default=8)
