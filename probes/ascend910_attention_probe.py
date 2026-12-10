@@ -500,6 +500,28 @@ def item_sdpa_route():
     return out
 
 
+# 命令级负例注入（复审 #81 三轮表 3：测试专用；正常采集不设置
+# PROBE_A1_INJECT）。模式:
+#   fail       → 直调抛异常（用例失败）
+#   drop       → 缺例（causal 用例不执行）
+#   bad_dtype  → philox seed 返回 int32（错误 dtype）
+#   bad_len    → max_seqlen_batch_q/k 返回 1（与实际序列长 64 不符）
+def _maybe_inject(raw_list, dn, causal=False):
+    inject = os.environ.get("PROBE_A1_INJECT")
+    if not inject:
+        return
+    if inject == "fail" and dn == "fp16" and not causal:
+        raise RuntimeError("injected failure (PROBE_A1_INJECT=fail)")
+    if inject == "bad_dtype":
+        raw_list[2] = torch.tensor(0, dtype=torch.int32,
+                                   device=raw_list[2].device)
+        raw_list[3] = torch.tensor(0, dtype=torch.int32,
+                                   device=raw_list[3].device)
+    if inject == "bad_len":
+        raw_list[4] = 1
+        raw_list[5] = 1
+
+
 EXPECTED_A1_CASES = {"base_fp16", "base_bf16", "base_fp32", "causal_fp16"}
 
 
@@ -559,8 +581,10 @@ def item_a1_registered():
         k = _rand((B, S, H, D), dn, 2001)
         v = _rand((B, S, H, D), dn, 2002)
         try:
-            raw = torch.ops.aten._efficient_attention_forward.default(
-                q, k, v, None, None, None, None, None, 0.0, 0, True)
+            raw = list(torch.ops.aten._efficient_attention_forward.default(
+                q, k, v, None, None, None, None, None, 0.0, 0, True))
+            _maybe_inject(raw, dn)
+            raw = tuple(raw)
             ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
                                      v.transpose(1, 2))
             entry = {
@@ -583,12 +607,17 @@ def item_a1_registered():
             out["cases"][f"base_{dn}"] = {
                 "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
     # causal
+    if os.environ.get("PROBE_A1_INJECT") == "drop":
+        # 负例回归: 缺例（causal 用例不执行 → cases 少一项）
+        return out
     try:
         q = _rand((2, 64, 4, 32), "fp16", 2010)
         k = _rand((2, 64, 4, 32), "fp16", 2011)
         v = _rand((2, 64, 4, 32), "fp16", 2012)
-        raw = torch.ops.aten._efficient_attention_forward.default(
-            q, k, v, None, None, None, None, None, 0.0, 1, True)
+        raw = list(torch.ops.aten._efficient_attention_forward.default(
+            q, k, v, None, None, None, None, None, 0.0, 1, True))
+        _maybe_inject(raw, "fp16", causal=True)
+        raw = tuple(raw)
         ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
                                  v.transpose(1, 2), causal=True)
         entry = {
@@ -607,20 +636,6 @@ def item_a1_registered():
             "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
     out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
     out["gate"] = "all_pass"
-    # CPU/命令级负例回归注入（复审 #81 三轮表 3：测试专用，正常采集
-    # 不设置 PROBE_A1_INJECT）
-    inject = os.environ.get("PROBE_A1_INJECT")
-    if inject == "fail":
-        out["cases"]["base_fp16"]["ok"] = False
-        out["cases"]["base_fp16"]["error"] = "injected failure"
-    elif inject == "drop":
-        out["cases"].pop("causal_fp16", None)
-    elif inject == "bad_dtype":
-        out["cases"]["base_bf16"]["returns"][2]["dtype"] = "torch.int32"
-    elif inject == "bad_len":
-        out["cases"]["base_fp32"]["max_seqlen"] = [1, 1]
-    if inject:
-        out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
     return out
 
 
@@ -641,9 +656,14 @@ def main() -> int:
     args = ap.parse_args()
     if args.item:
         try:
+            result = ITEM_FUNCS[args.item]()
             print("PROBE_JSON " + json.dumps(
-                {"item": args.item, "result": ITEM_FUNCS[args.item]()},
-                ensure_ascii=False))
+                {"item": args.item, "result": result}, ensure_ascii=False))
+            # 单项与整组命令复用同一判定（复审 #81 三轮表 3）：
+            # a1_registered 四组预期用例任一失败/缺例/契约错误 → 非零
+            if args.item == "a1_registered":
+                rc_gate, _ = gate_a1_registered(result)
+                return rc_gate
             return 0
         except Exception:  # noqa: BLE001
             traceback.print_exc()

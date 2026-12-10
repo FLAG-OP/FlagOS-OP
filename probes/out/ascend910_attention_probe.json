@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-10T07:21:35.836817+00:00",
-  "git_commit": "577587acc9bb71fd3024b84d05647fb8247897e6",
+  "collected_at": "2026-12-10T08:02:03.308757+00:00",
+  "git_commit": "27d376d1fdb0e9a316f423a828162679425bf3bb",
   "items": {
     "env": {
       "item": "env",
@@ -25,8 +25,8 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 162.6                32                      0    / 0",
-          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3149 / 65536"
+          "0     Ascend910           | OK            | 161.6                32                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3185 / 65536"
         ]
       },
       "rc": 0
@@ -534,11 +534,11 @@
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-15:22:11 (PID:431195, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:02:37 (PID:1331469, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-15:22:11 (PID:431195, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:02:37 (PID:1331469, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
       },
       "rc": 0
