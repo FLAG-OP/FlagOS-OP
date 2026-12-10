@@ -220,3 +220,24 @@ framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
    × 3 seeds × 2 mask × {standard, zeros_q, large_values} × 3 dtype；
    out/lse/梯度统一**相对误差**，梯度按 GEMM 档 5e-2；**162/162 PASS**
    （worst_out_rel 6.0e-3 / worst_grad_rel 1.4e-2）。
+
+
+## 7.4 复审 #81 三轮收口（2026-12-10, head `24a9b92`）
+
+| 自测场景 | 结果 |
+|---|---|
+| 同一小张量在 train/no_grad/inference 省略 LSE | 三模式均返回六项；LSE fp32 **(2,4,0)**；LSE 不可微；train 反传梯度有限（kernel_level 表 1 断言） |
+| 显式 compute_log_sumexp=True | LSE 不可微 fp32 (2,4,64)；output/LSE vs fp64 对齐（fp16 3.315e-4/1.15e-7）；黄金梯度判据通过 |
+| 探针单项 `--item a1_registered`（正例） | **rc=0** |
+| 探针整组（正例） | **rc=0**，JSON git_commit `27d376d`，4/4 all_pass |
+| 探针负例（注入 fail/drop/bad_dtype/bad_len） | 单项 **rc=1** ×4；整组 fail/drop/bad_len **rc=1** 且 `gate_failed` 指出具体用例（如 drop→['causal_fp16']、bad_len→4 例全部 "max_seqlen=[1,1] 与实际序列长不一致"） |
+
+- 实现路径: A1 双键 → `kernel/ascend910.py` 组装 → FlagGems 四返回值入口
+  （一次性调用，`mark_non_differentiable` 辅助输出）。
+- 命令与退出码: `python3 probes/ascend910_attention_probe.py --item
+  a1_registered` / 整组 `python3 probes/ascend910_attention_probe.py`
+  （负例经 `PROBE_A1_INJECT=<fail|drop|bad_dtype|bad_len>` 注入，测试专用）。
+- CPU 回归: gate 共享判定 4 态负例 + 正例（`tests/unit/
+  test_perf_registry_case_selection.py::test_probe_a1_gate_cpu`）；
+  `pytest tests/unit` **284 passed**。
+- 默认推理 LSE 实测 shape: **(2, 4, 0)**（fp32）。
