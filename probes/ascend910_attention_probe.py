@@ -70,6 +70,68 @@ def _absrel(got, ref):
     return {"max_abs": float(d.max()), "rel": float(d.max() / scale)}
 
 
+def _numerical_with_contract(entry: dict, expected_returns: int,
+                             q_meta: dict, k_meta: dict) -> dict:
+    """数值 + 六返回值契约集中判定（复审 #81 四轮方案一）。
+
+    预期值从**本次调用的输入规格**推导:
+      - out: (B,S,H,D) BSHD 且 dtype == 输入 dtype;
+      - lse: (B,H,Sq) fp32（开启时 Sq=S, 关闭时 0）;
+      - philox seed/offset: 0 维 int64 标量 ×2;
+      - returns[4]/[5]: 分别 == Sq / Sk。
+    """
+    errors = []
+    rets = entry.get("returns") or []
+    if entry.get("n_returns") != expected_returns \
+            or len(rets) != expected_returns:
+        errors.append(f"expected {expected_returns} returns, "
+                      f"got {len(rets)}")
+        return {"numerical_pass": False, "contract_errors": errors}
+
+    out_m, lse_m, seed_m, off_m, mq_m, mk_m = rets
+    q_shape = q_meta["shape"]
+    q_dtype = q_meta["dtype"]
+    b, sq, h, d = q_shape
+    sk = k_meta["shape"][1]
+
+    if tuple(out_m["shape"]) != (b, sq, h, d):
+        errors.append(f"output shape {out_m['shape']} != {(b, sq, h, d)}")
+    if out_m["dtype"] != q_dtype:
+        errors.append(f"output dtype {out_m['dtype']} != input dtype "
+                      f"{q_dtype}")
+    if tuple(lse_m["shape"]) not in ((b, h, sq), (b, h, 0)):
+        errors.append(f"lse shape {lse_m['shape']} != "
+                      f"(B,H,Sq)={(b, h, sq)}")
+    if lse_m["dtype"] != "torch.float32":
+        errors.append(f"lse dtype {lse_m['dtype']} != torch.float32")
+    for tag, m in (("philox_seed", seed_m), ("philox_offset", off_m)):
+        if m["shape"] != []:
+            errors.append(f"{tag} shape {m['shape']} != [] (0 维标量)")
+        if m["dtype"] != "torch.int64":
+            errors.append(f"{tag} dtype {m['dtype']} != torch.int64")
+    if int(mq_m) != sq:
+        errors.append(f"max_seqlen_batch_q expected {sq}, got {int(mq_m)}")
+    if int(mk_m) != sk:
+        errors.append(f"max_seqlen_batch_k expected {sk}, got {int(mk_m)}")
+
+    out_all = entry.get("out_rel_all") or [
+        (entry.get("out_vs_ref") or {}).get("rel")]
+    lse_all = entry.get("lse_rel_all") or [
+        (entry.get("lse_vs_ref_natural_log") or {}).get("rel")]
+    if not out_all or any(v is None for v in out_all):
+        errors.append("out_vs_ref 缺失")
+    elif any(v > OUT_REL_MAX for v in out_all):
+        errors.append(f"output rel {out_all} > {OUT_REL_MAX}")
+    if expected_returns == 6 and (not lse_all
+                                  or any(v is None for v in lse_all)):
+        errors.append("lse_vs_ref 缺失")
+    elif lse_all and any(v is not None and v > LSE_REL_MAX
+                         for v in lse_all):
+        errors.append(f"lse rel {lse_all} > {LSE_REL_MAX}")
+
+    return {"numerical_pass": not errors, "contract_errors": errors}
+
+
 def _numerical(entry: dict, expected_returns: int = 4) -> dict:
     """按预先声明阈值判定；返回 call_ok / numerical_pass / 误差明细。
 
@@ -504,21 +566,26 @@ def item_sdpa_route():
 # PROBE_A1_INJECT）。模式:
 #   fail       → 直调抛异常（用例失败）
 #   drop       → 缺例（causal 用例不执行）
-#   bad_dtype  → philox seed 返回 int32（错误 dtype）
-#   bad_len    → max_seqlen_batch_q/k 返回 1（与实际序列长 64 不符）
+#   bad_out_dtype → output 返回 fp32（与输入 fp16 dtype 不符）
+#   bad_lse_dtype → LSE 返回 fp64（契约要求 fp32）
+#   bad_k_len     → max_seqlen_batch_k 返回 1（与实际 Sk=64 不符）
 def _maybe_inject(raw_list, dn, causal=False):
+    """负例注入: 直接修改**真实返回值**（返回值元数据由 _t 现场采集，
+    contract 校验据此判定）——ok/all_pass 全部由真实校验逻辑计算,
+    不存在手工置 False 的旁路（复审 #81 四轮）。"""
+    import torch as _t_mod
     inject = os.environ.get("PROBE_A1_INJECT")
     if not inject:
         return
     if inject == "fail" and dn == "fp16" and not causal:
         raise RuntimeError("injected failure (PROBE_A1_INJECT=fail)")
-    if inject == "bad_dtype":
-        raw_list[2] = torch.tensor(0, dtype=torch.int32,
-                                   device=raw_list[2].device)
-        raw_list[3] = torch.tensor(0, dtype=torch.int32,
-                                   device=raw_list[3].device)
-    if inject == "bad_len":
-        raw_list[4] = 1
+    if inject == "bad_out_dtype":
+        raw_list[0] = raw_list[0].to(_t_mod.float32)
+    elif inject == "bad_lse_dtype":
+        # NPU 不支持 double（dtype cast 回 float 的平台限制）→
+        # 负例张量移到 CPU 再转 fp64（contract 仅核对 dtype/形状元数据）
+        raw_list[1] = raw_list[1].to("cpu").to(_t_mod.float64)
+    elif inject == "bad_k_len":
         raw_list[5] = 1
 
 
@@ -600,8 +667,13 @@ def item_a1_registered():
                 "lse_vs_ref_natural_log": _absrel(
                     raw[1].float().cpu().double(), ref_lse),
             }
-            entry.update(_numerical(entry, expected_returns=6))
-            entry["ok"] = entry["numerical_pass"]
+            verdict = _numerical_with_contract(
+                entry, expected_returns=6,
+                q_meta={"shape": [B, S, H, D], "dtype": str(q.dtype)},
+                k_meta={"shape": [B, S, H, D], "dtype": str(k.dtype)})
+            entry["contract_errors"] = verdict["contract_errors"]
+            entry["numerical_pass"] = verdict["numerical_pass"]
+            entry["ok"] = verdict["numerical_pass"]
             out["cases"][f"base_{dn}"] = entry
         except Exception as e:  # noqa: BLE001
             out["cases"][f"base_{dn}"] = {
@@ -623,13 +695,19 @@ def item_a1_registered():
         entry = {
             "n_returns": len(raw), "returns": [_t(x) for x in raw],
             "out_dtype": str(raw[0].dtype), "lse_dtype": str(raw[1].dtype),
+            "out_shape": list(raw[0].shape), "lse_shape": list(raw[1].shape),
             "max_seqlen": [int(raw[4]), int(raw[5])],
             "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
             "lse_vs_ref_natural_log": _absrel(
                 raw[1].float().cpu().double(), ref_lse),
         }
-        entry.update(_numerical(entry, expected_returns=6))
-        entry["ok"] = entry["numerical_pass"]
+        verdict = _numerical_with_contract(
+            entry, expected_returns=6,
+            q_meta={"shape": [2, 64, 4, 32], "dtype": str(q.dtype)},
+            k_meta={"shape": [2, 64, 4, 32], "dtype": str(k.dtype)})
+        entry["contract_errors"] = verdict["contract_errors"]
+        entry["numerical_pass"] = verdict["numerical_pass"]
+        entry["ok"] = verdict["numerical_pass"]
         out["cases"]["causal_fp16"] = entry
     except Exception as e:  # noqa: BLE001
         out["cases"]["causal_fp16"] = {

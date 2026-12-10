@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-10T08:02:03.308757+00:00",
-  "git_commit": "27d376d1fdb0e9a316f423a828162679425bf3bb",
+  "collected_at": "2026-12-10T08:30:32.360563+00:00",
+  "git_commit": "c1e7879474d6e1cd1c979adf2624e73bdb31c7b9",
   "items": {
     "env": {
       "item": "env",
@@ -25,8 +25,8 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 161.6                32                      0    / 0",
-          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3185 / 65536"
+          "0     Ascend910           | OK            | 160.8                33                      0    / 0",
+          "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3531 / 65536"
         ]
       },
       "rc": 0
@@ -534,11 +534,11 @@
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:02:37 (PID:1331469, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:31:07 (PID:1945029, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:02:37 (PID:1331469, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:31:07 (PID:1945029, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
       },
       "rc": 0
@@ -629,21 +629,8 @@
               "max_abs": 6.155999656698441e-07,
               "rel": 1.1518547088521479e-07
             },
-            "call_ok": true,
+            "contract_errors": [],
             "numerical_pass": true,
-            "criteria": {
-              "out_rel_max": 0.05,
-              "lse_rel_max": 0.05,
-              "repeat": 3
-            },
-            "out_rel": 0.00033146133895944863,
-            "lse_rel": 1.1518547088521479e-07,
-            "out_rel_all": [
-              0.00033146133895944863
-            ],
-            "lse_rel_all": [
-              1.1518547088521479e-07
-            ],
             "ok": true
           },
           "base_bf16": {
@@ -725,21 +712,8 @@
               "max_abs": 6.213367438334672e-07,
               "rel": 1.1618264689019026e-07
             },
-            "call_ok": true,
+            "contract_errors": [],
             "numerical_pass": true,
-            "criteria": {
-              "out_rel_max": 0.05,
-              "lse_rel_max": 0.05,
-              "repeat": 3
-            },
-            "out_rel": 0.0032119942712449056,
-            "lse_rel": 1.1618264689019026e-07,
-            "out_rel_all": [
-              0.0032119942712449056
-            ],
-            "lse_rel_all": [
-              1.1618264689019026e-07
-            ],
             "ok": true
           },
           "base_fp32": {
@@ -821,21 +795,8 @@
               "max_abs": 5.973053971430886e-07,
               "rel": 1.117670423268099e-07
             },
-            "call_ok": true,
+            "contract_errors": [],
             "numerical_pass": true,
-            "criteria": {
-              "out_rel_max": 0.05,
-              "lse_rel_max": 0.05,
-              "repeat": 3
-            },
-            "out_rel": 3.6812845809730944e-07,
-            "lse_rel": 1.117670423268099e-07,
-            "out_rel_all": [
-              3.6812845809730944e-07
-            ],
-            "lse_rel_all": [
-              1.117670423268099e-07
-            ],
             "ok": true
           },
           "causal_fp16": {
@@ -884,6 +845,17 @@
             ],
             "out_dtype": "torch.float16",
             "lse_dtype": "torch.float32",
+            "out_shape": [
+              2,
+              64,
+              4,
+              32
+            ],
+            "lse_shape": [
+              2,
+              4,
+              64
+            ],
             "max_seqlen": [
               64,
               64
@@ -896,21 +868,8 @@
               "max_abs": 5.356988861393575e-07,
               "rel": 1.0132178775684597e-07
             },
-            "call_ok": true,
+            "contract_errors": [],
             "numerical_pass": true,
-            "criteria": {
-              "out_rel_max": 0.05,
-              "lse_rel_max": 0.05,
-              "repeat": 3
-            },
-            "out_rel": 0.00031649932481779845,
-            "lse_rel": 1.0132178775684597e-07,
-            "out_rel_all": [
-              0.00031649932481779845
-            ],
-            "lse_rel_all": [
-              1.0132178775684597e-07
-            ],
             "ok": true
           }
         },

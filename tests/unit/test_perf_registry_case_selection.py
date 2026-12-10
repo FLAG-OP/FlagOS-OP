@@ -169,48 +169,101 @@ def test_efficient_attention_perf_platform_scope():
             f"profile {name} 不得选到 ascend 专属 perf 用例")
 
 
+def _mk_entry(out_dtype="torch.float16", lse_dtype="torch.float32",
+              philox_dtype="torch.int64", mq=64, mk=64,
+              out_shape=(2, 64, 4, 32), lse_shape=(2, 4, 64)):
+    cases = {}
+    for name in ("base_fp16", "base_bf16", "base_fp32", "causal_fp16"):
+        # 每用例独立元数据 dict（评审"每次只改一个返回字段, 其余用例
+        # 保持原样"的前提——共享 dict 会让单字段改动传染全部用例）
+        out_m = {"shape": list(out_shape), "dtype": out_dtype}
+        lse_m = {"shape": list(lse_shape), "dtype": lse_dtype}
+        phil = {"shape": [], "dtype": philox_dtype}
+        cases[name] = {"ok": True, "n_returns": 6,
+                       "returns": [out_m, lse_m, phil, dict(phil), mq, mk],
+                       "out_dtype": out_dtype, "lse_dtype": lse_dtype,
+                       "out_shape": list(out_shape),
+                       "lse_shape": list(lse_shape),
+                       "max_seqlen": [mq, mk],
+                       "out_vs_ref": {"rel": 1e-4},
+                       "lse_rel": 1e-7, "lse_rel_all": [1e-7],
+                       "out_rel_all": [1e-4]}
+    return {"cases": cases, "all_pass": True}
+
+
 def test_probe_a1_gate_cpu(monkeypatch):
-    # 复审 #81 三轮表 3: gate 共享判定的 CPU 正/负例
-    # （失败 / 缺例 / 错误 dtype / 错误 K 长度 → 各自指出具体用例）
-    from probes.ascend910_attention_probe import gate_a1_registered
+    """复审 #81 四轮: gate 负例由**真实契约校验**计算 ok——
+    输出 dtype / LSE dtype / K 长度单项改错均被拒并指明字段。"""
+    import importlib.util as _iu
+    from pathlib import Path as _P
+    _spec = _iu.spec_from_file_location(
+        "_probe_mod_for_gate",
+        _P(__file__).resolve().parents[2] / "probes"
+        / "ascend910_attention_probe.py")
+    _m = _iu.module_from_spec(_spec)
+    _spec.loader.exec_module(_m)
+    _numerical_with_contract = _m._numerical_with_contract
 
-    def _mk(returns6=True, dtype_philox="torch.int64", mq=(64, 64)):
-        out_m = {"shape": [2, 64, 4, 32], "dtype": "torch.float16"}
-        lse_m = {"shape": [2, 4, 64], "dtype": "torch.float32"}
-        phil = {"shape": [], "dtype": dtype_philox}
-        cases = {}
-        for name in ("base_fp16", "base_bf16", "base_fp32", "causal_fp16"):
-            cases[name] = {"ok": True, "n_returns": 6 if returns6 else 5,
-                           "returns": [out_m, lse_m, phil, dict(phil),
-                                       {"v": mq[0]}, {"v": mq[1]}],
-                           "out_dtype": "torch.float16",
-                           "lse_dtype": "torch.float32",
-                           "max_seqlen": list(mq),
-                           "out_vs_ref": {"rel": 1e-4},
-                           "lse_rel": 1e-7, "lse_rel_all": [1e-7],
-                           "out_rel_all": [1e-4]}
-        return {"cases": cases, "all_pass": True}
+    q_meta = {"shape": [2, 64, 4, 32], "dtype": "torch.float16"}
+    k_meta = {"shape": [2, 64, 4, 32], "dtype": "torch.float16"}
 
-    rc, bad = gate_a1_registered(_mk())
-    assert rc == 0 and bad == []
-    # 注入失败
-    r = _mk(); r["cases"]["base_fp16"]["ok"] = False; r["all_pass"] = False
-    rc, bad = gate_a1_registered(r)
-    assert rc == 1 and bad == ["base_fp16"]
-    # 缺例
-    r = _mk(); r["cases"].pop("causal_fp16")
-    rc, bad = gate_a1_registered(r)
-    assert rc == 1 and bad == ["causal_fp16"]
-    # 错误 philox dtype
-    r = _mk(dtype_philox="torch.int32"); r["all_pass"] = False
-    for c in r["cases"].values(): c["ok"] = False
-    rc, bad = gate_a1_registered(r)
-    assert rc == 1 and "base_fp16" in bad
-    # 错误 K 长度（max_seqlen=[1,1] 与 out/lse 实际 64 不一致）
-    r = _mk(mq=(1, 1)); r["all_pass"] = False
-    for c in r["cases"].values(): c["ok"] = False
-    rc, bad = gate_a1_registered(r)
-    assert rc == 1 and "base_fp16" in bad
+    def verdict(entry):
+        return _numerical_with_contract(entry, expected_returns=6,
+                                        q_meta=q_meta, k_meta=k_meta)
+
+    # 正例: ok 由校验计算为 True
+    r = _mk_entry()
+    v = verdict(r["cases"]["base_fp16"])
+    assert v["numerical_pass"] and not v["contract_errors"]
+
+    # 负例 1: output dtype fp32（与输入 fp16 不符）
+    r = _mk_entry(out_dtype="torch.float32")
+    v = verdict(r["cases"]["base_fp16"])
+    assert not v["numerical_pass"]
+    assert any("output dtype" in e for e in v["contract_errors"])
+
+    # 负例 2: LSE dtype fp64
+    r = _mk_entry(lse_dtype="torch.float64")
+    v = verdict(r["cases"]["base_fp16"])
+    assert not v["numerical_pass"]
+    assert any("lse dtype" in e for e in v["contract_errors"])
+
+    # 负例 3: K 长度 1（与实际 Sk=64 不符）
+    r = _mk_entry(mk=1)
+    v = verdict(r["cases"]["base_fp16"])
+    assert not v["numerical_pass"]
+    assert any("max_seqlen_batch_k expected 64, got 1" in e
+               for e in v["contract_errors"])
+
+    # gate 用同一判定
+    gate_a1_registered = _m.gate_a1_registered
+    for mutate, field in (
+            # 只改"原始返回值"侧: returns 元数据 + 对外 dtype 字段
+            # （等价于 raw[0].to(fp32) / raw[1].to(fp64) / raw[5]=1）
+            (lambda e: (e["returns"][0].update({"dtype": "torch.float32"}),
+                        e.update({"out_dtype": "torch.float32"})),
+             "output dtype"),
+            (lambda e: (e["returns"][1].update({"dtype": "torch.float64"}),
+                        e.update({"lse_dtype": "torch.float64"})),
+             "lse dtype"),
+            (lambda e: (e["returns"].__setitem__(5, 1),
+                        e.update({"max_seqlen": [64, 1]})),
+             "max_seqlen_batch_k")):
+        probe = _mk_entry()
+        # 仅改错 base_fp16 一项的"原始返回值"；其余用例保持原样
+        # （与复审回放表一致: 输出/校验全由真实契约逻辑计算）
+        mutate(probe["cases"]["base_fp16"])
+        c = probe["cases"]["base_fp16"]
+        c["ok"] = verdict(c)["numerical_pass"]
+        c["contract_errors"] = verdict(c)["contract_errors"]
+        rc, bad = gate_a1_registered(probe)
+        assert rc == 1 and bad == ["base_fp16"], (rc, bad)
+        # 归档 JSON 中的错误字段诊断（评审要求"定位到用例和错误字段"）
+        diag = json.dumps(probe["cases"]["base_fp16"])
+        assert field in diag, (field, diag)
+
+
+import json  # noqa: E402
 
 
 def test_spmm_reference_device_policy():
