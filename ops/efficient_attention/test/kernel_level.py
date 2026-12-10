@@ -1,0 +1,124 @@
+# kernel 层直测: 六返回值契约 / 精度（CPU fp64 判卷）/ 哨兵。
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+OP_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(OP_DIR))
+sys.path.insert(0, str(OP_DIR.parent.parent))
+
+
+def _ref(q, k, v, causal=False, scale=None):
+    """BHSD fp64 CPU 参考 → (out, lse 自然对数)。"""
+    torch = __import__("torch")
+    q64, k64, v64 = (x.detach().float().cpu().double() for x in (q, k, v))
+    s = scale if scale is not None else q64.shape[-1] ** -0.5
+    scores = torch.einsum("bhid,bhjd->bhij", q64, k64) * s
+    if causal:
+        sq, sk = scores.shape[-2:]
+        i = torch.arange(sq)[:, None]
+        j = torch.arange(sk)[None, :]
+        scores = scores.masked_fill(j > i + (sk - sq), float("-inf"))
+    return (torch.einsum("bhij,bhjd->bhid", torch.softmax(scores, -1), v64),
+            torch.logsumexp(scores, -1))
+
+
+def run(profile):
+    import torch
+
+    from kernel.ascend910 import efficient_attention_forward as eaf
+
+    dev = profile.torch_device
+    worst = 0.0
+    for dn in (torch.float16, torch.bfloat16, torch.float32):
+        B, H, S, D = 2, 4, 64, 32
+        g = torch.Generator().manual_seed(20261210)
+        q = torch.randn(B, S, H, D, generator=g).to(dn).to(dev)
+        k = torch.randn(B, S, H, D, generator=g).to(dn).to(dev)
+        v = torch.randn(B, S, H, D, generator=g).to(dn).to(dev)
+        for causal in (False, True):
+            r = eaf(q, k, v, None, None, None, None, None, 0.0,
+                    1 if causal else 0, True)
+            assert len(r) == 6, "六返回值契约"
+            out, lse, seed, offset, mq, mk = r
+            assert out.shape == (B, S, H, D), "output BSHD"
+            assert lse.shape == (B, H, S), "LSE (B,H,S)"
+            assert lse.dtype == torch.float32, f"LSE dtype {lse.dtype}"
+            assert int(mq) == S and int(mk) == S, "max_seqlen 契约"
+            ref_out, ref_lse = _ref(q.transpose(1, 2), k.transpose(1, 2),
+                                    v.transpose(1, 2), causal=causal)
+            e_out = (out.transpose(1, 2).float().cpu()
+                     - ref_out.float()).abs().max().item()
+            e_lse = (lse.float().cpu() - ref_lse.float()).abs().max().item()
+            worst = max(worst, e_out / max(ref_out.abs().max().item(), 1e-6),
+                        e_lse)
+            tol = {"float32": 1e-5, "float16": 1e-2, "bfloat16": 1e-2}
+            assert e_out < tol[str(dn).split(".")[-1]], \
+                f"out {dn} causal={causal} err={e_out}"
+        # 哨兵: 确定性 + 输入敏感
+        r1 = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True)
+        assert torch.equal(r1[0], eaf(q, k, v, None, None, None, None,
+                                      None, 0.0, 0, True)[0]), "确定性"
+        assert not torch.equal(r1[0], eaf(q + 1, k, v, None, None, None,
+                                          None, None, 0.0, 0, True)[0]), \
+            "输入敏感"
+
+    # 边界: dropout / packed / window / SQ≠SK bottom-right 显式报错
+    q = torch.randn(2, 8, 4, 16, device=dev, dtype=torch.float16)
+    k = torch.randn(2, 8, 4, 16, device=dev, dtype=torch.float16)
+    v = torch.randn(2, 8, 4, 16, device=dev, dtype=torch.float16)
+    for kwargs in (dict(dropout_p=0.5),
+                   dict(cu_seqlens_q=torch.tensor([0, 8], device=dev,
+                                                  dtype=torch.int32)),
+                   dict(window_size=4)):
+        try:
+            eaf(q, k, v, None, kwargs.get("cu_seqlens_q"), None, None,
+                None, kwargs.get("dropout_p", 0.0), 0, True,
+                window_size=kwargs.get("window_size"))
+        except NotImplementedError:
+            pass
+        else:  # pragma: no cover
+            raise AssertionError(f"边界未拒绝: {kwargs}")
+    # 反向数值: dq/dk/dv vs CPU fp64 参考（autograd.grad）
+    for dn in (torch.float16, torch.float32):
+        B2, S2, H2, D2 = 2, 32, 4, 16
+        g = torch.Generator().manual_seed(20261211)
+        q = torch.randn(B2, S2, H2, D2, generator=g).to(dn).to(dev)
+        k = torch.randn(B2, S2, H2, D2, generator=g).to(dn).to(dev)
+        v = torch.randn(B2, S2, H2, D2, generator=g).to(dn).to(dev)
+        go = torch.randn(B2, S2, H2, D2, generator=g).to(dn).to(dev)
+        qg, kg, vg = (t.detach().clone().requires_grad_(True)
+                      for t in (q, k, v))
+        r = eaf(qg, kg, vg, None, None, None, None, None, 0.0, 0, True)
+        dgq, dgk, dgv = torch.autograd.grad(r[0], (qg, kg, vg), go)
+        got_map = {"dq": dgq, "dk": dgk, "dv": dgv}
+        qb, kb, vb, gob = (t.detach().transpose(1, 2).float().cpu().double()
+                           .requires_grad_(True) for t in (q, k, v, go))
+        sc = torch.einsum("bhid,bhjd->bhij", qb, kb) * (D2 ** -0.5)
+        P = torch.softmax(sc, -1)
+        out64 = torch.einsum("bhij,bhjd->bhid", P, vb)
+        (dq64, dk64, dv64) = torch.autograd.grad(out64, (qb, kb, vb), gob)
+        tol = 1e-5 if dn == torch.float32 else 1e-2
+        for name, got, ref in (("dq", got_map["dq"], dq64),
+                               ("dk", got_map["dk"], dk64),
+                               ("dv", got_map["dv"], dv64)):
+            e = (got.transpose(1, 2).float().cpu().double()
+                 - ref).abs().max().item()
+            assert e < tol, f"backward {name} {dn} err={e}"
+
+    # scale 参数生效（scale=0.2 vs 默认 输出不同）
+    r_def = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True)[0]
+    r_sc = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True,
+               scale=0.2)[0]
+    assert not torch.equal(r_def, r_sc), "scale 参数未生效"
+    return {"ok": True, "max_rel_err": round(worst, 8),
+            "returns": 6, "lse_dtype": "torch.float32",
+            "sentinel": "deterministic+sensitive"}
+
+
+if __name__ == "__main__":
+    from _profile import load_profile
+    print(run(load_profile(sys.argv[1] if len(sys.argv) > 1
+                           else "ascend910")))

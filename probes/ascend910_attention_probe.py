@@ -32,7 +32,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 OUT = HERE / "out" / "ascend910_attention_probe.json"
 DEVICE = os.environ.get("ASCEND_PROBE_DEVICE", "npu:0")
-ITEMS = ["env", "schemas", "native", "flaggems", "sdpa_route"]
+ITEMS = ["env", "schemas", "native", "flaggems", "a1_registered",
+         "sdpa_route"]
 # 数值判据（预先声明）：attention 输出与 LSE 按 GEMM/乘加放大档
 # rel ≤ 5e-2（docs/acceptance.md）；调用成功 ≠ 数值通过。
 OUT_REL_MAX = 5e-2
@@ -69,7 +70,7 @@ def _absrel(got, ref):
     return {"max_abs": float(d.max()), "rel": float(d.max() / scale)}
 
 
-def _numerical(entry: dict) -> dict:
+def _numerical(entry: dict, expected_returns: int = 4) -> dict:
     """按预先声明阈值判定；返回 call_ok / numerical_pass / 误差明细。
 
     单次结果与重复序列（out_rel_all/lse_rel_all）都记录；重复调用
@@ -83,9 +84,10 @@ def _numerical(entry: dict) -> dict:
     lse_rel = lse_all[0] if lse_all else None
     # 复审边界: 四返回值 + output/LSE 数值都必须存在；缺 LSE 不得视为
     # “无需检查”而放行。
-    if entry.get("n_returns") != 4 or not entry.get("returns"):
+    if entry.get("n_returns") != expected_returns \
+            or not entry.get("returns"):
         return {"call_ok": True, "numerical_pass": False,
-                "error": "四返回值缺失"}
+                "error": f"{expected_returns} 返回值契约缺失"}
     if not entry.get("out_dtype") or not entry.get("lse_dtype"):
         return {"call_ok": True, "numerical_pass": False,
                 "error": "output/LSE dtype 缺失"}
@@ -463,11 +465,97 @@ def item_sdpa_route():
     return out
 
 
+def item_a1_registered():
+    """A1 适配注册后直调六返回值主入口（issue #73 收尾验证）。
+
+    注册 `ops/efficient_attention`（双键）后，稠密 BSHD 小张量直调
+    `torch.ops.aten._efficient_attention_forward.default`；记录六返回值
+    契约、输出/有效区 LSE vs CPU fp64、以及调度路径。
+    """
+    torch = _torch()
+    sys.path.insert(0, str(ROOT))
+    import importlib.util
+
+    reg_path = ROOT / "ops" / "efficient_attention" / "register.py"
+    # register.py 为脚本态导入（from kernel import ascend910）→ 需要把
+    # 该算子 OP_DIR 放到 sys.path[0] 并清 kernel 裸名缓存
+    op_dir = reg_path.parent
+    for name in [n for n in list(sys.modules)
+                 if n == "kernel" or n.startswith("kernel.")]:
+        del sys.modules[name]
+    sys.path.insert(0, str(op_dir))
+    spec = importlib.util.spec_from_file_location("_probe_effattn_reg",
+                                                  reg_path)
+    reg = importlib.util.module_from_spec(spec)
+    sys.modules["_probe_effattn_reg"] = reg
+    spec.loader.exec_module(reg)
+    sys.path.remove(str(op_dir))
+    lib = reg.register_a1("AutogradPrivateUse1")
+    out = {"registered": True, "dispatch_key": "AutogradPrivateUse1",
+           "dispatch_path": ("A1 双键 → ops/efficient_attention/"
+                             "kernel/ascend910 组装 → "
+                             "flag_gems _scaled_dot_product_efficient_attention"),
+           "cases": {}}
+    for dn in ("fp16", "bf16", "fp32"):
+        B, S, H, D = 2, 64, 4, 32
+        q = _rand((B, S, H, D), dn, 2000)
+        k = _rand((B, S, H, D), dn, 2001)
+        v = _rand((B, S, H, D), dn, 2002)
+        try:
+            raw = torch.ops.aten._efficient_attention_forward.default(
+                q, k, v, None, None, None, None, None, 0.0, 0, True)
+            ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
+                                     v.transpose(1, 2))
+            entry = {
+                "n_returns": len(raw),
+                "returns": [_t(x) for x in raw],
+                "out_dtype": str(raw[0].dtype),
+                "lse_dtype": str(raw[1].dtype),
+                "out_shape": list(raw[0].shape),
+                "lse_shape": list(raw[1].shape),
+                "max_seqlen": [int(raw[4]), int(raw[5])],
+                "philox_seed": _t(raw[2]), "philox_offset": _t(raw[3]),
+                "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
+                "lse_vs_ref_natural_log": _absrel(
+                    raw[1].float().cpu().double(), ref_lse),
+            }
+            entry.update(_numerical(entry, expected_returns=6))
+            entry["ok"] = entry["numerical_pass"]
+            out["cases"][f"base_{dn}"] = entry
+        except Exception as e:  # noqa: BLE001
+            out["cases"][f"base_{dn}"] = {
+                "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    # causal
+    try:
+        q = _rand((2, 64, 4, 32), "fp16", 2010)
+        k = _rand((2, 64, 4, 32), "fp16", 2011)
+        v = _rand((2, 64, 4, 32), "fp16", 2012)
+        raw = torch.ops.aten._efficient_attention_forward.default(
+            q, k, v, None, None, None, None, None, 0.0, 1, True)
+        ref, ref_lse = _attn_ref(q.transpose(1, 2), k.transpose(1, 2),
+                                 v.transpose(1, 2), causal=True)
+        entry = {
+            "n_returns": len(raw), "returns": [_t(x) for x in raw],
+            "out_dtype": str(raw[0].dtype), "lse_dtype": str(raw[1].dtype),
+            "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
+            "lse_vs_ref_natural_log": _absrel(
+                raw[1].float().cpu().double(), ref_lse),
+        }
+        entry.update(_numerical(entry, expected_returns=6))
+        entry["ok"] = entry["numerical_pass"]
+        out["cases"]["causal_fp16"] = entry
+    except Exception as e:  # noqa: BLE001
+        out["cases"]["causal_fp16"] = {
+            "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    return out
+
+
 ITEM_FUNCS = {
     "env": item_env,
     "schemas": item_schemas,
     "native": item_native,
     "flaggems": item_flaggems,
+    "a1_registered": item_a1_registered,
     "sdpa_route": item_sdpa_route,
 }
 

@@ -145,3 +145,26 @@ LSE 参考为**自然对数**（log2 对照 rel≈0.307，可排除）。
   实际调用点与参数仍由台账维护方/智源侧提供后继续跟踪。
 - 当前可接受范围仅限本报告列出的已测配置（efficient SDPA fp16/bf16/fp32
   + causal fp16；packed/变长、window、dropout、反向未测）。
+
+
+## 7.1 主入口适配（issue #73 收尾, 2026-12-10, PR 合入后）
+
+新增 `ops/efficient_attention`（A1 双键注册）适配六返回值主入口：
+稠密 BSHD 组装 → FlagGems 四返回值入口 + max_seqlen/philox 契约。
+探针新增 `a1_registered` 项，真机结果（B=2,S=64,H=4,D=32，rel 判据 5e-2）:
+
+| 输入 | n_returns | output rel | LSE rel（自然对数） | max_seqlen | numerical_pass |
+|---|---:|---:|---:|---|---|
+| fp16 | 6 | 3.315e-4 | 1.152e-7 | [64, 64] | ✅ |
+| bf16 | 6 | 3.212e-3 | 1.162e-7 | [64, 64] | ✅ |
+| fp32 | 6 | 3.681e-7 | 1.118e-7 | [64, 64] | ✅ |
+| fp16 + causal | 6 | 3.165e-4 | 1.013e-7 | [64, 64] | ✅ |
+
+- 调度路径: A1 双键（AutogradPrivateUse1+PrivateUse1）→
+  `ops/efficient_attention/kernel/ascend910.py` 组装 → FlagGems
+  `_scaled_dot_product_efficient_attention` → CANN/Triton-Ascend。
+- 三层验证: kernel（含反向 dq/dk/dv fp64 对拍）/op（双键三口径拦截）/
+  framework（mini self-attention 直接消费，out_rel 4.3e-4）全绿。
+- 范围: dropout_p=0、无 packed/window/SQ≠SK bottom-right（显式拒绝）。
+- 原生路径适配前 `NotImplementedError` 的原始记录保留（native 项），
+  作为适配前基线；FlagGems 未注册六返回值入口的结论同样保留。
