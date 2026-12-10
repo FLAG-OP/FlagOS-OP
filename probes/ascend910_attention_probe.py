@@ -99,12 +99,24 @@ def _numerical(entry: dict, expected_returns: int = 4) -> dict:
             if seed_m["shape"] != [] or off_m["shape"] != []:
                 return {"call_ok": True, "numerical_pass": False,
                         "error": "philox seed/offset 应为 0 维"}
+            if seed_m["dtype"] != "torch.int64" \
+                    or off_m["dtype"] != "torch.int64":
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "philox seed/offset 应为 int64 标量"}
             ms = entry.get("max_seqlen")
             if not (isinstance(ms, list) and len(ms) == 2
                     and all(isinstance(v, int) for v in ms)
                     and ms[0] > 0 and ms[1] > 0):
                 return {"call_ok": True, "numerical_pass": False,
                         "error": "max_seqlen 契约不符"}
+            # 长度值与实际序列一致（dense: out BSHD 的 S、lse (B,H,S) 的 S）
+            out_shape = out_m["shape"]
+            lse_shape = lse_m["shape"]
+            if (out_shape[1] != ms[0] or lse_shape[2] != ms[0]
+                    or ms[1] <= 0):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": (f"max_seqlen={ms} 与实际序列长 "
+                                  f"out={out_shape}, lse={lse_shape} 不一致")}
             if not (entry.get("out_dtype") and entry.get("lse_dtype")):
                 return {"call_ok": True, "numerical_pass": False,
                         "error": "out/lse dtype 缺失"}
@@ -627,12 +639,15 @@ def main() -> int:
         rec["rc"] = proc.returncode
         # 已声明支持的用例失败/缺例 → 非零（复审 #81 第 3 点; JSON 保留）
         if name == "a1_registered":
+            expected = {"base_fp16", "base_bf16", "base_fp32",
+                        "causal_fp16"}
             cases = (rec.get("result") or {}).get("cases") or {}
-            if (not cases or any(not v.get("ok") for v in cases.values())
-                    or not (rec.get("result") or {}).get("all_pass")):
+            missing = sorted(expected - set(cases))
+            failed = sorted(k for k, v in cases.items() if not v.get("ok"))
+            if missing or failed or not (rec.get("result") or {}).get(
+                    "all_pass"):
                 rec["rc"] = 1
-                rec["gate_failed"] = [k for k, v in cases.items()
-                                      if not v.get("ok")] or ["缺例"]
+                rec["gate_failed"] = failed or missing or ["缺例"]
         payload["items"][name] = rec
         failed += proc.returncode != 0
         print(f"[{name}] rc={proc.returncode}")

@@ -130,6 +130,24 @@ def run(profile):
     gq, gk, gv = torch.autograd.grad(loss, (q2, k2, v2))
     assert all(torch.isfinite(t).all() for t in (gq, gk, gv))
 
+    # 复审 #81 二轮: 训练/推理交错（_LAST_AUX 全局态已移除——
+    # Function 每次调用自持 mark_non_differentiable 辅助输出）
+    q2 = torch.randn(2, 16, 4, 16, device=dev, dtype=torch.float16,
+                     requires_grad=True)
+    k2 = torch.randn_like(q2, requires_grad=True)
+    v2 = torch.randn_like(q2, requires_grad=True)
+    with torch.inference_mode():
+        r_inf = eaf(q2.detach(), k2.detach(), v2.detach(), None, None,
+                    None, None, None, 0.0, 0, True)
+    r_trn = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0, True)
+    with torch.inference_mode():
+        r_inf2 = eaf(q2.detach(), k2.detach(), v2.detach(), None, None,
+                     None, None, None, 0.0, 0, True)
+    r_trn2 = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0, True)
+    assert r_trn[1].shape == (2, 4, 16), "交错后训练 LSE 丢失"
+    gq = torch.autograd.grad(r_trn2[0].sum(), (q2,))[0]
+    assert torch.isfinite(gq).all(), "交错后训练反向丢失"
+
     # scale 参数生效（scale=0.2 vs 默认 输出不同）
     r_def = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True)[0]
     r_sc = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True,

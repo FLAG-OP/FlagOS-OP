@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """efficient_attention 黄金生成: fp64 CPU 参考（out/lse/dq/dk/dv）。
 
-用法: python3 script/gen_golden.py   # 输出 goldendata/data/*.pt + index.json
+矩阵（复审 #81 二轮）: 3 形状（含非整块 S）× 3 seeds × 2 mask ×
+{standard, zeros_q, large_values} 特殊输入 × 3 dtype。
+
+用法: python3 script/gen_golden.py
 """
 from __future__ import annotations
 
@@ -33,37 +36,56 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.pt"):
         old.unlink()
-    spec = __import__("yaml").safe_load(
-        (HERE / "goldendata" / "inputs_spec.yaml").read_text())
-    case = spec["cases"]["small"]
-    B, S, H, D = case["B"], case["S"], case["H"], case["D"]
+    import yaml
+
+    spec = yaml.safe_load((HERE / "goldendata" / "inputs_spec.yaml")
+                          .read_text())
+    B, H, D = spec["B"], spec["H"], spec["D"]
     index = {"op": "efficient_attention", "device": "cpu", "files": []}
     count = 0
-    for dn in case["dtypes"]:
-        dtype = getattr(torch, dn)
-        for causal in case["causal"]:
-            g = torch.Generator().manual_seed(spec["seed_base"] + count)
-            q = torch.randn(B, S, H, D, generator=g).to(dtype)
-            k = torch.randn(B, S, H, D, generator=g).to(dtype)
-            v = torch.randn(B, S, H, D, generator=g).to(dtype)
-            # 输入是 BSHD；fp64 参考在 BHSD 域计算（与实现契约一致）
-            q64, k64, v64 = (t.transpose(1, 2).float().double()
-                             .requires_grad_(True) for t in (q, k, v))
-            scale = D ** -0.5
-            out, lse, dq, dk, dv = _fp64_ref(q64, k64, v64, causal, scale)
-            name = f"{count:03d}_{dn}_causal{int(causal)}.pt"
-            path = OUT / name
-            torch.save({"q": q, "k": k, "v": v, "causal": causal,
-                        "scale": scale,
-                        "expected_out": out.to(dtype),      # BHSD
-                        "expected_lse": lse.float(),        # (B,H,S)
-                        "expected_dq": dq.to(dtype),        # BHSD
-                        "expected_dk": dk.to(dtype),
-                        "expected_dv": dv.to(dtype)}, path)
-            index["files"].append({"file": name, "dtype": dn,
-                                   "causal": bool(causal),
-                                   "shape": [B, S, H, D]})
-            count += 1
+    for shape in spec["shapes"]:
+        S = shape["S"]
+        for dn in spec["dtypes"]:
+            dtype = getattr(torch, dn)
+            for causal in spec["causal"]:
+                for seed_no in range(spec["seeds_per_shape"]):
+                    for special in ([None] + spec["specials"]):
+                        seed = spec["seed_base"] + count
+                        g = torch.Generator().manual_seed(seed)
+                        q = torch.randn(B, S, H, D, generator=g)
+                        k = torch.randn(B, S, H, D, generator=g)
+                        v = torch.randn(B, S, H, D, generator=g)
+                        if special == "zeros_q":
+                            q = torch.zeros_like(q)
+                        elif special == "large_values":
+                            q = q * 30.0
+                            v = v * 30.0
+                        q = q.to(dtype)
+                        k = k.to(dtype)
+                        v = v.to(dtype)
+                        q64, k64, v64 = (t.transpose(1, 2).float().double()
+                                         .requires_grad_(True)
+                                         for t in (q, k, v))
+                        scale = D ** -0.5
+                        out, lse, dq, dk, dv = _fp64_ref(
+                            q64, k64, v64, causal, scale)
+                        name = (f"{count:04d}_{dn}_S{S}_c{int(causal)}_"
+                                f"s{seed_no}"
+                                + (f"_{special}" if special else "") + ".pt")
+                        path = OUT / name
+                        torch.save({"q": q, "k": k, "v": v,
+                                    "causal": causal, "scale": scale,
+                                    "special": special,
+                                    "expected_out": out.to(dtype),
+                                    "expected_lse": lse.float(),
+                                    "expected_dq": dq.to(dtype),
+                                    "expected_dk": dk.to(dtype),
+                                    "expected_dv": dv.to(dtype)}, path)
+                        index["files"].append(
+                            {"file": name, "dtype": dn, "S": S,
+                             "causal": bool(causal), "seed_no": seed_no,
+                             "special": special, "shape": [B, S, H, D]})
+                        count += 1
     (OUT / "index.json").write_text(json.dumps(index, indent=2))
     print(f"efficient_attention golden: {count} cases -> {OUT}")
     return 0

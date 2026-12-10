@@ -93,19 +93,13 @@ def _fg_eff_backward():
     return scaled_dot_product_efficient_attention_backward
 
 
-# grad 分支的辅助量暂存（单线程 autograd 引擎下安全；key 为 id(query)）:
-# 上游契约仅 output 可微——lse/philox/max_seqlen 经由此通道传出，
-# 避免 Function 的 Tensor 输出被标记 requires_grad（复审 #81 第 1 点）。
-_LAST_AUX: dict = {}
-
-
 class _EffAttnFn(torch.autograd.Function):
     """六返回值入口的自定义正反向（BHSD 域, 底层 FlagGems）。
 
-    apply 返回**仅 output**（可微输出）；lse/philox/max_seqlen 存入
-    ``_LAST_AUX`` 由调用方读取。forward 内 no_grad 调底层取 backward
-    所需的 (out, lse) 快照，再在 grad 域调底层取得可微 out——底层
-    调用 3 次/前向（含 wrapper 的诊断次），正确性优先。
+    apply 返回 (out, lse, philox_seed, philox_offset) 四元组；辅助张量
+    lse/philox 以 ``ctx.mark_non_differentiable`` 标记（上游梯度契约:
+    仅 output 可微, 引擎不向其传梯度）；反向所需量经 save_for_backward
+    保存。每次调用自持数据, 训练/推理交错安全（复审 #82→#81 第 1 点）。
     """
 
     @staticmethod
@@ -114,43 +108,30 @@ class _EffAttnFn(torch.autograd.Function):
         _validate(query_bhsd, key_bhsd, value_bhsd, bias_b, dropout_p,
                   custom_mask_type)
         is_causal = custom_mask_type in (1, 2)
-        with torch.no_grad():
-            out_ng, lse, seed, offset = _fg_eff()(
-                query_bhsd, key_bhsd, value_bhsd, bias_b,
-                bool(compute_log_sumexp), float(dropout_p), bool(is_causal),
-                scale=scale)
+        out, lse, seed, offset = _fg_eff()(
+            query_bhsd, key_bhsd, value_bhsd, bias_b,
+            bool(compute_log_sumexp), float(dropout_p), bool(is_causal),
+            scale=scale)
         ctx.save_for_backward(query_bhsd, key_bhsd, value_bhsd, bias_b,
-                              out_ng, lse, seed, offset)
+                              out, lse, seed, offset)
         ctx.dropout_p = float(dropout_p)
         ctx.custom_mask_type = int(custom_mask_type)
         ctx.scale = scale
-        _LAST_AUX.clear()
-        _LAST_AUX["lse"] = lse
-        _LAST_AUX["seed"] = seed
-        _LAST_AUX["offset"] = offset
-        # Function.forward 内默认 no_grad → 显式 enable 让 out_diff 挂接
-        # 输入的梯度链（供引擎继续反向）
-        with torch.enable_grad():
-            out_diff = _fg_eff()(
-                query_bhsd, key_bhsd, value_bhsd, bias_b,
-                bool(compute_log_sumexp), float(dropout_p), bool(is_causal),
-                scale=scale)[0]
-        return out_diff
+        if not compute_log_sumexp:
+            # 上游契约: 不算 LSE 时返回 (B,H,0) 空张量
+            b, h = out.shape[0], out.shape[1]
+            lse = torch.empty((b, h, 0), dtype=torch.float32,
+                              device=out.device)
+        ctx.mark_non_differentiable(lse, seed, offset)
+        return out, lse, seed, offset
 
     @staticmethod
-    def backward(ctx, grad_out):
-        with open("/tmp/effattn_trace.log", "a") as _f:
-            _f.write("backward called needs=%s\n" % (ctx.needs_input_grad,))
+    def backward(ctx, grad_out, g_lse=None, g_seed=None, g_offset=None):
+        # mark_non_differentiable 的辅助输出不接收梯度
         q, k, v, bias, out, lse, seed, offset = ctx.saved_tensors
         need = (ctx.needs_input_grad[0], ctx.needs_input_grad[1],
-                ctx.needs_input_grad[2], bias is not None
-                and ctx.needs_input_grad[3])
-        import os as _os
-        if _os.environ.get("EFF_ATTN_DEBUG"):
-            print("[bwd] needs_input_grad", ctx.needs_input_grad,
-                  "grad_out requires", grad_out.requires_grad)
+                ctx.needs_input_grad[2], False)
         # FlagGems backward dense 分支契约: 全 BHSD + LSE (B,H,Sq)
-        # （此前手工复现时的 BSHD 传入才是 shape 反解根因）
         dq, dk, dv, dbias = _fg_eff_backward()(
             grad_out.contiguous(), q, k, v, bias, out, lse, seed,
             offset, ctx.dropout_p, need,
@@ -188,25 +169,16 @@ def efficient_attention_forward(
                                     or value.requires_grad
                                     or (bias is not None
                                         and bias.requires_grad)):
-        out_b = _EffAttnFn.apply(qb, kb, vb, bias_b, float(dropout_p),
-                                 int(custom_mask_type),
-                                 bool(compute_log_sumexp), scale)
-        lse, philox_seed, philox_offset = (
-            _LAST_AUX.pop("lse"), _LAST_AUX.pop("seed"),
-            _LAST_AUX.pop("offset"))
+        out_b, lse, philox_seed, philox_offset = _EffAttnFn.apply(
+            qb, kb, vb, bias_b, float(dropout_p), int(custom_mask_type),
+            bool(compute_log_sumexp), scale)
     else:
         out_b, lse, philox_seed, philox_offset = _fg_eff()(
             qb, kb, vb, bias_b, bool(compute_log_sumexp), float(dropout_p),
             bool(is_causal), scale=scale)
-        _LAST_AUX.clear()
     out = out_b.transpose(1, 2).contiguous()   # 回 BSHD
-    # LSE 契约: (B, H, Sq)（PyTorch CUDA 低层同形; 稠密无 padding 列）
-
-    if not compute_log_sumexp:
-        # 上游契约（PyTorch 2.10 稠密路径）: 不算 LSE 时返回 (B,H,0)
-        # 空张量（复审 #81 第 1 点: 非 (0,) 一维）
-        b, h = out_b.shape[0], out_b.shape[1]
-        lse = torch.empty((b, h, 0), dtype=torch.float32, device=lse.device)
+    # LSE 契约: (B, H, Sq)（PyTorch CUDA 低层同形; 稠密无 padding 列）；
+    # 不算 LSE 时 lse 已为 (B,H,0) 空张量
     max_q = int(query.shape[1])
     max_k = int(key.shape[1])
     return (out, lse, philox_seed, philox_offset, max_q, max_k)

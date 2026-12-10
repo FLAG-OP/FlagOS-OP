@@ -156,6 +156,19 @@ def test_gelu_platform_selection(monkeypatch):
     assert p800 == [], "p800 不得选到 thead/ascend 的 gelu perf 用例"
 
 
+def test_efficient_attention_perf_platform_scope():
+    # 复审 #81 二轮第 3 点: perf 用例仅 ascend910 入选，
+    # CPU/thead/p800 显式排除
+    cases = [c.case_id for c in load_cases(load_profile("ascend910"),
+                                           pattern="ops.efficient_attention")]
+    assert "ops.efficient_attention.a1" in cases
+    for name in ("cpu", "thead-ppu", "p800-kunlunxin"):
+        cases = [c.case_id for c in load_cases(load_profile(name),
+                                               pattern="ops.efficient_attention")]
+        assert "ops.efficient_attention.a1" not in cases, (
+            f"profile {name} 不得选到 ascend 专属 perf 用例")
+
+
 def test_spmm_reference_device_policy():
     from ops.spmm.example import _ref_device
 

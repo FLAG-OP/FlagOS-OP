@@ -46,7 +46,10 @@ def main() -> None:
 
 
 def perf_cases(profile):
-    """中央 perf 用例（本交付聚焦契约与正确性；shape 用已测小张量）。"""
+    """中央 perf 用例——仅 ascend910（复审 #81 第 3 点：其他平台显式
+    跳过，避免执行函数固定导入 ascend kernel 的用例在别的 profile 被选中）。"""
+    if getattr(profile, "name", None) not in ("ascend910", "ascend"):
+        return []
     from common.perf import PerfCase
 
     def make(p):
