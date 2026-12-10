@@ -266,3 +266,18 @@ framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
   test_probe_a1_gate_cpu`（正例 + 三负例，`ok` 由真实校验计算）；
   `pytest tests/unit` **284 passed**。JSON: `probes/out/
   ascend910_attention_probe.json`（git_commit `c3f2479`，4/4 all_pass）。
+
+
+## 7.6 复审 #81 五轮收口（2026-12-10, head `3ce87b1`）
+
+- **NaN 判定回归**：`_numerical_with_contract` 的 rel 判定改为
+  `math.isfinite(value) and 0 <= value <= limit`（原 `v > limit` 会放过
+  NaN——NaN 前向的误差归约同为 NaN）。
+- **CPU 回归**：`test_probe_a1_gate_cpu` 新增两个 NaN 样例——每次只改
+  base_fp16 的一个**实际误差值**（`out_rel_all=[nan]` /
+  `lse_rel_all=[nan]`），由真实判定函数计算：均 `numerical_pass=False`，
+  `contract_errors` 指明字段（"output/lse rel ... must be finite and
+  in [0, limit]"）。
+- **910C 归档重采**：原样 4/4 all_pass（fp16 3.315e-4 / bf16 3.212e-3 /
+  fp32 3.681e-7 / causal 3.165e-4，LSE ~1.1e-7 均有限）；正例整组
+  rc=0；JSON git_commit `3ce87b1`。
