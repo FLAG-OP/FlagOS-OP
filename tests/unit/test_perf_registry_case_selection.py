@@ -235,6 +235,22 @@ def test_probe_a1_gate_cpu(monkeypatch):
     assert any("max_seqlen_batch_k expected 64, got 1" in e
                for e in v["contract_errors"])
 
+    # 负例 4/5（复审 #81 五轮）: rel 为 NaN 必须拒绝（`v > limit` 放过 NaN；
+    # NaN 前向的误差归约同为 NaN）——每次只改一个实际误差值
+    import math as _math
+    for field in ("output", "lse"):
+        e = r["cases"]["base_fp16"]
+        if field == "output":
+            e["out_rel_all"] = [float("nan")]
+            e["out_vs_ref"] = {"rel": float("nan")}
+        else:
+            e["lse_rel_all"] = [float("nan")]
+            e["lse_vs_ref_natural_log"] = {"rel": float("nan")}
+        v = verdict(e)
+        assert not v["numerical_pass"], f"NaN {field} 被放过"
+        assert any(field in x and "finite" in x
+                   for x in v["contract_errors"]), v["contract_errors"]
+
     # gate 用同一判定
     gate_a1_registered = _m.gate_a1_registered
     for mutate, field in (

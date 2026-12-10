@@ -118,16 +118,18 @@ def _numerical_with_contract(entry: dict, expected_returns: int,
         (entry.get("out_vs_ref") or {}).get("rel")]
     lse_all = entry.get("lse_rel_all") or [
         (entry.get("lse_vs_ref_natural_log") or {}).get("rel")]
-    if not out_all or any(v is None for v in out_all):
-        errors.append("out_vs_ref 缺失")
-    elif any(v > OUT_REL_MAX for v in out_all):
-        errors.append(f"output rel {out_all} > {OUT_REL_MAX}")
-    if expected_returns == 6 and (not lse_all
-                                  or any(v is None for v in lse_all)):
-        errors.append("lse_vs_ref 缺失")
-    elif lse_all and any(v is not None and v > LSE_REL_MAX
-                         for v in lse_all):
-        errors.append(f"lse rel {lse_all} > {LSE_REL_MAX}")
+    # rel 必须**有限且在 [0, limit]**——`v > limit` 会放过 NaN
+    # （NaN 前向的误差归约同样是 NaN；复审 #81 五轮）
+    for field, values, limit in (
+        ("output", out_all, OUT_REL_MAX),
+        ("lse", lse_all, LSE_REL_MAX),
+    ):
+        if not values or any(value is None for value in values):
+            errors.append(f"{field} rel 缺失")
+        elif not all(math.isfinite(value) and 0 <= value <= limit
+                     for value in values):
+            errors.append(f"{field} rel {values} must be finite and "
+                          f"in [0, {limit}]")
 
     return {"numerical_pass": not errors, "contract_errors": errors}
 
