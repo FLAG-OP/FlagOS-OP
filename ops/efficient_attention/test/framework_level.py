@@ -64,7 +64,10 @@ def run(profile):
 
     with torch.no_grad():
         ref = _ref_out(x)
-        ref_next = _ref_out(torch.cat([x, ref[:, -1:, :]], dim=1))
+        # 反馈 token 转回输入 dtype 再拼接（fp32 参考计算保留；
+        # 复审 #81 第 2 点: 直接拼 fp32 会让下一轮 fp16 Linear 报错）
+        ref_next = _ref_out(torch.cat(
+            [x, ref[:, -1:, :].to(x.dtype)], dim=1))
 
     _CALLS["n"] = 0
     lib = register_a1(profile.dispatch_key, counter=_CALLS)

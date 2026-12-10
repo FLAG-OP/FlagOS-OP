@@ -1,0 +1,12 @@
+# efficient_attention 黄金规格（issue #73 收尾; fp64 CPU 参考判卷）
+op: efficient_attention
+seed_base: 20261210
+cases:
+  small:
+    dtypes: [float16, bfloat16, float32]
+    B: 2
+    S: 64
+    H: 4
+    D: 32
+    causal: [false, true]
+    seeds_per_case: 1

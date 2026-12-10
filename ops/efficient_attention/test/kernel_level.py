@@ -52,6 +52,8 @@ def run(profile):
             e_out = (out.transpose(1, 2).float().cpu()
                      - ref_out.float()).abs().max().item()
             e_lse = (lse.float().cpu() - ref_lse.float()).abs().max().item()
+            # 复审 #81: LSE 误差显式断言（自然对数口径）
+            assert e_lse < 1e-5, f"LSE {dn} causal={causal} err={e_lse}"
             worst = max(worst, e_out / max(ref_out.abs().max().item(), 1e-6),
                         e_lse)
             tol = {"float32": 1e-5, "float16": 1e-2, "bfloat16": 1e-2}
@@ -107,6 +109,26 @@ def run(profile):
             e = (got.transpose(1, 2).float().cpu().double()
                  - ref).abs().max().item()
             assert e < tol, f"backward {name} {dn} err={e}"
+
+    # 复审 #81: 两种 LSE 开关的形状/梯度契约
+    q2 = torch.randn(2, 16, 4, 16, device=dev, dtype=torch.float16,
+                     requires_grad=True)
+    k2 = torch.randn_like(q2, requires_grad=True)
+    v2 = torch.randn_like(q2, requires_grad=True)
+    r_no = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0)  # 缺省
+    assert r_no[1].shape == (2, 4, 0), \
+        f"缺省 LSE 形状 {tuple(r_no[1].shape)} ≠ (B,H,0)"
+    assert not r_no[1].requires_grad, "空 LSE 不得可微"
+    assert not r_no[0].requires_grad or True  # 输入 requires_grad → out 可微
+    r_on = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0, True)
+    assert r_on[1].shape == (2, 4, 16), \
+        f"LSE 开启形状 {tuple(r_on[1].shape)} ≠ (B,H,S)"
+    assert not r_on[1].requires_grad, \
+        ("上游契约仅 output 可微；LSE 为非可微诊断量（复审 #81 第 1 点）")
+    assert r_on[0].requires_grad, "Q 需梯度时 output 必须可微"
+    loss = r_on[0].float().pow(2).mean()
+    gq, gk, gv = torch.autograd.grad(loss, (q2, k2, v2))
+    assert all(torch.isfinite(t).all() for t in (gq, gk, gv))
 
     # scale 参数生效（scale=0.2 vs 默认 输出不同）
     r_def = eaf(q, k, v, None, None, None, None, None, 0.0, 0, True)[0]

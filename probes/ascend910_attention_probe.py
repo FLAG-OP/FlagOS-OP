@@ -88,6 +88,29 @@ def _numerical(entry: dict, expected_returns: int = 4) -> dict:
             or not entry.get("returns"):
         return {"call_ok": True, "numerical_pass": False,
                 "error": f"{expected_returns} 返回值契约缺失"}
+    # 复审 #81 第 3 点: 六返回值契约逐项核对（形状/dtype/长度值）
+    if expected_returns == 6:
+        rets = entry.get("returns")
+        try:
+            out_m, lse_m, seed_m, off_m, mq_m, mk_m = rets
+            if len(out_m["shape"]) != 4 or len(lse_m["shape"]) != 3:
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "out/lse 维度契约不符"}
+            if seed_m["shape"] != [] or off_m["shape"] != []:
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "philox seed/offset 应为 0 维"}
+            ms = entry.get("max_seqlen")
+            if not (isinstance(ms, list) and len(ms) == 2
+                    and all(isinstance(v, int) for v in ms)
+                    and ms[0] > 0 and ms[1] > 0):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "max_seqlen 契约不符"}
+            if not (entry.get("out_dtype") and entry.get("lse_dtype")):
+                return {"call_ok": True, "numerical_pass": False,
+                        "error": "out/lse dtype 缺失"}
+        except (ValueError, KeyError, TypeError):
+            return {"call_ok": True, "numerical_pass": False,
+                    "error": "六返回值元数据不完整"}
     if not entry.get("out_dtype") or not entry.get("lse_dtype"):
         return {"call_ok": True, "numerical_pass": False,
                 "error": "output/LSE dtype 缺失"}
@@ -547,6 +570,8 @@ def item_a1_registered():
     except Exception as e:  # noqa: BLE001
         out["cases"]["causal_fp16"] = {
             "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
+    out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
+    out["gate"] = "all_pass"
     return out
 
 
@@ -599,6 +624,14 @@ def main() -> int:
         rec = json.loads(line[-1][len("PROBE_JSON "):]) if line else {
             "item": name, "error": (proc.stderr or proc.stdout)[-1500:]}
         rec["rc"] = proc.returncode
+        # 已声明支持的用例失败/缺例 → 非零（复审 #81 第 3 点; JSON 保留）
+        if name == "a1_registered":
+            cases = (rec.get("result") or {}).get("cases") or {}
+            if (not cases or any(not v.get("ok") for v in cases.values())
+                    or not (rec.get("result") or {}).get("all_pass")):
+                rec["rc"] = 1
+                rec["gate_failed"] = [k for k, v in cases.items()
+                                      if not v.get("ok")] or ["缺例"]
         payload["items"][name] = rec
         failed += proc.returncode != 0
         print(f"[{name}] rc={proc.returncode}")

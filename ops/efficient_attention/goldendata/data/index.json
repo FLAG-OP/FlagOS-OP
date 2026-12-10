@@ -1,0 +1,72 @@
+{
+  "op": "efficient_attention",
+  "device": "cpu",
+  "files": [
+    {
+      "file": "000_float16_causal0.pt",
+      "dtype": "float16",
+      "causal": false,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    },
+    {
+      "file": "001_float16_causal1.pt",
+      "dtype": "float16",
+      "causal": true,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    },
+    {
+      "file": "002_bfloat16_causal0.pt",
+      "dtype": "bfloat16",
+      "causal": false,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    },
+    {
+      "file": "003_bfloat16_causal1.pt",
+      "dtype": "bfloat16",
+      "causal": true,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    },
+    {
+      "file": "004_float32_causal0.pt",
+      "dtype": "float32",
+      "causal": false,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    },
+    {
+      "file": "005_float32_causal1.pt",
+      "dtype": "float32",
+      "causal": true,
+      "shape": [
+        2,
+        64,
+        4,
+        32
+      ]
+    }
+  ]
+}

@@ -46,6 +46,7 @@ PROVIDERS = [
     ("ops._softmax", ROOT / "ops/_softmax/example.py"),
     ("ops.gelu", ROOT / "ops/gelu/example.py"),
     ("ops.spmm", ROOT / "ops/spmm/example.py"),
+    ("ops.efficient_attention", ROOT / "ops/efficient_attention/example.py"),
 ]
 
 _cache: dict[str, object] = {}
