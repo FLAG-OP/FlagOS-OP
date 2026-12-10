@@ -196,3 +196,27 @@ LSE 参考为**自然对数**（log2 对照 rel≈0.307，可排除）。
 
 mini consumer 参考续步 dtype 已修（fp32 参考转回 x.dtype 再拼接，
 framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
+
+
+## 7.3 复审 #81 二轮修订（2026-12-10, head `30e47a7`）
+
+1. **并发前向**：`_EffAttnFn` 改为返回 `(out, lse, seed, offset)` 四元组，
+   辅助张量 `mark_non_differentiable`（上游契约仅 output 可微）；移除
+   进程全局 `_LAST_AUX`（训练/推理交错 KeyError 根因）；底层调用
+   3 次/前向 → **1 次**；去掉无条件 /tmp trace 写入。kernel 层新增
+   训练/推理两路交错 + LSE 开关梯度断言。
+2. **探针退出码**：`--item a1_registered` 单项失败 → rc=1；主进程按
+   gate 后 rc 聚合（修复 gate 局部变量与计数器同名冲突）；`_numerical`
+   增加 philox int64 标量与 `max_seqlen` 和 out/lse 实际序列长一致性
+   （拒绝 [1,1] 假长度与错误 dtype）。干净树重采：git_commit `577587a`，
+   4/4 all_pass（fp16 3.315e-4 / bf16 3.212e-3 / fp32 3.681e-7 /
+   causal 3.165e-4，LSE ~1.1e-7，max_seqlen [64,64]）。
+3. **perf 平台范围**：`ops.efficient_attention.a1` 仅 ascend910 入选
+   （cpu/thead/p800 显式排除，registry 测试覆盖）；公共 compare 报告
+   恢复 #72/#74 原 52 条结果（0bae3d1 版）；Attention 单独归档
+   `probes/out/ascend910_efficient_attention_perf_compare.md`
+   （基线 0.294ms → 复跑 0.257ms，-12.6%，OK）；性能分册更正。
+4. **精度矩阵**：黄金扩为 **162 例**——3 形状（S=64/50/17，含非整块）
+   × 3 seeds × 2 mask × {standard, zeros_q, large_values} × 3 dtype；
+   out/lse/梯度统一**相对误差**，梯度按 GEMM 档 5e-2；**162/162 PASS**
+   （worst_out_rel 6.0e-3 / worst_grad_rel 1.4e-2）。
