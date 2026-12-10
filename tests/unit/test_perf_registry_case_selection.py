@@ -237,15 +237,9 @@ def test_probe_a1_gate_cpu(monkeypatch):
 
     # 负例 4/5（复审 #81 五轮）: rel 为 NaN 必须拒绝（`v > limit` 放过 NaN；
     # NaN 前向的误差归约同为 NaN）——每次只改一个实际误差值
-    import math as _math
-    for field in ("output", "lse"):
-        e = r["cases"]["base_fp16"]
-        if field == "output":
-            e["out_rel_all"] = [float("nan")]
-            e["out_vs_ref"] = {"rel": float("nan")}
-        else:
-            e["lse_rel_all"] = [float("nan")]
-            e["lse_vs_ref_natural_log"] = {"rel": float("nan")}
+    for field, key in (("output", "out_rel_all"), ("lse", "lse_rel_all")):
+        e = _mk_entry()["cases"]["base_fp16"]
+        e[key] = [float("nan")]
         v = verdict(e)
         assert not v["numerical_pass"], f"NaN {field} 被放过"
         assert any(field in x and "finite" in x

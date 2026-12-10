@@ -280,4 +280,4 @@ framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
   in [0, limit]"）。
 - **910C 归档重采**：原样 4/4 all_pass（fp16 3.315e-4 / bf16 3.212e-3 /
   fp32 3.681e-7 / causal 3.165e-4，LSE ~1.1e-7 均有限）；正例整组
-  rc=0；JSON git_commit `3ce87b1`。
+  rc=0。JSON 的 `git_commit` 为被测提交 `70caefc`，归档随 `3ce87b1` 提交。
