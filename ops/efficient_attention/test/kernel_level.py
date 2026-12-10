@@ -130,6 +130,28 @@ def run(profile):
     gq, gk, gv = torch.autograd.grad(loss, (q2, k2, v2))
     assert all(torch.isfinite(t).all() for t in (gq, gk, gv))
 
+    # 复审 #81 三轮表 1: 三种执行模式省略 LSE → 六项 + fp32 (B,H,0)
+    # + 训练侧仍可从主输出反传
+    for mode in ("train", "no_grad", "inference"):
+        if mode == "train":
+            r_m = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0)
+        elif mode == "no_grad":
+            with torch.no_grad():
+                r_m = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0)
+        else:
+            with torch.inference_mode():
+                r_m = eaf(q2, k2, v2, None, None, None, None, None, 0.0, 0)
+        assert len(r_m) == 6, f"{mode} 六项契约"
+        assert r_m[1].dtype == torch.float32, f"{mode} LSE dtype"
+        assert r_m[1].shape == (2, 4, 0), \
+            f"{mode} 缺省 LSE shape {tuple(r_m[1].shape)} ≠ (B,H,0)"
+        assert not r_m[1].requires_grad, f"{mode} LSE 不得可微"
+        if mode == "train":
+            loss = r_m[0].float().pow(2).mean()
+            gq, gk, gv = torch.autograd.grad(loss, (q2, k2, v2))
+            assert all(torch.isfinite(t).all() for t in (gq, gk, gv)), \
+                "train 反传"
+
     # 复审 #81 二轮: 训练/推理交错（_LAST_AUX 全局态已移除——
     # Function 每次调用自持 mark_non_differentiable 辅助输出）
     q2 = torch.randn(2, 16, 4, 16, device=dev, dtype=torch.float16,

@@ -500,6 +500,28 @@ def item_sdpa_route():
     return out
 
 
+EXPECTED_A1_CASES = {"base_fp16", "base_bf16", "base_fp32", "causal_fp16"}
+
+
+def gate_a1_registered(result):
+    """a1_registered 项的统一判定（单项/整组命令共用；复审 #81 三轮）。
+
+    返回 (rc, gate_failed)：rc=0 当且仅当四组预期用例齐全且全部
+    numerical_pass（含六返回值契约核对）。
+    """
+    cases = (result or {}).get("cases") or {}
+    missing = sorted(EXPECTED_A1_CASES - set(cases))
+    failed = sorted(k for k, v in cases.items() if not v.get("ok"))
+    all_pass = bool((result or {}).get("all_pass"))
+    if missing or failed or not all_pass:
+        rc = 1
+        gate_failed = failed or missing or ["缺例"]
+    else:
+        rc = 0
+        gate_failed = []
+    return rc, gate_failed
+
+
 def item_a1_registered():
     """A1 适配注册后直调六返回值主入口（issue #73 收尾验证）。
 
@@ -585,6 +607,20 @@ def item_a1_registered():
             "ok": False, "error": f"{type(e).__name__}: {str(e)[:300]}"}
     out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
     out["gate"] = "all_pass"
+    # CPU/命令级负例回归注入（复审 #81 三轮表 3：测试专用，正常采集
+    # 不设置 PROBE_A1_INJECT）
+    inject = os.environ.get("PROBE_A1_INJECT")
+    if inject == "fail":
+        out["cases"]["base_fp16"]["ok"] = False
+        out["cases"]["base_fp16"]["error"] = "injected failure"
+    elif inject == "drop":
+        out["cases"].pop("causal_fp16", None)
+    elif inject == "bad_dtype":
+        out["cases"]["base_bf16"]["returns"][2]["dtype"] = "torch.int32"
+    elif inject == "bad_len":
+        out["cases"]["base_fp32"]["max_seqlen"] = [1, 1]
+    if inject:
+        out["all_pass"] = all(v.get("ok") for v in out["cases"].values())
     return out
 
 
@@ -639,16 +675,10 @@ def main() -> int:
         rec["rc"] = proc.returncode
         # 已声明支持的用例失败/缺例 → 非零（复审 #81 第 3 点; JSON 保留）
         if name == "a1_registered":
-            expected = {"base_fp16", "base_bf16", "base_fp32",
-                        "causal_fp16"}
-            cases = (rec.get("result") or {}).get("cases") or {}
-            missing = sorted(expected - set(cases))
-            gate_failed = sorted(k for k, v in cases.items()
-                                 if not v.get("ok"))
-            if missing or gate_failed or not (rec.get("result") or {}).get(
-                    "all_pass"):
-                rec["rc"] = 1
-                rec["gate_failed"] = gate_failed or missing or ["缺例"]
+            rc_gate, gate_failed = gate_a1_registered(rec.get("result"))
+            if rc_gate != 0:
+                rec["rc"] = rc_gate
+                rec["gate_failed"] = gate_failed
         payload["items"][name] = rec
         failed += proc.returncode != 0
         print(f"[{name}] rc={proc.returncode}")

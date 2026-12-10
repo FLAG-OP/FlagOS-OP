@@ -169,6 +169,50 @@ def test_efficient_attention_perf_platform_scope():
             f"profile {name} 不得选到 ascend 专属 perf 用例")
 
 
+def test_probe_a1_gate_cpu(monkeypatch):
+    # 复审 #81 三轮表 3: gate 共享判定的 CPU 正/负例
+    # （失败 / 缺例 / 错误 dtype / 错误 K 长度 → 各自指出具体用例）
+    from probes.ascend910_attention_probe import gate_a1_registered
+
+    def _mk(returns6=True, dtype_philox="torch.int64", mq=(64, 64)):
+        out_m = {"shape": [2, 64, 4, 32], "dtype": "torch.float16"}
+        lse_m = {"shape": [2, 4, 64], "dtype": "torch.float32"}
+        phil = {"shape": [], "dtype": dtype_philox}
+        cases = {}
+        for name in ("base_fp16", "base_bf16", "base_fp32", "causal_fp16"):
+            cases[name] = {"ok": True, "n_returns": 6 if returns6 else 5,
+                           "returns": [out_m, lse_m, phil, dict(phil),
+                                       {"v": mq[0]}, {"v": mq[1]}],
+                           "out_dtype": "torch.float16",
+                           "lse_dtype": "torch.float32",
+                           "max_seqlen": list(mq),
+                           "out_vs_ref": {"rel": 1e-4},
+                           "lse_rel": 1e-7, "lse_rel_all": [1e-7],
+                           "out_rel_all": [1e-4]}
+        return {"cases": cases, "all_pass": True}
+
+    rc, bad = gate_a1_registered(_mk())
+    assert rc == 0 and bad == []
+    # 注入失败
+    r = _mk(); r["cases"]["base_fp16"]["ok"] = False; r["all_pass"] = False
+    rc, bad = gate_a1_registered(r)
+    assert rc == 1 and bad == ["base_fp16"]
+    # 缺例
+    r = _mk(); r["cases"].pop("causal_fp16")
+    rc, bad = gate_a1_registered(r)
+    assert rc == 1 and bad == ["causal_fp16"]
+    # 错误 philox dtype
+    r = _mk(dtype_philox="torch.int32"); r["all_pass"] = False
+    for c in r["cases"].values(): c["ok"] = False
+    rc, bad = gate_a1_registered(r)
+    assert rc == 1 and "base_fp16" in bad
+    # 错误 K 长度（max_seqlen=[1,1] 与 out/lse 实际 64 不一致）
+    r = _mk(mq=(1, 1)); r["all_pass"] = False
+    for c in r["cases"].values(): c["ok"] = False
+    rc, bad = gate_a1_registered(r)
+    assert rc == 1 and "base_fp16" in bad
+
+
 def test_spmm_reference_device_policy():
     from ops.spmm.example import _ref_device
 

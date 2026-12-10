@@ -177,8 +177,12 @@ def efficient_attention_forward(
             qb, kb, vb, bias_b, bool(compute_log_sumexp), float(dropout_p),
             bool(is_causal), scale=scale)
     out = out_b.transpose(1, 2).contiguous()   # 回 BSHD
-    # LSE 契约: (B, H, Sq)（PyTorch CUDA 低层同形; 稠密无 padding 列）；
-    # 不算 LSE 时 lse 已为 (B,H,0) 空张量
+    # LSE 对外契约（训练/推理分支汇合后统一整理——复审 #81 三轮表 1）:
+    # 开启 → (B,H,S) fp32；省略 → (B,H,0) 空张量（上游稠密契约）
+    if not compute_log_sumexp:
+        b, h = out_b.shape[0], out_b.shape[1]
+        lse = torch.empty((b, h, 0), dtype=torch.float32,
+                          device=out.device)
     max_q = int(query.shape[1])
     max_k = int(key.shape[1])
     return (out, lse, philox_seed, philox_offset, max_q, max_k)
