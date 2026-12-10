@@ -20,26 +20,36 @@ def efficient_attention_reference(
         causal: bool = False, scale: float | None = None):
     """稠密自注意力的 fp64 CPU 参考（BHSD 域计算）。
 
-    输入: BSHD (B,S,H,D)（与低层 ATen 入口契约一致）；
+    输入: BSHD (B,S,H,D)（与低层 ATen 入口契约一致），任意设备/dtype
+    （内部搬运到 CPU fp64 梯度叶；`torch.no_grad()` 上下文内调用亦可——
+    叶子构造在 enable_grad 中完成）；
     返回 (out, lse, dq, dk, dv)——out 为 BSHD、lse 为 (B,H,S) fp64、
     dq/dk/dv 为 BSHD fp64（grad_outputs=ones 口径）。
     """
     if query.dim() != 4 or key.dim() != 4 or value.dim() != 4:
         raise ValueError("efficient_attention_reference expects 4D BSHD")
-    q = query.transpose(1, 2).float().double().requires_grad_(True)
-    k = key.transpose(1, 2).float().double().requires_grad_(True)
-    v = value.transpose(1, 2).float().double().requires_grad_(True)
-    s = scale if scale is not None else q.shape[-1] ** -0.5
-    scores = torch.einsum("bhid,bhjd->bhij", q, k) * s
-    if causal:
-        sq, sk = scores.shape[-2:]
-        i = torch.arange(sq)[:, None]
-        j = torch.arange(sk)[None, :]
-        scores = scores.masked_fill(j > i + (sk - sq), float("-inf"))
-    lse = torch.logsumexp(scores, -1)
-    p = torch.softmax(scores, -1)
-    out = torch.einsum("bhij,bhjd->bhid", p, v)
-    dq, dk, dv = torch.autograd.grad(out, (q, k, v), torch.ones_like(out))
+    with torch.enable_grad():
+        # CPU fp64 梯度叶（直接 requires_grad_ 原输入会沿用原设备并
+        # 舍弃 fp64 输入低位; 复审 #83 接口细节）；计算与求导整体在
+        # enable_grad 中（no_grad 调用方亦可）
+        q = (query.detach().transpose(1, 2).to("cpu").double()
+             .requires_grad_(True))
+        k = (key.detach().transpose(1, 2).to("cpu").double()
+             .requires_grad_(True))
+        v = (value.detach().transpose(1, 2).to("cpu").double()
+             .requires_grad_(True))
+        s = scale if scale is not None else q.shape[-1] ** -0.5
+        scores = torch.einsum("bhid,bhjd->bhij", q, k) * s
+        if causal:
+            sq, sk = scores.shape[-2:]
+            i = torch.arange(sq)[:, None]
+            j = torch.arange(sk)[None, :]
+            scores = scores.masked_fill(j > i + (sk - sq), float("-inf"))
+        lse = torch.logsumexp(scores, -1)
+        p = torch.softmax(scores, -1)
+        out = torch.einsum("bhij,bhjd->bhid", p, v)
+        dq, dk, dv = torch.autograd.grad(out, (q, k, v),
+                                         torch.ones_like(out))
     out_bshd = out.transpose(1, 2)
     dq_bshd = dq.transpose(1, 2)
     dk_bshd = dk.transpose(1, 2)

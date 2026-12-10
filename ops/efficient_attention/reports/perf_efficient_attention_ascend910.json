@@ -13,10 +13,10 @@
         4,
         32
       ],
-      "a1_ms": 0.2838,
-      "a1_GBps": 0.46,
-      "flaggems4_ms": 0.2512,
-      "flaggems4_GBps": 0.52,
+      "a1_ms": 0.2599,
+      "a1_GBps": 0.5,
+      "flaggems4_ms": 0.2253,
+      "flaggems4_GBps": 0.58,
       "native_ms": null,
       "native_error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could"
     },
@@ -28,10 +28,10 @@
         4,
         32
       ],
-      "a1_ms": 0.2787,
-      "a1_GBps": 0.47,
-      "flaggems4_ms": 0.24,
-      "flaggems4_GBps": 0.55,
+      "a1_ms": 0.2631,
+      "a1_GBps": 0.5,
+      "flaggems4_ms": 0.2262,
+      "flaggems4_GBps": 0.58,
       "native_ms": null,
       "native_error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could"
     },
@@ -43,10 +43,10 @@
         4,
         32
       ],
-      "a1_ms": 0.2817,
-      "a1_GBps": 0.93,
-      "flaggems4_ms": 0.2436,
-      "flaggems4_GBps": 1.08,
+      "a1_ms": 0.2752,
+      "a1_GBps": 0.95,
+      "flaggems4_ms": 0.2362,
+      "flaggems4_GBps": 1.11,
       "native_ms": null,
       "native_error": "NotImplementedError: Could not run 'aten::_efficient_attention_forward' with arguments from the 'CPU' backend. This could"
     }

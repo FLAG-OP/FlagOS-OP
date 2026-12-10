@@ -74,6 +74,7 @@ def main() -> int:
         _scaled_dot_product_efficient_attention as fg_eff4)
 
     rows = []
+    required_failures = []   # 必测项（a1/flaggems4）失败记录——决定退出码
     for dt in DTYPES:
         B, S, H, D = CASE
         q = torch.randn(B, S, H, D, device=dev, dtype=dt)
@@ -100,8 +101,12 @@ def main() -> int:
                 row[f"{name}_GBps"] = round(nbytes / t_ms / 1e6, 2)
             except Exception as e:  # noqa: BLE001
                 row[f"{name}_ms"] = None
-                row[f"{name}_error"] = (f"{type(e).__name__}: "
-                                        f"{str(e)[:100]}")
+                err = (f"{type(e).__name__}: {str(e)[:100]}")
+                row[f"{name}_error"] = err
+                if name in ("a1", "flaggems4"):
+                    # 必测项失败（复审 #83 第 2 点）——native 的
+                    # NotImplementedError 属已知镜像缺口, 不计入
+                    required_failures.append(f"{dt}/{name}: {err}")
         rows.append(row)
         print(row)
 
@@ -118,6 +123,11 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
         print(f"saved -> {out}")
+    if required_failures:
+        print("[bench-perf] 必测项失败:")
+        for f in required_failures:
+            print(f"  - {f}")
+        return 1
     return 0
 
 

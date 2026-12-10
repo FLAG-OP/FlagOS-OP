@@ -12,7 +12,7 @@ torch_npu 2.10 / CANN 9.0 无 NPU kernel（CPU fallback →
 但 FlagGems 的四返回值入口
 `aten::_scaled_dot_product_efficient_attention` 已在本机探针验收
 （fp16/bf16/fp32，output/LSE 对拍 rel≤5e-2 判据，见
-[attention 探针报告](../../../../probes/ascend910_attention_report.md)）。
+[attention 探针报告](../../../probes/ascend910_attention_report.md)）。
 因此实现选择**复用已验收的四返回值路径组装六返回值契约**：
 稠密 BSHD 输入 → BHSD → FlagGems 四返回值（函数直调，不依赖
 flag_gems.enable()）→ 组装 `max_seqlen_batch_q/k`（稠密即 Sq/Sk）与
