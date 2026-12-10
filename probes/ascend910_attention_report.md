@@ -241,3 +241,28 @@ framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
   test_perf_registry_case_selection.py::test_probe_a1_gate_cpu`）；
   `pytest tests/unit` **284 passed**。
 - 默认推理 LSE 实测 shape: **(2, 4, 0)**（fp32）。
+
+
+## 7.5 复审 #81 四轮收口（2026-12-10, head `c3f2479`）
+
+- **contract 校验从输入推导预期**：`_numerical_with_contract(entry,
+  expected_returns, q_meta, k_meta)`——out (B,S,H,D) 且 dtype==输入、
+  LSE (B,H,Sq) fp32（关闭时 (B,H,0)）、philox 0 维 int64 标量 ×2、
+  returns[4]/[5] == Sq/Sk；errors 为**字段级**诊断。a1 四组用例的
+  `ok` 全部由该函数计算（不再有手工置 False 旁路）。
+- **负例注入改 raw 级真实返回值**：`bad_out_dtype`（out→fp32）、
+  `bad_lse_dtype`（lse→fp64，经 CPU 规避 NPU double 限制）、
+  `bad_k_len`（returns[5]=1）；`fail`/`drop` 保留。
+- **910C 回放（评审回放表对齐）**:
+
+| 回放输入 | 单项 rc | 整组 rc | 诊断 |
+|---|---|---|---|
+| 原样归档 | 0 | 0 | — |
+| bad_out_dtype（仅改 output dtype） | 1 | 1 | `output dtype torch.float32 != input dtype torch.float16` |
+| bad_lse_dtype（仅改 LSE dtype） | 1 | 1 | `lse dtype torch.float64 != torch.float32` |
+| bad_k_len（仅改第 6 项 K 长度=1） | 1 | 1 | `max_seqlen_batch_k expected 64, got 1` |
+
+- CPU 回归：`tests/unit/test_perf_registry_case_selection.py::
+  test_probe_a1_gate_cpu`（正例 + 三负例，`ok` 由真实校验计算）；
+  `pytest tests/unit` **284 passed**。JSON: `probes/out/
+  ascend910_attention_probe.json`（git_commit `c3f2479`，4/4 all_pass）。

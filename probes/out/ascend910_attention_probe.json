@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-10T08:30:32.360563+00:00",
-  "git_commit": "c1e7879474d6e1cd1c979adf2624e73bdb31c7b9",
+  "collected_at": "2026-12-10T08:32:04.718614+00:00",
+  "git_commit": "c3f24791fe6485674d4cba0700c0c13829b10155",
   "items": {
     "env": {
       "item": "env",
@@ -25,7 +25,7 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 160.8                33                      0    / 0",
+          "0     Ascend910           | OK            | 160.8                32                      0    / 0",
           "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3531 / 65536"
         ]
       },
@@ -534,11 +534,11 @@
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:31:07 (PID:1945029, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:32:39 (PID:1977011, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:31:07 (PID:1945029, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-16:32:39 (PID:1977011, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
       },
       "rc": 0
