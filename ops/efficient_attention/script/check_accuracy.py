@@ -44,8 +44,7 @@ def main() -> int:
             r = ref.float().abs().max().clamp_min(1e-30)
             return ((got.float() - ref.float()).abs().max() / r).item()
 
-        e_out = _rel(out.transpose(1, 2),
-                     payload["expected_out"].to(dev).float())
+        e_out = _rel(out, payload["expected_out"].to(dev).float())
         # LSE 值随输入幅值增长（large_values 下数百），绝对误差不可比
         # → 统一相对误差（复审 #81 二轮第 4 点）
         e_lse = _rel(lse.float(), payload["expected_lse"].to(dev).float())
@@ -58,12 +57,9 @@ def main() -> int:
         dgq, dgk, dgv = torch.autograd.grad(rg[0], (qg, kg, vg), go)
         # 梯度同样相对误差（GEMM 档口径）
         e_grad = max(
-            _rel(dgq.transpose(1, 2),
-                 payload["expected_dq"].to(dev).float()),
-            _rel(dgk.transpose(1, 2),
-                 payload["expected_dk"].to(dev).float()),
-            _rel(dgv.transpose(1, 2),
-                 payload["expected_dv"].to(dev).float()))
+            _rel(dgq, payload["expected_dq"].to(dev).float()),
+            _rel(dgk, payload["expected_dk"].to(dev).float()),
+            _rel(dgv, payload["expected_dv"].to(dev).float()))
         # 反向含 QK^T/AV 累积 → GEMM 档（fp32 1e-5，半精度 5e-2;
         # docs/acceptance.md 容差权威表）
         # output/LSE: pointwise 档（fp32 1e-5 / 半精度 1e-2）;

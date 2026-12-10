@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import torch
@@ -16,19 +17,15 @@ import torch
 HERE = Path(__file__).resolve().parents[1]
 OUT = HERE / "goldendata" / "data"
 
+sys.path.insert(0, str(HERE))
+from reference import efficient_attention_reference  # noqa: E402
+
 
 def _fp64_ref(q, k, v, causal, scale):
-    scores = torch.einsum("bhid,bhjd->bhij", q, k) * scale
-    if causal:
-        sq, sk = scores.shape[-2:]
-        i = torch.arange(sq)[:, None]
-        j = torch.arange(sk)[None, :]
-        scores = scores.masked_fill(j > i + (sk - sq), float("-inf"))
-    lse = torch.logsumexp(scores, -1)
-    p = torch.softmax(scores, -1)
-    out = torch.einsum("bhij,bhjd->bhid", p, v)
-    dq, dk, dv = torch.autograd.grad(out, (q, k, v),
-                                     torch.ones_like(out))
+    """复用 ops/efficient_attention/reference.py（模板标准入口）。"""
+    out, lse, dq, dk, dv = efficient_attention_reference(q, k, v,
+                                                         causal=causal,
+                                                         scale=scale)
     return out, lse, dq, dk, dv
 
 
@@ -63,16 +60,17 @@ def main() -> int:
                         q = q.to(dtype)
                         k = k.to(dtype)
                         v = v.to(dtype)
-                        q64, k64, v64 = (t.transpose(1, 2).float().double()
-                                         .requires_grad_(True)
-                                         for t in (q, k, v))
                         scale = D ** -0.5
+                        # reference.py 直接收 BSHD（内部转 BHSD fp64 计算）
                         out, lse, dq, dk, dv = _fp64_ref(
-                            q64, k64, v64, causal, scale)
+                            q, k, v, causal, scale)
                         name = (f"{count:04d}_{dn}_S{S}_c{int(causal)}_"
                                 f"s{seed_no}"
                                 + (f"_{special}" if special else "") + ".pt")
                         path = OUT / name
+                        if count < 2:
+                            print("[gen-shape]", name, "out",
+                                  tuple(out.shape), "dq", tuple(dq.shape))
                         torch.save({"q": q, "k": k, "v": v,
                                     "causal": causal, "scale": scale,
                                     "special": special,
