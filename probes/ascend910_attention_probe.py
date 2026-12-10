@@ -643,11 +643,12 @@ def main() -> int:
                         "causal_fp16"}
             cases = (rec.get("result") or {}).get("cases") or {}
             missing = sorted(expected - set(cases))
-            failed = sorted(k for k, v in cases.items() if not v.get("ok"))
-            if missing or failed or not (rec.get("result") or {}).get(
+            gate_failed = sorted(k for k, v in cases.items()
+                                 if not v.get("ok"))
+            if missing or gate_failed or not (rec.get("result") or {}).get(
                     "all_pass"):
                 rec["rc"] = 1
-                rec["gate_failed"] = failed or missing or ["缺例"]
+                rec["gate_failed"] = gate_failed or missing or ["缺例"]
         payload["items"][name] = rec
         failed += proc.returncode != 0
         print(f"[{name}] rc={proc.returncode}")
