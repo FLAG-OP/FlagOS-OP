@@ -22,7 +22,7 @@
 #   未区分的等级。
 
 schema: 1
-updated: 2026-12-08
+updated: 2026-12-10
 
 target_scope:
   vendor_family_count: 6
@@ -105,6 +105,29 @@ operator_groups:
       Torch-FL + FlagScale Gowalla 训练链路消费。
 
 operators:
+  - name: efficient_attention
+    directory: efficient_attention
+    group: core
+    route: A1 · 六返回值组装
+    purpose: 六返回值主入口 aten::_efficient_attention_forward（issue #73 收尾适配）。
+    key_result: 双键注册 + FlagGems 四返回值组装；fp16/bf16/fp32/causal 数值通过（rel≤5e-2），六返回值契约齐全；原生缺口（CPU fallback NotImplementedError）保留对照。
+    evidence: C1
+    evidence_basis: "C1 口径: 三层测试（kernel/op/framework）全绿 + 探针 a1_registered 项直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过，rel≤5e-2 判据；调度路径 A1→FlagGems 四返回值组装）。真实引擎 consumer 集成为后续可选加强项。"
+    evidence_paths:
+      - ops/efficient_attention/REPORT.md
+      - ops/efficient_attention/reports/test-report.md
+      - probes/out/ascend910_attention_probe.json
+      - probes/ascend910_attention_report.md
+    platforms:
+      ascend:
+        profiles: [ascend910]
+        implementation: "A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_product_efficient_attention（函数直调，BHSD）+ max_seqlen/philox 契约"
+        evidence:
+          - profile: ascend910
+            level: C1
+            basis: "kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK bottom-right 显式拒绝（范围登记）"
+            report: ops/efficient_attention/REPORT.md
+            status: complete-pending-review
   - name: sdpa
     directory: sdpa
     group: core
