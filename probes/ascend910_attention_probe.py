@@ -560,6 +560,7 @@ def item_a1_registered():
         entry = {
             "n_returns": len(raw), "returns": [_t(x) for x in raw],
             "out_dtype": str(raw[0].dtype), "lse_dtype": str(raw[1].dtype),
+            "max_seqlen": [int(raw[4]), int(raw[5])],
             "out_vs_ref": _absrel(raw[0].transpose(1, 2), ref),
             "lse_vs_ref_natural_log": _absrel(
                 raw[1].float().cpu().double(), ref_lse),

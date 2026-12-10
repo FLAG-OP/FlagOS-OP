@@ -5,8 +5,8 @@
     73
   ],
   "device": "npu:0",
-  "collected_at": "2026-12-10T06:31:40.044955+00:00",
-  "git_commit": "78d630b04589ab4db415de5912e5093ffb30d6b9",
+  "collected_at": "2026-12-10T06:33:44.888234+00:00",
+  "git_commit": "4b1c6cf11f146e1ea260bf0f4d0d9b729739da89",
   "items": {
     "env": {
       "item": "env",
@@ -25,7 +25,7 @@
           "NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)",
           "Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)",
           "===========================+===============+======================================================================",
-          "0     Ascend910           | OK            | 162.1                32                      0    / 0",
+          "0     Ascend910           | OK            | 160.8                32                      0    / 0",
           "0     0                   | 0000:9D:00.0  | 0                    0    / 0                3150 / 65536"
         ]
       },
@@ -534,11 +534,11 @@
         },
         "_flash_attention_forward": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-14:32:13 (PID:3510315, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-14:34:18 (PID:3554364, Device:0, RankID:-1) ERR00003 PTA invalid value"
         },
         "_scaled_dot_product_flash_attention": {
           "ok": false,
-          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-14:32:13 (PID:3510315, Device:0, RankID:-1) ERR00003 PTA invalid value"
+          "error": "ValueError: Expected a npu device, but got: cuda\n[ERROR] 2026-12-10-14:34:18 (PID:3554364, Device:0, RankID:-1) ERR00003 PTA invalid value"
         }
       },
       "rc": 0
@@ -884,6 +884,10 @@
             ],
             "out_dtype": "torch.float16",
             "lse_dtype": "torch.float32",
+            "max_seqlen": [
+              64,
+              64
+            ],
             "out_vs_ref": {
               "max_abs": 0.0010094597606005173,
               "rel": 0.00031649932481779845
@@ -893,18 +897,27 @@
               "rel": 1.0132178775684597e-07
             },
             "call_ok": true,
-            "numerical_pass": false,
-            "error": "max_seqlen 契约不符",
-            "ok": false
+            "numerical_pass": true,
+            "criteria": {
+              "out_rel_max": 0.05,
+              "lse_rel_max": 0.05,
+              "repeat": 3
+            },
+            "out_rel": 0.00031649932481779845,
+            "lse_rel": 1.0132178775684597e-07,
+            "out_rel_all": [
+              0.00031649932481779845
+            ],
+            "lse_rel_all": [
+              1.0132178775684597e-07
+            ],
+            "ok": true
           }
         },
-        "all_pass": false,
+        "all_pass": true,
         "gate": "all_pass"
       },
-      "rc": 1,
-      "gate_failed": [
-        "causal_fp16"
-      ]
+      "rc": 0
     },
     "sdpa_route": {
       "item": "sdpa_route",
