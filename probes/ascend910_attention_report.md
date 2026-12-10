@@ -168,3 +168,31 @@ LSE 参考为**自然对数**（log2 对照 rel≈0.307，可排除）。
 - 范围: dropout_p=0、无 packed/window/SQ≠SK bottom-right（显式拒绝）。
 - 原生路径适配前 `NotImplementedError` 的原始记录保留（native 项），
   作为适配前基线；FlagGems 未注册六返回值入口的结论同样保留。
+
+
+## 7.2 复审 #81 修订（2026-12-10, head `bd65d3a`）
+
+按 PR #81 审阅意见四项修订：
+
+1. **LSE 形状/可微性**：缺省 `compute_log_sumexp` 返回 **(B,H,0)**（上游
+   PyTorch 2.10 稠密契约，此前为 (0,)）；自定义 Function 仅 **output
+   可微**——lse/philox/max_seqlen 经辅助通道传出（上游梯度契约）；kernel
+   层对两开关分别断言（形状、`requires_grad`、梯度有限）。
+2. **bias 边界**：本轮只覆盖无 bias 路径，`attn_bias` 非 None 一律
+   `NotImplementedError`（显式拒绝，不再仅查设备类型）。
+3. **探针退出码**：`a1_registered` 用例失败/缺例 → **rc=1**（JSON 保留）；
+   `_numerical` 对六返回值逐项核对（out 4 维/lse 3 维/philox 0 维/
+   max_seqlen 正整数/dtype 齐备/output·LSE 误差）。干净提交重采：
+   fp16 3.315e-4、bf16 3.212e-3、fp32 3.681e-7、causal fp16 3.165e-4，
+   LSE rel ~1.1e-7，all_pass=true（`probes/out/ascend910_attention_probe.json`
+   ，git_commit `4b1c6cf`；采集脚本修正提交 `bd65d3a`）。
+4. **黄金 + 性能**：`goldendata/inputs_spec.yaml` + `script/gen_golden.py`
+   （fp64 CPU 参考，BSHD→BHSD 对齐）+ `script/check_accuracy.py`：
+   **6/6 PASS**（worst_out 7.8e-3、worst_grad 3.1e-2，反向按 GEMM 档
+   5e-2；命令见 README）。`ops.efficient_attention.a1` 登记
+   `common/perf_registry.py`；ascend910 基线 **0.294ms**（干净树采集，
+   git_commit `78d630b`），同环境独立复跑 **0.257ms（-12.6%，OK，
+   FAIL 0/WARN 0/NEW 0）**——`probes/out/ascend910_perf_compare_gate.md`。
+
+mini consumer 参考续步 dtype 已修（fp32 参考转回 x.dtype 再拼接，
+framework_level 重跑 out_rel 4.3e-4 / next_rel 4.2e-4）。
