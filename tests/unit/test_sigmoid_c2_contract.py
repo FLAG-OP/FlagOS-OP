@@ -193,8 +193,8 @@ def test_run_clears_parent_injection_and_isolates_count_directories(
                  run_id="inject-run")
 
     baseline, injected = captured
-    assert baseline["FLAGOS_A1_ATEN_INJECT"] == "0"
-    assert baseline["FLAGOS_C2_COUNT_DIR"] == str(base_dir)
+    assert "FLAGOS_A1_ATEN_INJECT" not in baseline
+    assert "FLAGOS_C2_COUNT_DIR" not in baseline
     assert baseline["FLAGOS_C2_RUN_ID"] == "base-run"
     assert "A1_SIGMOID_COUNT_FILE" not in baseline
     assert injected["FLAGOS_A1_ATEN_INJECT"] == "1"

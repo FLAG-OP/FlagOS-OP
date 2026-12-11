@@ -125,8 +125,6 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
     # injected 同输入对照所需），但探针本身不注册任何 A1 实现。
     for k in INJECT_ENV_VARS:
         env.pop(k, None)
-    env["FLAGOS_A1_ATEN_INJECT"] = "1" if inject else "0"
-    env["FLAGOS_C2_COUNT_DIR"] = count_dir
     if run_id:
         env["FLAGOS_C2_RUN_ID"] = run_id
     for k, v in (extra_env or {}).items():
@@ -137,6 +135,7 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
                 "FLAGOS_C2_LOGICAL_DEVICE", "A1_SIGMOID_EVIDENCE_FILE"):
             env[k] = v
     if inject:
+        env["FLAGOS_A1_ATEN_INJECT"] = "1"
         env["FLAGOS_TEMPLATES_ROOT"] = str(ROOT)
         env["A1_DISPATCH_KEY"] = dispatch_key
         env["FLAGOS_C2_COUNT_DIR"] = count_dir
