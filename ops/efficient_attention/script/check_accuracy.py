@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math as _math
 import sys
 from pathlib import Path
 
@@ -44,8 +45,7 @@ def main() -> int:
             r = ref.float().abs().max().clamp_min(1e-30)
             return ((got.float() - ref.float()).abs().max() / r).item()
 
-        e_out = _rel(out.transpose(1, 2),
-                     payload["expected_out"].to(dev).float())
+        e_out = _rel(out, payload["expected_out"].to(dev).float())
         # LSE 值随输入幅值增长（large_values 下数百），绝对误差不可比
         # → 统一相对误差（复审 #81 二轮第 4 点）
         e_lse = _rel(lse.float(), payload["expected_lse"].to(dev).float())
@@ -56,28 +56,31 @@ def main() -> int:
         # fp64 参考梯度按 grad_outputs=ones 求得（gen_golden 口径）
         go = torch.ones_like(rg[0])
         dgq, dgk, dgv = torch.autograd.grad(rg[0], (qg, kg, vg), go)
-        # 梯度同样相对误差（GEMM 档口径）
-        e_grad = max(
-            _rel(dgq.transpose(1, 2),
-                 payload["expected_dq"].to(dev).float()),
-            _rel(dgk.transpose(1, 2),
-                 payload["expected_dk"].to(dev).float()),
-            _rel(dgv.transpose(1, 2),
-                 payload["expected_dv"].to(dev).float()))
-        # 反向含 QK^T/AV 累积 → GEMM 档（fp32 1e-5，半精度 5e-2;
-        # docs/acceptance.md 容差权威表）
+        # 梯度同样相对误差（GEMM 档口径）；dq/dk/dv **各自**先判
+        # 有限且在阈值内，再取最大用于展示——Python max 会忽略排在
+        # 有限值后面的 NaN（复审 #83 第 1 点：dk/dv 全 NaN 漏报）
+        grad_rel = {
+            "dq": _rel(dgq, payload["expected_dq"].to(dev).float()),
+            "dk": _rel(dgk, payload["expected_dk"].to(dev).float()),
+            "dv": _rel(dgv, payload["expected_dv"].to(dev).float()),
+        }
+        tol_pw = 1e-5 if entry["dtype"] == "float32" else 1e-2
+        tol_gemm = 1e-5 if entry["dtype"] == "float32" else 5e-2
+        grad_failures = [f"{k}_rel={v}" for k, v in grad_rel.items()
+                         if not _math.isfinite(v) or v >= tol_gemm]
+        e_grad = max(grad_rel.values())
         # output/LSE: pointwise 档（fp32 1e-5 / 半精度 1e-2）;
         # 梯度: GEMM/乘加放大档（fp32 1e-5 / 半精度 5e-2）——
         # docs/acceptance.md 容差权威表（复审 #81 二轮第 4 点）
-        tol_pw = 1e-5 if entry["dtype"] == "float32" else 1e-2
-        tol_gemm = 1e-5 if entry["dtype"] == "float32" else 5e-2
-        ok = (e_out < tol_pw and e_lse < tol_pw and e_grad < tol_gemm)
+        ok = (e_out < tol_pw and e_lse < tol_pw and not grad_failures)
         passed, failed = passed + ok, failed + (not ok)
         worst_out = max(worst_out, e_out)
         worst_grad = max(worst_grad, e_grad)
         if not ok:
             print(f"FAIL {entry['file']} out={e_out} lse={e_lse} "
-                  f"grad={e_grad}")
+                  f"grad={e_grad}"
+                  + (f" grad_failures={grad_failures}"
+                     if grad_failures else ""))
     total = passed + failed
     print(f"[efficient_attention@{dev}] {passed}/{total} PASS, "
           f"worst_out_rel={worst_out:.3e}, worst_grad_rel={worst_grad:.3e}")

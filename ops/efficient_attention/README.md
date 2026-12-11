@@ -11,7 +11,15 @@ python3 test/kernel_level.py ascend910       # 六返回值契约 + fp64 判卷 
 python3 test/op_level.py ascend910           # 双键三口径拦截 + 调度路径
 python3 test/framework_level.py ascend910    # mini attention consumer
 python3 ../../probes/ascend910_attention_probe.py   # 含 a1_registered 项
+python3 script/gen_golden.py                        # fp64 黄金生成（复用 reference.py）
+python3 script/check_accuracy.py --device npu:0     # 黄金精度（162/162）
+python3 script/bench_perf.py --device npu:0 \
+    --json-out reports/perf_efficient_attention_ascend910.json
 ```
+
+参考与判卷: `reference.py` 为 fp64 CPU 数学参考（BSHD 入参，BHSD 域
+计算，含 dq/dk/dv），黄金生成器复用它；语义/边界见
+`reports/development.md`。
 
 范围（如实登记）: 稠密 BSHD、dropout_p=0、custom_mask_type 0/1（SQ==SK
 时 1/2 等价）、scale 参数生效；packed/varlen、seqlen_k、window、dropout>0、
