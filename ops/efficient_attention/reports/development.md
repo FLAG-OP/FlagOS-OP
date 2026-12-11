@@ -54,7 +54,7 @@ dropout>0、SQ≠SK bottom-right、attn_bias 均显式 `NotImplementedError`
 | op | `test/op_level.py ascend910` | ✅ 双键三口径拦截 + 调度路径 |
 | framework | `test/framework_level.py ascend910` | ✅ mini self-attention 直接消费（out_rel 4.3e-4） |
 | 黄金 | `script/check_accuracy.py` | ✅ 162/162（3 形状含非整块 × 3 seeds × 2 mask × specials × 3 dtype；相对误差口径） |
-| 性能 | `script/bench_perf.py` | a1 0.284/0.279/0.282 ms（fp16/bf16/fp32）；flaggems4 0.251/0.240/0.244 ms；native NotImplementedError（照实记录） |
+| 性能 | `script/bench_perf.py` | 按 fp16、bf16、fp32 顺序，A1 耗时 0.2599 / 0.2631 / 0.2752 ms，FlagGems 四返回值路径耗时 0.2253 / 0.2262 / 0.2362 ms。原生六返回值入口报告 `NotImplementedError`。[910C 逐项计时（归档提交 `75662ec`）](perf_efficient_attention_ascend910.json) |
 | 探针 | `probes/ascend910_attention_probe.py::a1_registered` | ✅ 4/4 all_pass；负例注入（fail/drop/bad_out_dtype/bad_lse_dtype/bad_k_len）均 rc=1 且字段级诊断 |
 
 原始记录: `probes/out/ascend910_attention_probe.json`（git_commit
