@@ -60,6 +60,12 @@ def _sync(dev):
         torch.cuda.synchronize(dev)
 
 
+def _native_eff(q, k, v):
+    """原生六返回值入口直调（测试经 monkeypatch 本函数注入异常）。"""
+    return torch.ops.aten._efficient_attention_forward.default(
+        q, k, v, None, None, None, None, None, 0.0, 0, True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="npu:0")
@@ -90,9 +96,7 @@ def main() -> int:
                 q.transpose(1, 2).contiguous(),
                 k.transpose(1, 2).contiguous(),
                 v.transpose(1, 2).contiguous(), None, True, 0.0, False),
-            "native": lambda: torch.ops.aten
-                ._efficient_attention_forward.default(
-                    q, k, v, None, None, None, None, None, 0.0, 0, True),
+            "native": lambda: _native_eff(q, k, v),
         }
         for name, fn in impls.items():
             try:
@@ -103,9 +107,12 @@ def main() -> int:
                 row[f"{name}_ms"] = None
                 err = (f"{type(e).__name__}: {str(e)[:100]}")
                 row[f"{name}_error"] = err
-                if name in ("a1", "flaggems4"):
-                    # 必测项失败（复审 #83 第 2 点）——native 的
-                    # NotImplementedError 属已知镜像缺口, 不计入
+                # 豁免收窄（复审 #83 二轮）: 仅 native 的已知缺实现
+                # 异常不计入必测失败; 其余异常（含 native 的其他
+                # RuntimeError）保留并使命令退出非零
+                known_native_gap = (
+                    name == "native" and isinstance(e, NotImplementedError))
+                if not known_native_gap:
                     required_failures.append(f"{dt}/{name}: {err}")
         rows.append(row)
         print(row)

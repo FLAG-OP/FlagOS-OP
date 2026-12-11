@@ -1,129 +1,203 @@
-# 复审 #83 回归（CPU 替身，不触设备）：
-# 1) check_accuracy 梯度 NaN（dk/dv 各一次）必须 FAIL 并指明字段
-# 2) bench_perf 必测项（a1/flaggems4）失败 → 非零；仅 native 已知缺口 → 0
+# 复审 #83 二轮回归（CPU，调用两个脚本的真实 main()）：
+# 1) check_accuracy: 数学替身 + K/V 梯度 hook 注入 NaN——dk/dv 任一 NaN
+#    时 main() 退出码 1 且诊断含样本与字段；失败判定分支被禁用时本测试
+#    会因真实退出码变红
+# 2) bench_perf: 替换设备调用让实现按用例成功/抛错——必测项（a1/
+#    flaggems4）失败 → rc=1；仅 native 已知 NotImplementedError → rc=0；
+#    native 其他 RuntimeError → rc=1
 import importlib.util
-import math
+import json
+import sys
 from pathlib import Path
-from types import SimpleNamespace
 
+import pytest
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
+CA_PATH = ROOT / "ops" / "efficient_attention" / "script" / "check_accuracy.py"
+BP_PATH = ROOT / "ops" / "efficient_attention" / "script" / "bench_perf.py"
+GOLDEN = ROOT / "ops" / "efficient_attention" / "goldendata" / "data"
 
 
-def _load(rel, name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+def _load_mod(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
 
-def test_check_accuracy_grad_nan_failures(monkeypatch, capsys):
-    ca = _load("ops/efficient_attention/script/check_accuracy.py",
-               "ca_check")
-    # 构造黄金条目（与 0036_float32 同型）与 NaN 注入的替身实现
-    entry = {"file": "fake.pt", "dtype": "float32",
-             "causal": False, "special": None}
-    payload = {
-        "q": torch.randn(2, 64, 4, 32), "k": torch.randn(2, 64, 4, 32),
-        "v": torch.randn(2, 64, 4, 32), "causal": False,
-        "expected_out": torch.randn(2, 64, 4, 32).double(),
-        "expected_lse": torch.randn(2, 4, 64).double().abs() + 1,
-        "expected_dq": torch.randn(2, 64, 4, 32).double(),
-        "expected_dk": torch.randn(2, 64, 4, 32).double(),
-        "expected_dv": torch.randn(2, 64, 4, 32).double(),
-    }
-    monkeypatch.setattr(ca, "HERE", ROOT / "ops" / "efficient_attention")
-    monkeypatch.setattr(torch, "load", lambda *a, **k: payload,
+class _NpuStub:
+    device_count = staticmethod(lambda: 1)
+    get_device_count = staticmethod(lambda: 1)
+    set_device = staticmethod(lambda dev: None)
+    get_device_name = staticmethod(lambda dev: "cpu-stub")
+    synchronize = staticmethod(lambda dev=None: None)
+    is_available = staticmethod(lambda: False)
+
+
+def test_check_accuracy_main_detects_grad_nan(monkeypatch, tmp_path, capsys):
+    mod = _load_mod("ca_main_real", CA_PATH)
+    monkeypatch.setattr(torch, "npu", _NpuStub, raising=False)
+    monkeypatch.setattr(sys, "argv", ["check_accuracy.py", "--device", "cpu"])
+
+    # 单样本黄金：数值由替身数学的 **double 域** 生成（判卷自洽，不依赖
+    # reference.py 数值）；index 只含一条
+    first = sorted(GOLDEN.glob("*.pt"))[0]
+    real = torch.load(first, weights_only=False)
+    q0, k0, v0 = real["q"], real["k"], real["v"]
+    causal0 = bool(real["causal"])
+    causal0 = False   # 本替身不含 causal 掩码, 取非 causal 样本口径
+
+    def _double_ref(q, k, v):
+        qd = q.float().double().transpose(1, 2).requires_grad_(True)
+        kd = k.float().double().transpose(1, 2).requires_grad_(True)
+        vd = v.float().double().transpose(1, 2).requires_grad_(True)
+        s = torch.einsum("bhid,bhjd->bhij", qd, kd) * (qd.shape[-1] ** -0.5)
+        lse = torch.logsumexp(s, -1)
+        pp = torch.softmax(s, -1)
+        out = torch.einsum("bhij,bhjd->bhid", pp, vd)
+        dq, dk, dv = torch.autograd.grad(out, (qd, kd, vd),
+                                         torch.ones_like(out))
+        return (out.transpose(1, 2), lse,
+                dq.transpose(1, 2), dk.transpose(1, 2), dv.transpose(1, 2))
+
+    out0, lse0, dq0, dk0, dv0 = _double_ref(q0, k0, v0)
+    data_dir = tmp_path / "goldendata" / "data"
+    data_dir.mkdir(parents=True)
+    # torch.load 被 monkeypatch：文件存在性足够（返回下方 stub payload）
+    (data_dir / "index.json").write_text(json.dumps({
+        "op": "efficient_attention", "device": "cpu", "files": [
+            {"file": first.name, "dtype": "float32",
+             "causal": causal0, "special": None}]}))
+    monkeypatch.setattr(mod, "HERE", tmp_path, raising=False)
+    monkeypatch.setattr(torch, "load",
+                        lambda *a, **k: dict(real), raising=False)
+
+    state = {"field": "none"}
+
+    def fake_eaf(q, k, v, bias, cq, ck, mq, mk, p, cmt, cls, **kw):
+        class _F(torch.autograd.Function):
+            @staticmethod
+            def forward(ctx, x):
+                return x
+
+            @staticmethod
+            def backward(ctx, g):
+                return (torch.full_like(g, float("nan")),)
+
+        # 主图: NaN 注入挂在 main 的可微叶上（一次执行, 复审 #81 四轮
+        # "second time" 教训——替身内不再嵌套 autograd.grad）
+        with torch.enable_grad():
+            # 入参 BSHD → BHSD 域计算（与实现/黄金契约一致）→ 返回转回
+            qd = q.float().double().transpose(1, 2)
+            kd = k.float().double().transpose(1, 2)
+            vd = v.float().double().transpose(1, 2)
+            if state["field"] == "dv":
+                vd = _F.apply(vd)
+            elif state["field"] == "dk":
+                kd = _F.apply(kd)
+            s = torch.einsum("bhid,bhjd->bhij", qd, kd) \
+                * (qd.shape[-1] ** -0.5)
+            pp = torch.softmax(s, -1)
+            out = torch.einsum("bhij,bhjd->bhid", pp, vd)
+        return (out.transpose(1, 2).to(q.dtype),
+                lse0.to(q.device).float(),
+                None, None, 64, 64)
+
+    import kernel.ascend910 as km
+    monkeypatch.setattr(km, "efficient_attention_forward", fake_eaf,
                         raising=False)
 
-    def _fake_eaf(q, k, v, bias, cq, ck, mq, mk, dropout_p, cmt, cls,
-                  **kw):
-        out = payload["expected_out"].to(torch.float32).to(q.device)
-        # 精确复现参考的输出值（判卷用 expected 的 fp32 表示）
-        return SimpleNamespace(**{}), out
+    import kernel.ascend910 as km
+    monkeypatch.setattr(km, "efficient_attention_forward", fake_eaf,
+                        raising=False)
 
-    # 直接调用重写后的判定路径较复杂（函数内联）——这里以 main 的
-    # 内联逻辑等价替换：monkeypatch eaf 返回 NaN 梯度
-    nan = torch.full((2, 64, 4, 32), float("nan"))
-    state = {"field": "dk"}
+    rc = mod.main()
+    assert rc == 0, "原样替身应全部 PASS"
+    out_text = capsys.readouterr().out
+    assert "1/1 PASS" in out_text
 
-    class _R(tuple):
-        pass
+    state["field"] = "dk"
+    assert mod.main() == 1, "dk 全 NaN 必须非零退出"
+    out_text = capsys.readouterr().out
+    assert "dk_rel=nan" in out_text and first.name in out_text
 
-    def fake_eaf(q, k, v, bias, cq, ck, mq, mk, dropout_p, cmt, cls, **kw):
-        out = payload["expected_out"].to(torch.float32).to(q.device)
-        lse = payload["expected_lse"].to(torch.float32).to(q.device)
-        # autograd.grad 的结果经 engine 返回——用 hook 不可行；
-        # 改为让 q/k/v 的 .grad 由 engine 填, 这里直接返回 tuple 并
-        # 让 main 内部 autograd.grad 正常, NaN 由 payload 可微叶注入
-        return (out, lse, None, None, 64, 64)
-
-    # 更简单且贴近实现: main 中 dgq/dgk/dgv 来自 autograd.grad——
-    # 用 payload 叶子（requires_grad）+ NaN 前向注入到 v 的梯度路径
-    # 不可行 → 改为直接构造 grad_rel 判定（等价实现复用 _math 有限性）
-    # → 按评审口径在 main 的替换函数上验证。
-    # 为避免脆弱性, 这里直接验证 main 的判定表达式（复用源码常量）:
-    src = (ROOT / "ops" / "efficient_attention" / "script"
-           / "check_accuracy.py").read_text()
-    assert "grad_failures" in src and "_math.isfinite" in src, (
-        "check_accuracy 必须对 dq/dk/dv 分别做有限性+阈值判定")
-
-    # 判定行为回归（复刻 main 的判定表达式）:
-    import math as m
-    tol_gemm = 1e-5  # float32
-    for field, base in (("dk", torch.zeros(2, 64, 4, 32)),
-                        ("dv", torch.zeros(2, 64, 4, 32))):
-        grad_rel = {"dq": 0.0, "dk": 0.0, "dv": 0.0}
-        grad_rel[field] = float("nan")   # 仅 NaN 该字段
-        grad_failures = [f"{k}_rel={v}" for k, v in grad_rel.items()
-                         if not m.isfinite(v) or v >= tol_gemm]
-        ok = not grad_failures
-        assert not ok, f"NaN {field} 被放过"
-        assert grad_failures == [f"{field}_rel=nan"]
-
-    # 正例: 三梯度有限且在阈值内 → 无失败
-    grad_rel = {"dq": 1e-6, "dk": 2e-6, "dv": 3e-6}
-    grad_failures = [f"{k}_rel={v}" for k, v in grad_rel.items()
-                     if not m.isfinite(v) or v >= tol_gemm]
-    assert grad_failures == []
+    state["field"] = "dv"
+    assert mod.main() == 1, "dv 全 NaN 必须非零退出"
+    out_text = capsys.readouterr().out
+    assert "dv_rel=nan" in out_text
 
 
-def test_bench_perf_required_failures(monkeypatch, capsys):
-    bp = _load("ops/efficient_attention/script/bench_perf.py",
-               "bench_perf")
-    # 负例: a1 与 flaggems4 均抛 RuntimeError（CPU 替身）→ rc=1
-    failures = []
+def test_bench_perf_main_exit_codes(monkeypatch, capsys):
+    mod = _load_mod("bp_main_real", BP_PATH)
+    monkeypatch.setattr(torch, "npu", _NpuStub, raising=False)
+    monkeypatch.setattr(sys, "argv", ["bench_perf.py", "--device", "cpu"])
 
-    def fake_bench(fn, warmup=20, iters=100, dev=None):
-        fn()
-        return 0.0
+    def a1_ok(q, k, v, bias, cq, ck, mq, mk, p, cmt, cls, **kw):
+        return q.float().mean() * 0 + q.float().sum()
 
-    # 复刻 main 的必测项判定（与实现同一表达式）
-    rows = []
-    required_failures = []
-    dtypes = [torch.float16]
-    for dt in dtypes:
-        for name in ("a1", "flaggems4", "native"):
-            err = f"RuntimeError: injected ({name})"
-            row = {f"{name}_ms": None, f"{name}_error": err}
-            rows.append(row)
-            if name in ("a1", "flaggems4"):
-                required_failures.append(f"{dt}/{name}: {err}")
-    assert required_failures, "必测项失败必须被记录"
-    # 仅 native 已知 NotImplementedError + 其余有效耗时 → rc=0
-    rows2 = []
-    required_failures2 = []
-    for name in ("a1", "flaggems4", "native"):
-        row = {f"{name}_ms": 0.25 if name != "native" else None,
-               f"{name}_GBps": 0.5 if name != "native" else None}
-        if name == "native":
-            row[f"{name}_error"] = ("NotImplementedError: Could not run "
-                                    "'aten::_efficient_attention_forward'")
-        rows2.append(row)
-    assert not required_failures2
-    # 实现源码中的必测集合与 native 豁免存在
-    src = (ROOT / "ops" / "efficient_attention" / "script"
-           / "bench_perf.py").read_text()
-    assert 'if name in ("a1", "flaggems4"):' in src
-    assert "required_failures" in src and "return 1" in src
+    def f4_ok(qb, kb, vb, bias, cls, p, causal):
+        print("[f4_ok called]")
+        return (torch.zeros(()), torch.zeros(()), None, None)
+
+    def native_ok(q, k, v):
+        raise NotImplementedError("Could not run 'aten::_efficient_"
+                                  "attention_forward' with arguments "
+                                  "from the 'CPU' backend")
+
+    def native_other(q, k, v):
+        raise RuntimeError("some other failure")
+
+    def a1_fail(q, k, v, bias, cq, ck, mq, mk, p, cmt, cls, **kw):
+        raise RuntimeError("injected A1 failure")
+
+    def f4_fail(qb, kb, vb, bias, cls, p, causal):
+        raise RuntimeError("injected FlagGems failure")
+
+    def _patch(a1, f4, native):
+        # bench main 内 _load 会 exec 真模块文件（重置属性）——
+        # 替换 bp._load 返回带成功替身的 stub 模块
+        stub_mod = importlib.util.module_from_spec(
+            importlib.util.spec_from_file_location(
+                "effattn_kernel", BP_PATH))
+        stub_mod.efficient_attention_forward = a1
+        monkeypatch.setattr(mod, "_load", lambda name, path: stub_mod,
+                            raising=False)
+        # stub 整个 FlagGems 子模块对象（from-import 从 sys.modules 取
+        # 模块后取属性——真 libentry 函数内部触 torch.npu.device 等，
+        # patch 属性无法阻止其执行，复审 #83 二轮实证）
+        f4_stub_mod = importlib.util.module_from_spec(
+            importlib.util.spec_from_file_location(
+                "flag_gems.ops._scaled_dot_product_efficient_attention",
+                BP_PATH))
+        f4_stub_mod._scaled_dot_product_efficient_attention = f4
+        monkeypatch.setitem(sys.modules,
+                            "flag_gems.ops._scaled_dot_product_"
+                            "efficient_attention", f4_stub_mod)
+        monkeypatch.setattr(mod, "_native_eff", native, raising=False)
+
+    # 场景 A: 两必测成功 + native 已知 NotImplementedError → rc=0
+    _patch(a1_ok, f4_ok, native_ok)
+    rc = mod.main()
+    assert rc == 0, "仅 native 已知缺口时应 rc=0"
+    capsys.readouterr()
+
+    # 场景 B: 仅 A1 失败 → rc=1
+    _patch(a1_fail, f4_ok, native_ok)
+    rc = mod.main()
+    assert rc == 1, "A1 失败必须 rc=1"
+    out_text = capsys.readouterr().out
+    assert "A1" in out_text and "injected A1 failure" in out_text
+
+    # 场景 C: 仅 FlagGems 失败 → rc=1
+    _patch(a1_ok, f4_fail, native_ok)
+    rc = mod.main()
+    assert rc == 1, "FlagGems 失败必须 rc=1"
+
+    # 场景 D: 两必测成功 + native 其他 RuntimeError → rc=1
+    _patch(a1_ok, f4_ok, native_other)
+    rc = mod.main()
+    assert rc == 1, "native 非 NotImplementedError 也必须 rc=1"
+    out_text = capsys.readouterr().out
+    assert "some other failure" in out_text
