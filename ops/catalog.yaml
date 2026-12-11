@@ -98,7 +98,7 @@ operator_groups:
   dense-compute:
     title: 稠密计算
     kind: foundation
-    rank: 6
+    rank: 7
     description: >-
       台账「稠密计算与基础算子」组（issue #55, P0-1124）: linear /
       layer_norm 家族 / matmul / softmax 家族 / gelu，平头哥真武 810E
@@ -106,7 +106,7 @@ operator_groups:
   sparse:
     title: 稀疏计算
     kind: foundation
-    rank: 7
+    rank: 8
     description: >-
       台账「稀疏组」（issue #57, P1-1124）: CSR SpMM（aten::_sparse_mm），
       Torch-FL + FlagScale Gowalla 训练链路消费。
