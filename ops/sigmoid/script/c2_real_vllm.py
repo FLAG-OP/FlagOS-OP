@@ -100,6 +100,26 @@ def validate_c2_result(result: dict) -> dict:
     baseline = baseline if isinstance(baseline, dict) else {}
     injected = injected if isinstance(injected, dict) else {}
 
+    runtime = result.get("runtime_config")
+    if not isinstance(runtime, dict):
+        runtime = {}
+        errors.append("runtime_config missing")
+    for key in ("visible_devices", "logical_device"):
+        if not isinstance(runtime.get(key), str) or not runtime.get(key):
+            errors.append(f"runtime_config {key} missing")
+    for key in ("tensor_parallel_size", "seed"):
+        value = runtime.get(key)
+        if not isinstance(value, int) or isinstance(value, bool):
+            errors.append(f"runtime_config {key} invalid")
+    if isinstance(runtime.get("tensor_parallel_size"), int) \
+            and runtime["tensor_parallel_size"] <= 0:
+        errors.append("runtime_config tensor_parallel_size must be positive")
+    for name, run in (("baseline", baseline), ("injected", injected)):
+        for key in ("visible_devices", "logical_device",
+                    "tensor_parallel_size", "seed"):
+            if run.get(key) != runtime.get(key):
+                errors.append(f"{name}: effective {key} mismatch")
+
     baseline_run_id = baseline.get("run_id")
     injected_run_id = injected.get("run_id")
     if baseline_run_id == injected_run_id:
@@ -264,6 +284,8 @@ def _write_report(path: Path, bundle: dict, evidence_path: Path) -> None:
 | 采集时间 | `{bundle['collected_at']}` |
 | 默认 / 验证路由 | `{bundle['default_route']}` / `{bundle['verification_route']}` |
 | 物理可见卡 | `{environment['visible_devices']}`；TP={environment['tensor_parallel_size']} |
+| 逻辑设备 / seed | `{environment['logical_device']}` / `{environment['seed']}` |
+| 运行时设备 | `{environment['runtime_device_name']}`；逻辑序号 `{environment['runtime_current_device']}`；可见 `{environment['runtime_device_count']}` 卡 |
 | sigmoid 命中 | `{acceptance['sigmoid_hits']}`；{processes} |
 | 生成阶段命中增量 | `{acceptance['generation_hits']}` |
 | 请求 / token | `{acceptance['generated_requests']}/{acceptance['expected_requests']}` 请求；`{acceptance['generated_tokens']}` token |
@@ -313,6 +335,22 @@ def main() -> int:
         help="真实 vLLM 模型目录；省略时使用 FLAGOS_MODEL_PATH 或 tiny 模型",
     )
     parser.add_argument(
+        "--visible-devices",
+        help="物理可见卡列表，例如单卡 P800 使用 2",
+    )
+    parser.add_argument(
+        "--tensor-parallel-size", type=int,
+        help="显式覆盖 profile 的 vLLM TP，例如单卡验收使用 1",
+    )
+    parser.add_argument(
+        "--logical-device", default="cuda:0",
+        help="子进程内使用的逻辑设备；单卡可见时通常为 cuda:0",
+    )
+    parser.add_argument(
+        "--seed", type=int,
+        help="baseline/injected 共用的 vLLM 随机种子",
+    )
+    parser.add_argument(
         "--out",
         default=str(OP_DIR / "evidence" / "c2_p800-kunlunxin-gems5.json"),
     )
@@ -324,6 +362,16 @@ def main() -> int:
 
     if args.model:
         os.environ["FLAGOS_MODEL_PATH"] = args.model
+    if args.visible_devices:
+        os.environ["CUDA_VISIBLE_DEVICES"] = args.visible_devices
+        os.environ["XPU_VISIBLE_DEVICES"] = args.visible_devices
+    if args.tensor_parallel_size is not None:
+        if args.tensor_parallel_size <= 0:
+            parser.error("--tensor-parallel-size must be positive")
+        os.environ["FLAGOS_C2_TP"] = str(args.tensor_parallel_size)
+    os.environ["FLAGOS_C2_LOGICAL_DEVICE"] = args.logical_device
+    if args.seed is not None:
+        os.environ["FLAGOS_C2_SEED"] = str(args.seed)
 
     from common.device import load_profile
     from _aten_harness import run_real_vllm
@@ -346,11 +394,25 @@ def main() -> int:
         output_label = output.resolve().relative_to(ROOT.resolve()).as_posix()
     except ValueError:
         output_label = str(output)
-    model_arg = f" --model {args.model}" if args.model else ""
+    option_parts = []
+    if args.model:
+        option_parts.extend(("--model", args.model))
+    if args.visible_devices:
+        option_parts.extend(("--visible-devices", args.visible_devices))
+    if args.tensor_parallel_size is not None:
+        option_parts.extend((
+            "--tensor-parallel-size", str(args.tensor_parallel_size)))
+    option_parts.extend(("--logical-device", args.logical_device))
+    if args.seed is not None:
+        option_parts.extend(("--seed", str(args.seed)))
+    option_text = " ".join(option_parts)
     command = (
         "python3 ops/sigmoid/script/c2_real_vllm.py "
-        f"--profile {profile.name}{model_arg} --out {output_label}"
+        f"--profile {profile.name} {option_text} --out {output_label} "
+        f"--report {args.report}"
     )
+    runtime = result.get("runtime_config", {})
+    injected_run = result.get("runs", {}).get("injected", {})
     bundle = {
         "schema": 1,
         "operator": "aten::sigmoid",
@@ -381,13 +443,18 @@ def main() -> int:
             "device_profile": str(device_profile.relative_to(ROOT)),
             "device_profile_sha256": _sha256(device_profile),
             "torch_device": profile.torch_device,
-            "visible_devices": os.environ.get(
-                "CUDA_VISIBLE_DEVICES", profile.visible_devices),
+            "visible_devices": runtime.get("visible_devices"),
             "profile_visible_devices": profile.visible_devices,
-            "tensor_parallel_size": profile.framework.get(
-                "tensor_parallel_size"),
-            "distributed_executor_backend": profile.framework.get(
+            "logical_device": runtime.get("logical_device"),
+            "tensor_parallel_size": runtime.get("tensor_parallel_size"),
+            "seed": runtime.get("seed"),
+            "distributed_executor_backend": runtime.get(
                 "distributed_executor_backend"),
+            "runtime_device_count": injected_run.get(
+                "runtime_device_count"),
+            "runtime_current_device": injected_run.get(
+                "runtime_current_device"),
+            "runtime_device_name": injected_run.get("runtime_device_name"),
         },
         "result": result,
         "acceptance": acceptance,

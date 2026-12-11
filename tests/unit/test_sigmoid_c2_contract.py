@@ -32,6 +32,11 @@ def _run(run_id: str, *, injected: bool, pid: int) -> dict:
         "generated_token_count": 3,
         "generation_started_at": 10.0,
         "generation_finished_at": 20.0,
+        "generate_window": [10.0, 20.0],
+        "visible_devices": "2",
+        "logical_device": "cuda:0",
+        "tensor_parallel_size": 1,
+        "seed": 20260823,
         "output_token_ids": [[1, 2], [3]],
     }
 
@@ -39,6 +44,12 @@ def _run(run_id: str, *, injected: bool, pid: int) -> dict:
 def _good_result() -> dict:
     return {
         "output_match": True,
+        "runtime_config": {
+            "visible_devices": "2",
+            "logical_device": "cuda:0",
+            "tensor_parallel_size": 1,
+            "seed": 20260823,
+        },
         "counts": {"sigmoid": 2},
         "runs": {
             "baseline": _run("baseline-run", injected=False, pid=100),
@@ -149,6 +160,15 @@ def test_baseline_injection_or_counter_evidence_is_rejected():
                for error in acceptance["errors"])
 
 
+def test_effective_runtime_configuration_mismatch_is_rejected():
+    result = _good_result()
+    result["runs"]["injected"]["tensor_parallel_size"] = 2
+    acceptance = C2.validate_c2_result(result)
+    assert acceptance["passed"] is False
+    assert "injected: effective tensor_parallel_size mismatch" in \
+        acceptance["errors"]
+
+
 def test_run_clears_parent_injection_and_isolates_count_directories(
         tmp_path, monkeypatch):
     captured = []
@@ -181,3 +201,46 @@ def test_run_clears_parent_injection_and_isolates_count_directories(
     assert injected["FLAGOS_C2_COUNT_DIR"] == str(inject_dir)
     assert injected["FLAGOS_C2_RUN_ID"] == "inject-run"
     assert injected["A1_SIGMOID_COUNT_FILE"] == str(inject_dir / "sigmoid")
+
+
+def test_run_real_vllm_honors_explicit_single_card_runtime(
+        tmp_path, monkeypatch):
+    class Profile:
+        name = "p800-kunlunxin-gems5"
+        visible_devices = "1,2"
+        dispatch_key = "CUDA"
+        framework = {
+            "tensor_parallel_size": 2,
+            "distributed_executor_backend": "mp",
+            "seed": 7,
+        }
+
+    captured = []
+
+    def fake_run(model, out_json, **kwargs):
+        captured.append(kwargs)
+        return {
+            "runner_pid": 100 + len(captured),
+            "output_token_ids": [[1]],
+            "generate_window": [1.0, 2.0],
+        }
+
+    monkeypatch.setattr(HARNESS, "ensure_model", lambda: str(tmp_path))
+    monkeypatch.setattr(HARNESS, "_run", fake_run)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "2")
+    monkeypatch.setenv("FLAGOS_C2_TP", "1")
+    monkeypatch.setenv("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
+    monkeypatch.setenv("FLAGOS_C2_SEED", "20260823")
+    monkeypatch.setenv("FLAGOS_A1_OPS", "")
+
+    result = HARNESS.run_real_vllm(Profile())
+
+    assert result["runtime_config"]["visible_devices"] == "2"
+    assert result["runtime_config"]["tensor_parallel_size"] == 1
+    assert result["runtime_config"]["logical_device"] == "cuda:0"
+    assert result["runtime_config"]["seed"] == 20260823
+    for call in captured:
+        assert call["extra_env"]["CUDA_VISIBLE_DEVICES"] == "2"
+        assert call["extra_env"]["A1_VLLM_TP"] == "1"
+        assert call["extra_env"]["FLAGOS_C2_LOGICAL_DEVICE"] == "cuda:0"
+        assert call["extra_env"]["A1_VLLM_SEED"] == "20260823"
