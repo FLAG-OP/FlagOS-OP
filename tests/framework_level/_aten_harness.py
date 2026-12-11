@@ -14,6 +14,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -41,20 +42,36 @@ COUNT_ENV = {
     "embedding": "A1_EMBEDDING_COUNT_FILE",
     "sdpa_math": "A1_SDPA_MATH_COUNT_FILE",
     "sigmoid": "A1_SIGMOID_COUNT_FILE",
+    "linear": "A1_LINEAR_COUNT_FILE",
+    "layer_norm": "A1_LAYER_NORM_COUNT_FILE",
+    "native_layer_norm": "A1_NATIVE_LAYER_NORM_COUNT_FILE",
+    "matmul": "A1_MATMUL_COUNT_FILE",
+    "gelu": "A1_GELU_COUNT_FILE",
+    "softmax": "A1_SOFTMAX_COUNT_FILE",
+    "_softmax": "A1_SOFTMAX_PRIVATE_COUNT_FILE",
 }
 
-# 计数分片文件名使用仓库算子名，JSON payload 则有两种历史格式：
-# 多数算子写短名，embedding/sdpa_math 写完整 aten schema。显式列出
-# canonical key 和兼容 key，避免把 PID、时间戳等整数元数据误算成命中。
-COUNT_PAYLOAD_KEYS = {
-    op: (op,) for op in COUNT_ENV
-}
+# 模块级计数文件存在短名和完整 aten schema 两种历史格式。显式限定
+# 合法键，避免把 PID、时间戳等整数元数据误算为命中次数。
+COUNT_PAYLOAD_KEYS = {op: (op,) for op in COUNT_ENV}
 COUNT_PAYLOAD_KEYS.update({
     "embedding": ("aten::embedding", "embedding"),
     "sdpa_math": (
         "aten::_scaled_dot_product_attention_math", "sdpa_math"),
     "sigmoid": ("sigmoid", "aten::sigmoid"),
 })
+
+# 注入相关环境变量（基线子进程必须显式清空——issue #72 复审第 2 点：
+# 父进程若设置 FLAGOS_A1_ATEN_INJECT=1，基线不能继承注入）。
+INJECT_ENV_VARS = (
+    "FLAGOS_A1_ATEN_INJECT", "FLAGOS_A1_OPS", "FLAGOS_A1_IMPL",
+    "FLAGOS_TEMPLATES_ROOT", "A1_DISPATCH_KEY", "FLAGOS_C2_COUNT_DIR",
+    "FLAGOS_C2_DUMP_INTERVAL_S", "FLAGOS_C2_DUMP_MODE",
+    "FLAGOS_SDPA_MATH_ATTN", "A1_SDPA_MATH_IMPL", "A1_SDPA_CONSUMER",
+    "A1_SDPA_EVIDENCE_FILE", "A1_SDPA_GRADPROBE",
+    "FLAGOS_C2_RUN_ID", "A1_SIGMOID_CONSUMER",
+    "A1_SIGMOID_EVIDENCE_FILE",
+) + tuple(COUNT_ENV.values())
 
 
 def vllm_available() -> bool:
@@ -97,29 +114,34 @@ def ensure_model() -> str:
 
 
 def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
-         dispatch_key: str, run_id: str,
-         extra_env: dict | None = None) -> dict:
+         dispatch_key: str, extra_env: dict | None = None,
+         ops: str | None = None, run_id: str | None = None) -> dict:
     env = os.environ.copy()
-    # 父 shell 可能残留注入/计数开关。每次运行先清空，再显式设置，避免
-    # baseline 继承 FLAGOS_A1_ATEN_INJECT=1 或复用 injected 的证据目录。
-    for name in (
-        "FLAGOS_A1_ATEN_INJECT", "FLAGOS_TEMPLATES_ROOT",
-        "A1_DISPATCH_KEY", "FLAGOS_C2_COUNT_DIR", "FLAGOS_C2_RUN_ID",
-        "A1_SIGMOID_CONSUMER", "A1_SIGMOID_EVIDENCE_FILE",
-        "A1_SDPA_CONSUMER", "A1_SDPA_EVIDENCE_FILE",
-        *COUNT_ENV.values(),
-    ):
-        env.pop(name, None)
-    env["PYTHONPATH"] = f"{INJECTION}{os.pathsep}{ROOT}"
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(INJECTION), str(ROOT), env.get("PYTHONPATH", "")])
     env["VLLM_LOGGING_LEVEL"] = "WARNING"
+    # 基线/注入隔离：先无条件清除父进程可能残留的注入变量，基线绝不
+    # 继承注册；注入组再显式设置。定向探针变量对两组都设置（baseline/
+    # injected 同输入对照所需），但探针本身不注册任何 A1 实现。
+    for k in INJECT_ENV_VARS:
+        env.pop(k, None)
     env["FLAGOS_A1_ATEN_INJECT"] = "1" if inject else "0"
     env["FLAGOS_C2_COUNT_DIR"] = count_dir
-    env["FLAGOS_C2_RUN_ID"] = run_id
+    if run_id:
+        env["FLAGOS_C2_RUN_ID"] = run_id
     for k, v in (extra_env or {}).items():
-        env[k] = v
+        if inject or k in (
+                "A1_ENGINE_PROBE_OPS", "A1_PROBE_DEVICE",
+                "CUDA_VISIBLE_DEVICES", "XPU_VISIBLE_DEVICES",
+                "A1_VLLM_TP", "A1_VLLM_EXECUTOR", "A1_VLLM_SEED",
+                "FLAGOS_C2_LOGICAL_DEVICE", "A1_SIGMOID_EVIDENCE_FILE"):
+            env[k] = v
     if inject:
         env["FLAGOS_TEMPLATES_ROOT"] = str(ROOT)
         env["A1_DISPATCH_KEY"] = dispatch_key
+        env["FLAGOS_C2_COUNT_DIR"] = count_dir
+        if ops:
+            env["FLAGOS_A1_OPS"] = ops
         for op, var in COUNT_ENV.items():
             env[var] = str(Path(count_dir) / op)
     cmd = [sys.executable, str(HERE / "_aten_runner.py"), str(out_json), model]
@@ -131,6 +153,10 @@ def _count_value(op: str, payload) -> int | None:
     """返回单个算子分片的合法命中数；格式不合法时返回 ``None``。"""
     if not isinstance(payload, dict):
         return None
+    if "hits" in payload:
+        value = payload["hits"]
+        return (value if isinstance(value, int) and not isinstance(value, bool)
+                and value >= 0 else None)
     for key in COUNT_PAYLOAD_KEYS.get(op, (op,)):
         if key not in payload:
             continue
@@ -142,21 +168,51 @@ def _count_value(op: str, payload) -> int | None:
     return None
 
 
+def _identity_complete(runner_pid, worker_pids) -> bool:
+    """双跑身份完整性（issue #72 复审边界）：runner 与 worker 都必需。
+
+    仅有 worker PID、缺 runner PID 也视为不完整（此前只检查 worker）。
+    """
+    if runner_pid is None or str(runner_pid).strip() in ("", "None"):
+        return False
+    return isinstance(worker_pids, (list, tuple)) and len(worker_pids) > 0
+
+
 def _agg_counts(count_dir: str) -> dict:
-    agg: dict[str, int] = {}
+    """聚合计数文件为 {算子: 命中数}。
+
+    两类文件来源（同一命中可能双写——模块级 ``op.pid`` 与 C2 counter
+    ``op_hits.pid.json``）: 同算子两类并存时**以 C2 counter 为准**
+    （带 run_id/阶段 hit_times, 是 harness 的权威口径; 相加会重复计数
+    —— 2026-11-28 实证: ``_softmax_hits_*.json`` 曾因 .json 后缀未剥
+    而整文件名入库, 且与模块级文件双计）。
+    """
+    counter: dict[str, int] = {}
+    module: dict[str, int] = {}
     for p in glob.glob(str(Path(count_dir) / "*")):
         op = os.path.basename(p)
+        if op.endswith(".json"):
+            op = op[:-len(".json")]
         stem, dot, tail = op.rpartition(".")
         if dot and tail.isdigit():      # 计数文件带 pid 后缀 → 还原算子名
             op = stem
+        match = re.match(r"(.+)_hits_\d+$", op)
+        if match:
+            op = match.group(1)
+            target = counter
+        else:
+            target = module
         try:
             with open(p, encoding="utf-8") as f:
-                payload = json.load(f)
-            value = _count_value(op, payload)
+                data = json.load(f)
+            value = _count_value(op, data)
             if value is not None:
-                agg[op] = agg.get(op, 0) + value
+                target[op] = target.get(op, 0) + value
         except (OSError, ValueError, TypeError):
             continue
+    # counter 文件优先, 其未覆盖的算子回退模块级文件
+    agg = dict(module)
+    agg.update(counter)
     return agg
 
 
@@ -236,33 +292,49 @@ def _counter_evidence(count_dir: str) -> tuple[list[dict], list[str]]:
 
 def run_real_vllm(profile) -> dict:
     model = ensure_model()
-    with tempfile.TemporaryDirectory() as d:
+    dispatch_key = os.environ.get("A1_DISPATCH_KEY", profile.dispatch_key)
+    a1_ops = os.environ.get("FLAGOS_A1_OPS", "")
+    ops = [item.strip() for item in a1_ops.split(",") if item.strip()]
+    probe_ops = os.environ.get("A1_ENGINE_PROBE_OPS", "")
+    selected_devices = os.environ.get(
+        "CUDA_VISIBLE_DEVICES", profile.visible_devices)
+    selected_tp = int(os.environ.get(
+        "FLAGOS_C2_TP",
+        str(profile.framework.get("tensor_parallel_size", 1))))
+    logical_device = os.environ.get("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
+    seed = int(os.environ.get(
+        "FLAGOS_C2_SEED", str(profile.framework.get("seed", 0))))
+    common_env = {
+        "CUDA_VISIBLE_DEVICES": selected_devices,
+        "XPU_VISIBLE_DEVICES": os.environ.get(
+            "XPU_VISIBLE_DEVICES", selected_devices),
+        "A1_VLLM_TP": str(selected_tp),
+        "A1_VLLM_EXECUTOR": str(profile.framework.get(
+            "distributed_executor_backend", "mp")),
+        "A1_VLLM_SEED": str(seed),
+        "FLAGOS_C2_LOGICAL_DEVICE": logical_device,
+    }
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
-        baseline_count_dir = os.path.join(d, "baseline-counts")
-        injected_count_dir = os.path.join(d, "injected-counts")
-        os.makedirs(baseline_count_dir, exist_ok=True)
-        os.makedirs(injected_count_dir, exist_ok=True)
+        count_dir_base = os.path.join(d, "counts_baseline")
+        count_dir_inj = os.path.join(d, "counts_injected")
+        os.makedirs(count_dir_base, exist_ok=True)
+        os.makedirs(count_dir_inj, exist_ok=True)
         baseline_run_id = f"baseline-{uuid.uuid4().hex}"
         injected_run_id = f"injected-{uuid.uuid4().hex}"
-        extra_env = {}
-        selected_devices = os.environ.get(
-            "CUDA_VISIBLE_DEVICES", profile.visible_devices)
-        common_env = {
-            # 与正式 profile 的物理卡选择和多进程执行方式保持一致；
-            # runner 仍用 128 token / 0.2 显存比例的最小 C2 负载。
-            "CUDA_VISIBLE_DEVICES": selected_devices,
-            "XPU_VISIBLE_DEVICES": os.environ.get(
-                "XPU_VISIBLE_DEVICES", selected_devices),
-            "A1_VLLM_TP": str(profile.framework.get(
-                "tensor_parallel_size", 1)),
-            "A1_VLLM_EXECUTOR": str(profile.framework.get(
-                "distributed_executor_backend", "mp")),
-        }
-        ops = [o.strip() for o in
-               os.environ.get("FLAGOS_A1_OPS", "").split(",") if o.strip()]
+        extra_env = dict(common_env)
+        if probe_ops:
+            # 引擎内定向消费探针: baseline/injected 同输入双跑, 输出由
+            # 本函数逐位对照（覆盖引擎前向不自然消费的算子, 如 matmul）。
+            # 两组都必须运行探针；探针不注册 A1，故基线组仅接收该变量。
+            extra_env["A1_ENGINE_PROBE_OPS"] = probe_ops
+            extra_env["A1_PROBE_DEVICE"] = os.environ.get(
+                "A1_PROBE_DEVICE", "cuda:0")
         if "sigmoid" in ops:
-            common_env["A1_SIGMOID_CONSUMER"] = "sampler_logits"
+            extra_env["A1_SIGMOID_CONSUMER"] = "sampler_logits"
+            extra_env["A1_SIGMOID_EVIDENCE_FILE"] = os.path.join(
+                count_dir_inj, "sigmoid_consumer.jsonl")
         if profile.name.startswith("p800"):
             # P800 上 sdpa_math 走 vendor O/LSE + exact-P 实现（与 op 层交付一致）
             extra_env["A1_SDPA_MATH_IMPL"] = "p800"
@@ -271,50 +343,131 @@ def run_real_vllm(profile) -> dict:
                 # 证据 = 命中计数 + 概率图统计 JSONL + 梯度 probe。
                 extra_env["A1_SDPA_CONSUMER"] = "prefill"
                 extra_env["A1_SDPA_EVIDENCE_FILE"] = os.path.join(
-                    injected_count_dir, "sdpa_evidence.jsonl")
+                    count_dir_inj, "sdpa_evidence.jsonl")
                 extra_env["A1_SDPA_GRADPROBE"] = "1"
         baseline_env = dict(common_env)
         if "sigmoid" in ops:
             baseline_env["A1_SIGMOID_EVIDENCE_FILE"] = os.path.join(
-                baseline_count_dir, "sigmoid_consumer.jsonl")
+                count_dir_base, "sigmoid_consumer.jsonl")
         base = _run(model, out_base, inject=False,
-                    count_dir=baseline_count_dir,
-                    dispatch_key=profile.dispatch_key,
+                    count_dir=count_dir_base,
+                    dispatch_key=dispatch_key,
                     run_id=baseline_run_id, extra_env=baseline_env)
-        inject_env = dict(common_env)
-        inject_env.update(extra_env)
-        if "sigmoid" in ops:
-            inject_env["A1_SIGMOID_EVIDENCE_FILE"] = os.path.join(
-                injected_count_dir, "sigmoid_consumer.jsonl")
         inj = _run(model, out_inj, inject=True,
-                   count_dir=injected_count_dir,
-                   dispatch_key=profile.dispatch_key,
-                   run_id=injected_run_id, extra_env=inject_env)
-        counts = _agg_counts(injected_count_dir)
-        count_processes = _count_processes(injected_count_dir)
+                   count_dir=count_dir_inj, dispatch_key=dispatch_key,
+                   run_id=injected_run_id, extra_env=extra_env, ops=a1_ops)
+        counts = _agg_counts(count_dir_inj)
+        baseline_counts = _agg_counts(count_dir_base)
+        count_processes = _count_processes(count_dir_inj)
         counter_records, counter_errors = _counter_evidence(
-            injected_count_dir)
-        consumer_path = os.path.join(
-            injected_count_dir, "sigmoid_consumer.jsonl")
+            count_dir_inj)
+        consumer_path = os.path.join(count_dir_inj, "sigmoid_consumer.jsonl")
         if "sigmoid" in ops:
             sigmoid_consumer, consumer_errors = _jsonl_evidence(consumer_path)
         else:
             sigmoid_consumer, consumer_errors = [], []
         baseline_counters, baseline_counter_errors = _counter_evidence(
-            baseline_count_dir)
+            count_dir_base)
         baseline_consumer_path = os.path.join(
-            baseline_count_dir, "sigmoid_consumer.jsonl")
+            count_dir_base, "sigmoid_consumer.jsonl")
         if Path(baseline_consumer_path).is_file():
             baseline_consumers, baseline_consumer_errors = _jsonl_evidence(
                 baseline_consumer_path)
         else:
             baseline_consumers, baseline_consumer_errors = [], []
-        sdpa = _agg_sdpa_evidence(injected_count_dir, inj)
+        sdpa = _agg_sdpa_evidence(count_dir_inj, inj)
+        # 原始命中记录（按 PID 拆分, 含 hit_times——评审 2026-11-30:
+        # 生成/探针窗口分开归因; 原始记录随证据归档）
+        hit_records = []
+        for p in sorted(glob.glob(str(Path(count_dir_inj) / "*_hits_*.json"))):
+            try:
+                rec = json.loads(Path(p).read_text())
+                hit_records.append({
+                    "op": rec.get("op"),
+                    "pid": rec.get("pid"),
+                    "ppid": rec.get("ppid"),
+                    "hits": rec.get("hits"),
+                    "hit_times": rec.get("hit_times"),
+                })
+            except (OSError, ValueError):
+                continue
+        # 计数文件清单必须在临时目录释放前采集（复审 #72：此前在
+        # TemporaryDirectory 退出后 glob，真机 JSON 的清单恒为空）。
+        baseline_count_files = sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_base) / "*")))
+        injected_count_files = sorted(
+            os.path.basename(p) for p in
+            glob.glob(str(Path(count_dir_inj) / "*")))
 
     match = base["output_token_ids"] == inj["output_token_ids"]
-    total = sum(counts.values())
+    probe = None
+    if probe_ops:
+        probe_base = base.get("probe") or {}
+        probe_inj = inj.get("probe") or {}
+        probe = {
+            "ops": [x.strip() for x in probe_ops.split(",") if x.strip()],
+            "bitwise_match": {
+                k: (isinstance(probe_base.get(k), list)
+                    and probe_base.get(k) == probe_inj.get(k))
+                for k in probe_base
+            },
+            "baseline": probe_base,
+            "injected": probe_inj,
+        }
+        probe["all_match"] = all(probe["bitwise_match"].values())
+    total = sum(v for k, v in counts.items() if "." not in k
+                and not k.count("_hits_"))
+    tokens_base = base.get("output_token_ids")
+    tokens_inj = inj.get("output_token_ids")
+    window = inj.get("generate_window")
+    runner_pid = inj.get("runner_pid")
+    worker_pids = sorted({rec.get("pid") for rec in hit_records
+                          if rec.get("pid") is not None
+                          and str(rec.get("pid")) != str(runner_pid)})
+
+    def _tokens_valid(tokens):
+        return (isinstance(tokens, list) and len(tokens) > 0
+                and all(isinstance(t, list) and len(t) > 0
+                        and all(isinstance(x, int) for x in t)
+                        for t in tokens))
+
+    evidence = {
+        "baseline_ran": bool(base),
+        "injected_ran": bool(inj),
+        "tokens_nonempty": (_tokens_valid(tokens_base)
+                            and _tokens_valid(tokens_inj)),
+        "generate_window_valid": (isinstance(window, list)
+                                  and len(window) == 2
+                                  and None not in window
+                                  and window[1] > window[0]),
+        "runner_pid": runner_pid,
+        "worker_pids": worker_pids,
+        "worker_identity_complete": _identity_complete(runner_pid,
+                                                       worker_pids),
+        "baseline_counts_empty": not baseline_counts,
+        "baseline_count_files": baseline_count_files,
+        "injected_count_files": injected_count_files,
+        "probe_baseline_present": bool(probe and
+                                       probe.get("baseline")),
+        "probe_injected_present": bool(probe and
+                                       probe.get("injected")),
+        "a1_ops_requested": a1_ops,
+        "registered_ops": sorted(counts),
+    }
+    evidence["complete"] = all((
+        evidence["baseline_ran"], evidence["injected_ran"],
+        evidence["tokens_nonempty"], evidence["generate_window_valid"],
+        evidence["worker_identity_complete"],
+        evidence["baseline_counts_empty"],
+    )) and (not probe_ops or (evidence["probe_baseline_present"]
+                              and evidence["probe_injected_present"]))
     return {
-        "ok": bool(match and total > 0),
+        "ok": bool(match and total > 0 and evidence["complete"]),
+        "c2_ok": bool(match and total > 0 and evidence["complete"]),
+        "evidence": evidence,
+        "baseline_counts": baseline_counts,
+        "injected_counts": counts,
         "engine": "vllm",
         "profile": profile.name,
         "model": model,
@@ -335,6 +488,20 @@ def run_real_vllm(profile) -> dict:
         "baseline_counter_errors": baseline_counter_errors,
         "baseline_consumer_records": baseline_consumers,
         "baseline_consumer_errors": baseline_consumer_errors,
+        "probe": probe,
+        # 双跑原始 token（评审 2026-11-30: 原始 token 随证据归档）
+        "tokens": {"baseline": tokens_base, "injected": tokens_inj},
+        # 生成窗口 + runner pid + 按 PID 拆分的原始命中记录
+        "generate_window": window,
+        "runner_pid": runner_pid,
+        "hit_records": hit_records,
+        "runtime_config": {
+            "visible_devices": selected_devices,
+            "tensor_parallel_size": selected_tp,
+            "logical_device": logical_device,
+            "seed": seed,
+            "distributed_executor_backend": common_env["A1_VLLM_EXECUTOR"],
+        },
         "sdpa": sdpa,
         "latency_s": {"base": base.get("latency_s"),
                       "inj": inj.get("latency_s")},
