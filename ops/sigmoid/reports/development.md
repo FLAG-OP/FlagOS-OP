@@ -6,7 +6,7 @@
 |---|---|
 | 路线 / 级别 | A1 / torch + Triton（P800 backend） |
 | 目标设备 | 已提交 profile `p800-kunlunxin-gems5`；物理 XPU 1/2，算子层 `cuda:1`，vLLM TP=2 |
-| 日期 / 状态 | 2026-11-27 / 当前 P800 非 C2 验收完成；C2 受 NCCL 初始化阻塞 |
+| 日期 / 状态 | 2026-12-12 / 当前 P800 非 C2 验收完成；C2 单卡 baseline 生成超时 |
 
 ## 1. 环境
 
@@ -48,7 +48,7 @@ A1 在 profile 指定的 CUDA dispatch key 上注册。P800 后端使用 FlagGem
 | kernel | 当前 PASS | 75 例、19 shape，max abs/rel=0，哨兵通过 |
 | A1 op | 当前 PASS | 9 次命中、契约计数 9 次，布局与回退通过 |
 | C1 应用 | 当前 PASS | `2×64×4096` 的 fp16/bf16/fp32 3/3 通过 |
-| C2 vLLM | 环境初始化失败 | 2026-11-27 baseline TP worker 报 NCCL error，未进入生成/注入 |
+| C2 vLLM | baseline 生成超时 | TP=2/NCCL 已绕开；单卡 TP=1、`USE_FLAGGEMS=0` 完成 EngineCore 初始化后，生成 420 秒保持 `0/2` |
 | 黄金 | 当前 PASS | P800 Triton 93/93；最差 abs `1.192e-07` |
 
 ## 5. 性能
@@ -65,11 +65,11 @@ A1 在 profile 指定的 CUDA dispatch key 上注册。P800 后端使用 FlagGem
 | 2 | 只在 P800 实机验证 | 不能外推其他五个平台 | 本次范围仅 P800，其他平台独立复测 |
 | 3 | 当前 forward/C1 已完成，真实 vLLM C2 未完成 | backward 范围外；不能宣称 C2 通过 | C2 脚本已具备，通信环境恢复后采集 |
 | 4 | 非连续输入会连续化 | 不保留原 stride | 数值与 shape 已验证 |
-| 5 | TP=2 vLLM worker 在 `ncclCommInitRank` 阶段失败 | 只阻塞 C2；不影响已完成的单卡三层、黄金和性能证据 | 已归档故障材料；等待平台通信环境恢复 |
+| 5 | TP=2/NCCL 已绕开；`USE_FLAGGEMS=0` 可完成初始化但 baseline 生成超时 | 只阻塞 C2；不影响已完成的三层、黄金和性能证据 | 已归档分阶段材料；baseline 稳定返回前不运行 injected |
 
 ## 7. 结论与后续
 
-2026-11-27 当前 PR 已通过 200 项 CPU 单测与证据检查，并完成 P800 三层、Triton 黄金和性能矩阵；可复核材料见[当前验收记录](../evidence/p800-current-validation-2026-11-27/ANALYSIS.md)。C2 仍受 TP=2 NCCL 初始化问题阻塞。后续在环境恢复后补 C2，并基于当前性能结果评估按 `numel/dtype` 的 native 路由或启动成本优化。
+当前 PR 已通过既有 CPU 单测与证据检查，并完成 P800 三层、Triton 黄金和性能矩阵；可复核材料见[当前验收记录](../evidence/p800-current-validation-2026-11-27/ANALYSIS.md)。C2 已增加显式设备、TP、seed、`USE_FLAGGEMS` 记录与一致性校验；单卡 `USE_FLAGGEMS=0` 对照完成初始化但生成超时，因此不继续 injected 或完整双跑。
 
 ## 复现命令
 

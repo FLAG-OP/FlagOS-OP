@@ -104,7 +104,7 @@ def validate_c2_result(result: dict) -> dict:
     if not isinstance(runtime, dict):
         runtime = {}
         errors.append("runtime_config missing")
-    for key in ("visible_devices", "logical_device"):
+    for key in ("visible_devices", "logical_device", "use_flaggems"):
         if not isinstance(runtime.get(key), str) or not runtime.get(key):
             errors.append(f"runtime_config {key} missing")
     for key in ("tensor_parallel_size", "seed"):
@@ -115,7 +115,7 @@ def validate_c2_result(result: dict) -> dict:
             and runtime["tensor_parallel_size"] <= 0:
         errors.append("runtime_config tensor_parallel_size must be positive")
     for name, run in (("baseline", baseline), ("injected", injected)):
-        for key in ("visible_devices", "logical_device",
+        for key in ("visible_devices", "logical_device", "use_flaggems",
                     "tensor_parallel_size", "seed"):
             if run.get(key) != runtime.get(key):
                 errors.append(f"{name}: effective {key} mismatch")
@@ -285,6 +285,7 @@ def _write_report(path: Path, bundle: dict, evidence_path: Path) -> None:
 | 默认 / 验证路由 | `{bundle['default_route']}` / `{bundle['verification_route']}` |
 | 物理可见卡 | `{environment['visible_devices']}`；TP={environment['tensor_parallel_size']} |
 | 逻辑设备 / seed | `{environment['logical_device']}` / `{environment['seed']}` |
+| vLLM FlagGems 开关 | `USE_FLAGGEMS={environment['use_flaggems']}` |
 | 运行时设备 | `{environment['runtime_device_name']}`；逻辑序号 `{environment['runtime_current_device']}`；可见 `{environment['runtime_device_count']}` 卡 |
 | sigmoid 命中 | `{acceptance['sigmoid_hits']}`；{processes} |
 | 生成阶段命中增量 | `{acceptance['generation_hits']}` |
@@ -351,6 +352,10 @@ def main() -> int:
         help="baseline/injected 共用的 vLLM 随机种子",
     )
     parser.add_argument(
+        "--use-flaggems", choices=("0", "1"), default="0",
+        help="vLLM vendor FlagGems 开关；P800 已验证 C2 路径使用 0",
+    )
+    parser.add_argument(
         "--out",
         default=str(OP_DIR / "evidence" / "c2_p800-kunlunxin-gems5.json"),
     )
@@ -372,6 +377,8 @@ def main() -> int:
     os.environ["FLAGOS_C2_LOGICAL_DEVICE"] = args.logical_device
     if args.seed is not None:
         os.environ["FLAGOS_C2_SEED"] = str(args.seed)
+    os.environ["FLAGOS_C2_USE_FLAGGEMS"] = args.use_flaggems
+    os.environ["USE_FLAGGEMS"] = args.use_flaggems
 
     from common.device import load_profile
     from _aten_harness import run_real_vllm
@@ -405,6 +412,7 @@ def main() -> int:
     option_parts.extend(("--logical-device", args.logical_device))
     if args.seed is not None:
         option_parts.extend(("--seed", str(args.seed)))
+    option_parts.extend(("--use-flaggems", args.use_flaggems))
     option_text = " ".join(option_parts)
     command = (
         "python3 ops/sigmoid/script/c2_real_vllm.py "
@@ -448,6 +456,7 @@ def main() -> int:
             "logical_device": runtime.get("logical_device"),
             "tensor_parallel_size": runtime.get("tensor_parallel_size"),
             "seed": runtime.get("seed"),
+            "use_flaggems": runtime.get("use_flaggems"),
             "distributed_executor_backend": runtime.get(
                 "distributed_executor_backend"),
             "runtime_device_count": injected_run.get(

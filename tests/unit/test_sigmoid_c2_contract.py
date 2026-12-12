@@ -37,6 +37,7 @@ def _run(run_id: str, *, injected: bool, pid: int) -> dict:
         "logical_device": "cuda:0",
         "tensor_parallel_size": 1,
         "seed": 20260823,
+        "use_flaggems": "0",
         "output_token_ids": [[1, 2], [3]],
     }
 
@@ -49,6 +50,7 @@ def _good_result() -> dict:
             "logical_device": "cuda:0",
             "tensor_parallel_size": 1,
             "seed": 20260823,
+            "use_flaggems": "0",
         },
         "counts": {"sigmoid": 2},
         "runs": {
@@ -231,6 +233,7 @@ def test_run_real_vllm_honors_explicit_single_card_runtime(
     monkeypatch.setenv("FLAGOS_C2_TP", "1")
     monkeypatch.setenv("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
     monkeypatch.setenv("FLAGOS_C2_SEED", "20260823")
+    monkeypatch.setenv("FLAGOS_C2_USE_FLAGGEMS", "0")
     monkeypatch.setenv("FLAGOS_A1_OPS", "")
 
     result = HARNESS.run_real_vllm(Profile())
@@ -239,8 +242,10 @@ def test_run_real_vllm_honors_explicit_single_card_runtime(
     assert result["runtime_config"]["tensor_parallel_size"] == 1
     assert result["runtime_config"]["logical_device"] == "cuda:0"
     assert result["runtime_config"]["seed"] == 20260823
+    assert result["runtime_config"]["use_flaggems"] == "0"
     for call in captured:
         assert call["extra_env"]["CUDA_VISIBLE_DEVICES"] == "2"
         assert call["extra_env"]["A1_VLLM_TP"] == "1"
         assert call["extra_env"]["FLAGOS_C2_LOGICAL_DEVICE"] == "cuda:0"
         assert call["extra_env"]["A1_VLLM_SEED"] == "20260823"
+        assert call["extra_env"]["USE_FLAGGEMS"] == "0"

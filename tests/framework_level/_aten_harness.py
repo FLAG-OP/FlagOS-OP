@@ -132,7 +132,8 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
                 "A1_ENGINE_PROBE_OPS", "A1_PROBE_DEVICE",
                 "CUDA_VISIBLE_DEVICES", "XPU_VISIBLE_DEVICES",
                 "A1_VLLM_TP", "A1_VLLM_EXECUTOR", "A1_VLLM_SEED",
-                "FLAGOS_C2_LOGICAL_DEVICE", "A1_SIGMOID_EVIDENCE_FILE"):
+                "FLAGOS_C2_LOGICAL_DEVICE", "USE_FLAGGEMS",
+                "A1_SIGMOID_EVIDENCE_FILE"):
             env[k] = v
     if inject:
         env["FLAGOS_A1_ATEN_INJECT"] = "1"
@@ -303,6 +304,8 @@ def run_real_vllm(profile) -> dict:
     logical_device = os.environ.get("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
     seed = int(os.environ.get(
         "FLAGOS_C2_SEED", str(profile.framework.get("seed", 0))))
+    use_flaggems = os.environ.get(
+        "FLAGOS_C2_USE_FLAGGEMS", os.environ.get("USE_FLAGGEMS", "0"))
     common_env = {
         "CUDA_VISIBLE_DEVICES": selected_devices,
         "XPU_VISIBLE_DEVICES": os.environ.get(
@@ -311,6 +314,7 @@ def run_real_vllm(profile) -> dict:
         "A1_VLLM_EXECUTOR": str(profile.framework.get(
             "distributed_executor_backend", "mp")),
         "A1_VLLM_SEED": str(seed),
+        "USE_FLAGGEMS": use_flaggems,
         "FLAGOS_C2_LOGICAL_DEVICE": logical_device,
     }
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
@@ -499,6 +503,7 @@ def run_real_vllm(profile) -> dict:
             "tensor_parallel_size": selected_tp,
             "logical_device": logical_device,
             "seed": seed,
+            "use_flaggems": use_flaggems,
             "distributed_executor_backend": common_env["A1_VLLM_EXECUTOR"],
         },
         "sdpa": sdpa,

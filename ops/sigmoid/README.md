@@ -4,10 +4,10 @@
 
 > wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
 
-> 2026-11-27 当前状态：连续 `numel=255` 的无 mask 专用路径、200 项 CPU
+> 2026-12-12 当前状态：连续 `numel=255` 的无 mask 专用路径、CPU
 > 回归、P800 三层测试、Triton 黄金 93/93 和 36 项性能矩阵均已完成。
-> 真实 vLLM C2 baseline 仍在 TP=2 worker 的 `ncclCommInitRank` 阶段受
-> 环境阻塞，因此 C2 不标记为通过。
+> 真实 vLLM 已改为显式单卡 TP=1；`USE_FLAGGEMS=0` 对照可在 26.33 秒完成
+> EngineCore 初始化，但首批生成 420 秒仍为 `0/2`，因此 C2 仍不标记为通过。
 
 ## 支持范围
 
@@ -17,7 +17,7 @@
 | dtype | 自研：float16、bfloat16、float32；原生回退：int32、int64、bool |
 | shape | 0D～4D、空张量、边界尺寸、长尾和 Transformer 激活 |
 | layout | contiguous、转置、步长切片、expand |
-| 集成 | A1 注册；C1 mini Transformer；真实 vLLM C2 脚本已具备、当前复测待运行时恢复 |
+| 集成 | A1 注册；C1 mini Transformer；真实 vLLM C2 脚本支持显式设备、TP、seed 和 `USE_FLAGGEMS`，当前复测中 |
 | 范围外 | sigmoid_、sigmoid.out、sigmoid_backward、硬件级 XTC |
 
 非 strided 或不在自研范围的 dtype 通过 ATen redispatch 保持原生行为。完整范围见 [reports/scope.md](reports/scope.md)。
@@ -60,8 +60,9 @@ python ops/sigmoid/script/c2_real_vllm.py \
 
 - 当前 PR：200 项 CPU 单测和证据检查通过；P800 kernel 75 例、A1 9 次命中、C1 三种 dtype、Triton 黄金 93/93 均通过。
 - 当前性能矩阵 36/36 已采集，自研/原生为 `1.198–5.736×`，12 个组合均未超过原生；A1 dispatch 增量为 `4.714 μs`（8.6%）。
-- C2 baseline 在 EngineCore TP worker 的 `ncclCommInitRank` 阶段因 NCCL 错误退出，尚未进入生成或 sigmoid 注入阶段。
-- 当前代码不宣称已完成 C2 验收或获得普遍加速。可复核日志见 [当前验收材料](evidence/p800-current-validation-2026-11-27/ANALYSIS.md) 和 [环境故障材料](evidence/p800-runtime-failure-2026-11-27/ANALYSIS.md)。
+- 原 TP=2/NCCL 阻塞已通过显式单卡 TP=1 绕开；`USE_FLAGGEMS=0` 对照完成 EngineCore 初始化和 prompt 渲染，但 baseline 生成 420 秒仍为 `0/2`，未进入 sigmoid 注入阶段。
+- C2 现在会记录并校验物理可见卡、逻辑设备、TP、seed 和 `USE_FLAGGEMS`，避免 baseline/injected 配置漂移。
+- 当前代码不宣称已完成 C2 验收或获得普遍加速。可复核材料见 [当前验收材料](evidence/p800-current-validation-2026-11-27/ANALYSIS.md)、[TP=2 环境故障材料](evidence/p800-runtime-failure-2026-11-27/ANALYSIS.md)、[TP=1/FlagGems 开启记录](evidence/p800-tp1-c2-timeout-2026-12-11/ANALYSIS.md) 和 [TP=1/FlagGems 关闭对照](evidence/p800-tp1-usefg0-card3-2026-12-12/ANALYSIS.md)。
 
 ## 交付自查
 

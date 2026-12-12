@@ -77,6 +77,7 @@ def main() -> None:
                             round(generation_finished_at, 6)],
         "tensor_parallel_size": tensor_parallel_size,
         "seed": seed,
+        "use_flaggems": os.environ.get("USE_FLAGGEMS"),
         "logical_device": logical_device,
         "visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "runtime_device_count": torch.cuda.device_count(),
