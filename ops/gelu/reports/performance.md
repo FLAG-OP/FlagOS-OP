@@ -21,3 +21,21 @@ warmup 20 + iters ≤100（known-issues #10 分配器陷阱: 不用长循环）�
 fp32 同形状为 0.993×。1×5000、128×5120 等小形状受 launch 开销主导
 （约 0.147–0.149×），4096×4096 全 dtype 慢于 native（0.458–0.906×）；
 这些目标形状应走 native。
+
+## PR #77 的 72 项矩阵口径（迁移方法，不复用结论）
+
+PR #77 使用 4 shape × 3 dtype × 2 approximate mode × 3 implementation
+组成 72 项矩阵，并为每个组合启动独立 Python 子进程，避免编译缓存、路由
+环境变量和设备状态在组合之间串扰。该方法及 shape 已合入性能脚本：
+
+```bash
+python3 ops/gelu/script/bench_perf.py \
+  --profile p800-kunlunxin --device cuda:0 --suite pr77 \
+  --modes none,tanh --impls triton,flaggems,native \
+  --json-out ops/gelu/reports/perf_gelu_p800-pr77-shapes.json
+```
+
+脚本会为每个组合独立执行 warmup 20 + iters 100，并在任一子项失败时返回
+非零退出码。迁入的历史结果及原始 JSON 见
+[kunlunxin-p800.md](kunlunxin-p800.md)；这些数字绑定 #77 的实现，不能替代
+对 #68 当前 kernel 运行上述命令后新生成的性能证据。
