@@ -10,8 +10,10 @@ PR 自查清单（2026-10-07 审计后新增——详见 templates/operator/READ
 - [ ] 黄金绿: goldendata/ + script/check_accuracy.py
 - [ ] CI `ops-packaging` 已通过 CPU 包导入检查。涉及昇腾同进程注册时，已附 `python3 ops/test_packaging.py` 的 NPU 命中和误差日志。
 - [ ] 多平台变更时: PLATFORM.md / MERGE.md 已同步
-- [ ] 证据等级同步: `ops/catalog.yaml` `evidence` 已回填（C1 需 `test/framework_level.py`；C2 需 `evidence_basis` + `evidence_paths` 且路径存在）；`python3 scripts/evidence_check.py` 通过
-- [ ] 署名一致: `wt-YYYY-MM-DD-fix` + `# wt <邮箱>`，commit 作者相同
+- [ ] 在对应 `reports/<family>/<profile>/manifest.yaml` 维护证据，已核对消费者、基线、实际命中、输出与边界。
+- [ ] 已执行 `python3 scripts/build_ops_index.py --check` 和 `python3 scripts/evidence_check.py`，目录、表格和原始证据一致。
+- [ ] 变更安装范围时，附候选 wheel 的哈希、设备和软件版本、安装自测 JSON，标明是否完成审阅。
+- [ ] 提交记录和署名与实际贡献者一致，未复制模板中的个人署名。
 
 ## 说明
 

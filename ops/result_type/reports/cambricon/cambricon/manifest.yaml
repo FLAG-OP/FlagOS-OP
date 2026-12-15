@@ -1,0 +1,84 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: result_type
+family: cambricon
+profile: cambricon
+implementation: experimental · torch
+evidence:
+  profile: cambricon
+  level: C0
+  basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按
+    docs/testing.md 停在 C0
+source_manifest: ops/result_type/manifest.yaml
+summary:
+  registration:
+    value: 纯 dtype 函数，不可 A1 注册
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 1. 测试范围 / 框架层与注册契约
+  kernel:
+    value: PASS（64 项）
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / kernel 层
+  op:
+    value: result_type 为纯函数，不可 A1 注册；历史脚本结果，不提升当前 C0 证据等级
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 框架层（注册/拦截）
+  framework:
+    value: PASS；历史脚本结果，不提升当前 C0 证据等级
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 应用层
+  golden:
+    value: 8/8
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 黄金
+  accuracy:
+    value: 判定：公共 dtype 相等。覆盖：8 dtype × 8 dtype 提升矩阵。
+    source:
+      profile: cambricon
+      path: ops/result_type/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 3. 精度、正确性或元数据结果
+  performance:
+    value: 历史基线；ops.result_type.reference=0.001207 ms（2026-09-23T04:13:23.374991+00:00）；ops.result_type.torch=0.001172
+      ms（2026-09-23T04:12:58.648531+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: cambricon
+      path: perf/baselines/cambricon.json
+      locator: cases.ops.result_type.reference, cases.ops.result_type.torch
+  shape:
+    value: "契约只返回公共dtype；测试定义为两输入shape=(2,)的8×8类型提升矩阵，不据此外推所有标量重载"
+    source:
+      profile: cambricon
+      path: ops/result_type/test/kernel_level.py
+      locator: "run(profile) 的输入构造与元数据断言（测试定义，非新增实测）"
+  dtype:
+    value: "测试定义为bf16/fp16/fp32/fp64/int8/int32/int64/bool共8 dtype的64对提升矩阵"
+    source:
+      profile: cambricon
+      path: ops/result_type/test/kernel_level.py
+      locator: "run(profile) 的dtype枚举；result_type还见_DTS（测试定义，非新增实测）"
+  backward:
+    value: "纯dtype元数据契约，无数值tensor输出与梯度，反向数值测试不适用"
+    source:
+      profile: cambricon
+      path: ops/result_type/reference.py
+      locator: "文件头语义契约与参考函数（契约判定，非新增实测）"
+  e2e:
+    value: "当前交付停在C0；framework脚本只有原生前向，未归因消费仓库目标实现，无基线/实现对拍，不能形成C1"
+    source:
+      profile: cambricon
+      path: ops/result_type/test/framework_level.py
+      locator: "run(profile) 与其原生前向子进程；结合已登记evidence.basis核对"
+implementation_source:
+  profile: cambricon
+  path: ops/result_type/PLATFORM.md
+  locator: 2. cambricon（MLU590）绑定 / 实现路径与绑定结论

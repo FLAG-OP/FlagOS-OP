@@ -39,10 +39,9 @@ flowchart LR
 
 ## 第 0 步: 定义算子语义（先定判卷标准，再写实现）
 
-> **起点**: `cp -r templates/operator ops/<你的算子名>/`。样板已备好
-> 参考实现、三级 kernel（内置 #11/#15 两条硬约束防护）、三层测试、
-> 黄金数据与脚本、报告四件套。逐个替换 `my_op` 即可，说明见
-> [算子样板](../templates/operator/README.md)。
+> 在仓库根目录运行 `python3 scripts/new_operator.py --operator <名称> --profile <环境名>`。
+> 新算子生成参考实现、三级 kernel、三层测试、黄金数据脚本和分环境报告模板。
+> 已有算子只增加对应环境的资料目录。详见[算子样板](../templates/operator/README.md)。
 
 **抽象动作**（与路线/芯片无关）:
 
@@ -198,7 +197,7 @@ python3 scripts/gen_report_scaffold.py --op <算子> --route <路线> --device <
 - 性能: 结构化记录 + 入库基线 + 20%/30% 双档门禁
   （[性能回归追踪](performance-regression.md)）
 - 报告: 7 章骨架自动填环境与矩阵状态（[报告指南](reporting.md)）
-- 交付报告四件套: REPORT + development + test-report + 分册
+- 维护算子公共报告和对应环境的开发、精度、性能、测试、端到端五分册
   （范本: [softmax](../examples/softmax-fullstack/REPORT.md)）
 - "够不够"的判定: [验收标准](acceptance.md)（Must/Should 分级）
 

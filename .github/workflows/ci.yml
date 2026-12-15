@@ -23,6 +23,33 @@ jobs:
         run: python3 scripts/build_base_image_index.py --check
       - name: C1/C2 证据门禁
         run: python3 scripts/evidence_check.py
+      - name: 候选清单与实现范围检查
+        run: python3 scripts/build_candidate.py --check
+
+  candidate-wheel:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: 准备构建和 CPU 调度测试
+        run: |
+          python3 -m pip install build 'hatchling>=1.26' 'PyYAML>=6'
+          python3 -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: 构建并验证临时环境安装和卸载
+        run: |
+          python3 -m build --wheel --no-isolation
+          python3 scripts/check_wheel_install.py dist/*.whl
+      - name: 核对离线自测包
+        run: |
+          python3 scripts/build_candidate.py --wheel dist/*.whl
+          unzip -q dist/*-qualification.zip -d "$RUNNER_TEMP/qualification"
+          cd "$RUNNER_TEMP/qualification"
+          sha256sum -c SHA256SUMS
 
   ops-packaging:
     runs-on: ubuntu-latest

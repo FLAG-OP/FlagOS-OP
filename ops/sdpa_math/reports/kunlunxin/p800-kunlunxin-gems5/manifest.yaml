@@ -1,0 +1,85 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa_math
+family: kunlunxin
+profile: p800-kunlunxin-gems5
+implementation: kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800）
+implementation_source:
+  profile: p800-kunlunxin-gems5
+  path: tests/framework_level/_aten_harness.py
+  locator: p800 profile 设置 A1_SDPA_MATH_IMPL=p800；register.py 的 _IMPLS p800 映射
+evidence:
+  profile: p800-kunlunxin-gems5
+  level: C2
+  basis: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8
+  consumer: vllm
+  report: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+source_manifest: ops/sdpa_math/manifest.yaml
+summary:
+  registration:
+    value: "gems5复测A1厂商O/LSE+exact-P路径，框架harness显式选择impl=p800"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  kernel:
+    value: "本栈52case，O最大误差1.95e-3、P 3.91e-3，哨兵/dropout/错误路径通过"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  op:
+    value: "本栈22项，含6组gradcheck、F.sdpa(MATH)拦截、fused backward"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  golden:
+    value: "本栈175/175，worst=3.906e-3"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  dtype:
+    value: "独立梯度复核记录为bf16，不外推其他dtype"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "sdpa.grad.dtype"
+  shape:
+    value: "真实prefill采样 qlen6、heads4、kv_heads2、head_size64、causal；概率形状[1,4,6,6]"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "sdpa.prob_sample"
+  backward:
+    value: "bf16对CPU float64 native math，dQ/dK/dV最大绝对差0.007492/0.011343/0.016317；独立梯度样本"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "sdpa.grad"
+  accuracy:
+    value: "独立bf16样本对CPU float64参考，O/P最大绝对差0.007622/0.009923；近零O相对差1.70466，不能只按最大相对差推断失败"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "sdpa.grad"
+  framework:
+    value: "真实vLLM prefill消费8次，总计数9；另记8次profiling_fake_meta回退，输出匹配"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "counts.sdpa_math, sdpa.calls, sdpa.fallbacks, output_match"
+  performance:
+    value: "共享引擎baseline22.9891秒、注入26.5759秒；联合embedding注入，非sdpa_math独立加速比"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "latency_s, counts"
+  e2e:
+    value: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费
+      8
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "engine, model, counts, sdpa.calls, output_match"

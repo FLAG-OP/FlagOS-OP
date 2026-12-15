@@ -1,4 +1,39 @@
-# 算子总体报告: embedding（aten::embedding）
+# embedding · 交付总结
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](reports/ascend/ascend910/README.md)<br>CANN index_select 行采集委托；Triton gather 为开发探针路径<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/README.md)<br>C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径 | [thead-ppu](reports/thead/thead-ppu/README.md)<br>原生 index_select 与 embedding_backward 委托<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/README.md)<br>原生 index_select 与 embedding_backward 委托 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>原生 row-gather 与反向补偿<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/README.md)<br>原生 row-gather 与反向补偿 | [cambricon](reports/cambricon/cambricon/README.md)<br>原生 index_select 与 embedding_backward 委托 | — | — |
+| dtype | [ascend910](reports/ascend/ascend910/development.md)<br>已登记性能样本 float16，其他类型支持范围见独立测试<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/development.md)<br>真实引擎模型配置 bf16（SmolLM2-135M）；不扩展为全 dtype 算子覆盖。 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>已登记性能样本 float16，其他类型支持范围见独立测试<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>已登记性能样本 float16，其他类型支持范围见独立测试<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/development.md)<br>本栈复测FP32/FP16/BF16前向20项、反向6项误差0 | [cambricon](reports/cambricon/cambricon/development.md)<br>已登记性能样本 float16，其他类型支持范围见独立测试 | — | — |
+| shape / 布局 | [ascend910](reports/ascend/ascend910/development.md)<br>性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/development.md)<br>暂无独立摘要 | [cambricon](reports/cambricon/cambricon/development.md)<br>性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记 | — | — |
+| 注册与分发 | [ascend910](reports/ascend/ascend910/development.md)<br>2026-09-30 历史 A1 使用 AutogradPrivateUse1；PrivateUse1 的后续 C2 引擎命中属于独立 ascend910…<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/development.md)<br>C2 采用 PrivateUse1 推理基键；AutogradPrivateUse1 被 vllm_ascend 预先注册而发生冲突，未用该键完成本引擎试验。 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>开发栈算子用 AutogradCUDA，中央 CUDA 基键独立配置。历史探针前者命中 6/7，inference_mode 未命中<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/development.md)<br>历史 C2 在 CUDA 基键注入 aten::embedding；EngineCore 中实际命中。安装包注册键和计数另需回收实机报告。 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>源码 A1 按 P800 分发到 AutogradCUDA，历史注册路径 hooked=direct 逐位<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/development.md)<br>本栈A1 aten拦截AutogradCUDA+厂商index_select委托 | [cambricon](reports/cambricon/cambricon/development.md)<br>历史A1使用AutogradPrivateUse1，保留backward并避免覆盖PrivateUse1的functorch batch rule | — | — |
+| 前向 / 反向 | [ascend910](reports/ascend/ascend910/development.md)<br>性能记录含前向 5 项及反向 2 项，非完整精度验收<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>性能记录含前向 5 项及反向 2 项，非完整精度验收<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>性能记录含前向 5 项及反向 2 项，非完整精度验收<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/development.md)<br>本栈6反向，dense/scale_freq梯度差0 | [cambricon](reports/cambricon/cambricon/development.md)<br>性能记录含前向 5 项及反向 2 项，非完整精度验收 | — | — |
+| Kernel | [ascend910](reports/ascend/ascend910/test-report.md)<br>✅ 20 前向 + 6 反向 case，err=0.0（委托原生本征精确）<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/test-report.md)<br>暂无独立摘要 | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>✅ 6/6，max_backward_err=0.0（3 dtype × scale 0/1，原生直通）<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/test-report.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>历史 P800 前向20/20，FP32/FP16/BF16 误差0；反向6/6，重复索引、padding、频率缩放误差0<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>本栈20前向+6反向，误差0 | [cambricon](reports/cambricon/cambricon/test-report.md)<br>历史前向20/20、反向6/6，err=0；3 dtype与scale_grad_by_freq 0/1，守卫2项通过 | — | — |
+| Op | [ascend910](reports/ascend/ascend910/test-report.md)<br>✅ 拦截 5 次 · 注册=直调逐位 · dense/scale_freq 梯度 err=0.0 · sparse bwd 守卫<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/test-report.md)<br>暂无独立摘要 | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>A1 拦截 5 次，注册与直调逐位一致，dense 和频率缩放梯度差为 0，接受稀疏前向并拒绝稀疏反向<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/test-report.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>A1 拦截5次；hooked=direct 逐位，dense/scale/sparse边界通过<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>本栈A1拦截5次，hooked=direct逐位，dense/scale_freq梯度差0 | [cambricon](reports/cambricon/cambricon/test-report.md)<br>历史A1拦截5次，注册与直调逐位一致，dense/scale_grad_by_freq梯度err=0，sparse前向接受、反向拒绝 | — | — |
+| Framework | [ascend910](reports/ascend/ascend910/test-report.md)<br>✅ nn.Embedding+TokenMLP 消费: logits diff=0 · top1=1.0 · 续写一致率 1.0<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/test-report.md)<br>EngineCore总97次，init1 + correctness48 + warmup8 + measured40，主进程0，outside_wind… | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>✅ 拦截 8 次；logits diff=0.000e+00；greedy 1.00；两级梯度 diff=0（flag_gems 缺证, 纯 A1 拦截口径）<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/test-report.md)<br>真实 vLLM EngineCore 消费 aten::embedding，记录 10 次；默认 embedding 路径。原件未拆分生成窗计数。 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>FlagGems enabled 下 nn.Embedding+MLP，logits和梯度差0，贪心一致率1.00<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>random-qwen3-tiny 真实vLLM双跑，embedding命中19，生成输出一致 | [cambricon](reports/cambricon/cambricon/test-report.md)<br>历史 mini-decoder bf16，4 prompts×48 tokens；拦截8次、logits diff=0、greedy=1.00、embed… | — | — |
+| 黄金 | [ascend910](reports/ascend/ascend910/accuracy.md)<br>2026-09-30 历史黄金 350 PASS，data 本地生成；不据此推断当前候选栈通过<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/accuracy.md)<br>暂无独立摘要 | [thead-ppu](reports/thead/thead-ppu/accuracy.md)<br>✅ 174/174，worst=0.000e+00（--impl thead-ppu，逐位判据）<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/accuracy.md)<br>暂无独立摘要 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/accuracy.md)<br>174/174，worst=0<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/accuracy.md)<br>本栈174/174，worst=0 | [cambricon](reports/cambricon/cambricon/accuracy.md)<br>历史 cambricon/triton/native/torch 四实现黄金174/174，worst=0，逐位判据 | — | — |
+| 精度 | [ascend910](reports/ascend/ascend910/accuracy.md)<br>历史 kernel 20 前向与6反向 err=0，op 注册与直调逐位一致，dense/scale_freq 梯度 err=0<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/accuracy.md)<br>6条prompt各8生成token逐位一致；93个可比prompt token logprob最大差和均差均0。 | [thead-ppu](reports/thead/thead-ppu/accuracy.md)<br>174/174，worst=0（逐位）<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/accuracy.md)<br>固定 prompt_ids=&#91;1,5,6,7&#93;、seed=20260823，8个生成 token 逐位一致；局部浮点误差未记录。 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/accuracy.md)<br>历史三 dtype 前向20项与反向6项误差0，黄金174/174<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/accuracy.md)<br>本栈三dtype前反向与黄金逐位对齐 | [cambricon](reports/cambricon/cambricon/accuracy.md)<br>174/174，worst=0（逐位） | — | — |
+| 性能 | [ascend910](reports/ascend/ascend910/performance.md)<br>fp16 small_1k_d128：ours 0.0813 ms，native 0.0805 ms；含完成守卫，非全形状提速声明<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/performance.md)<br>生成墙钟中位数 baseline0.2271s/inject0.2143s，比0.9436；warmup1+repeats5。模型级同链门禁，不能视为算子… | [thead-ppu](reports/thead/thead-ppu/performance.md)<br>fp16 small_1k_d128：ours 0.0286 ms，native 0.0239 ms；含完成守卫，非全形状提速声明<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/performance.md)<br>历史双跑全流程 elapsed_s baseline 40.778 / injected 41.277；包括引擎初始化，缺重复采样，不作为算子延迟或加速比。 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/performance.md)<br>fp16 small_1k_d128：ours 0.068 ms，native 0.0358 ms；含完成守卫，非全形状提速声明<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/performance.md)<br>共享vLLM双跑 baseline22.9891秒、注入26.5759秒；两算子联合注入，不能归因为embedding单算子性能 | [cambricon](reports/cambricon/cambricon/performance.md)<br>fp16 small_1k_d128：ours 0.0681 ms，native 0.0445 ms；含完成守卫，非全形状提速声明 | — | — |
+| 端到端 | [ascend910](reports/ascend/ascend910/e2e.md)<br>2026-09-30 历史 nn.Embedding+TokenMLP 最小消费者，logits diff=0、top1=1.0、续写一致率1.0；无本环…<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/e2e.md)<br>2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；离线重判保留complet… | [thead-ppu](reports/thead/thead-ppu/e2e.md)<br>最小消费者范围。✅ 拦截 8 次；logits diff=0.000e+00；greedy 1.00；两级梯度 diff=0（flag_gems 缺证,…<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/e2e.md)<br>2026-10-28 tiny-Llama EngineCore 记录命中 10 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/e2e.md)<br>nn.Embedding+MLP 最小消费者基线/注入对照，logits与梯度差0，贪心一致率1.00；不含本栈真实引擎<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19 | [cambricon](reports/cambricon/cambricon/e2e.md)<br>历史mini-decoder最小消费者，注入8次，logits与两级梯度diff=0，greedy=1.00；非真实引擎，未证明当前安装候选栈 | — | — |
+| 证据等级 | [ascend910](reports/ascend/ascend910/e2e.md)<br>C1<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](reports/thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/e2e.md)<br>C1<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C2 | [cambricon](reports/cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | [ascend910](reports/ascend/ascend910/README.md)<br>未声明<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/README.md)<br>complete-pending-review | [thead-ppu](reports/thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>未声明<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | [cambricon](reports/cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | [ascend910](reports/ascend/ascend910/README.md)<br>候选实测，尚未批准<br><br>[ascend910-c2-vllm](reports/ascend/ascend910-c2-vllm/README.md)<br>未列入候选包 | [thead-ppu](reports/thead/thead-ppu/README.md)<br>未列入候选包<br><br>[thead-ppu-c2](reports/thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准<br><br>[p800-kunlunxin-gems5](reports/kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | [cambricon](reports/cambricon/cambricon/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](reports/development.md) · [精度对照](reports/accuracy.md) · [性能对照](reports/performance.md) · [测试对照](reports/test-report.md) · [端到端对照](reports/e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子总体报告: embedding（aten::embedding）
 
 > **当前汇总**：本页当前交付为 P800/Kunlunxin、Cambricon MLU590、
 > T-head PPU ZW810E（dev + **C2 真实 vLLM** 双栈）与
@@ -20,7 +55,7 @@
 | 路线 | **A1**（aten 拦截） |
 | 日期 / 状态 | 2026-10-23 三平台交付；2026-10-28 thead-ppu C2 PASS；Ascend910 C2 证据 2026-10-31（**complete-pending-review**，2026-11-01 离线重判 exit 0，三层历史记录见下方） |
 
-## Ascend910 记录（C0/C1 历史实验 + C2 当前证据）
+### Ascend910 记录（C0/C1 历史实验 + C2 当前证据）
 
 Ascend910 的 C2 当前证据在 [reports/c2_ascend910.md](reports/c2_ascend910.md)
 （profile `ascend910-c2-vllm`，真实 vLLM-Ascend 前向命中 97 次、
@@ -34,7 +69,7 @@ Ascend910 的 C2 当前证据在 [reports/c2_ascend910.md](reports/c2_ascend910.
 | 路线 | A1：`AutogradPrivateUse1` |
 | 日期 / 状态 | 2026-09-30 / 历史记录 |
 
-## 实现矩阵（当前 P800/MLU 与历史 Ascend）
+### 实现矩阵（当前 P800/MLU 与历史 Ascend）
 
 表中的 P800 和 Cambricon 行属于当前交付；Ascend910 行仅用于历史追溯。
 
@@ -47,7 +82,7 @@ Triton gather 在两平台均慢数十倍（P800 4.6-69x、Ascend 探针见
 reports/performance.md），保留为可复现平台探针——embedding 的本质是
 gather，行采集是厂商库强项，**生产委托是两平台一致的工程结论**。
 
-## 验证矩阵（历史 Ascend 与 P800 复验记录）
+### 验证矩阵（历史 Ascend 与 P800 复验记录）
 
 本节的 Ascend910 行属于历史实验，P800 行属于当前复验；Cambricon 结果见下方独立矩阵。
 
@@ -80,7 +115,7 @@ gather，行采集是厂商库强项，**生产委托是两平台一致的工程
 | torch 级 | [kernel/torch_level.py](kernel/torch_level.py) | ✅ | 独立 index-select 参考/对照 |
 | 硬件级 | [kernel/hardware_level/README.md](kernel/hardware_level/README.md) | ⬜ 置空 | native row-gather 已达到生产水位，暂无重写收益 |
 
-## 验证矩阵（三层，P800）
+### 验证矩阵（三层，P800）
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -92,7 +127,7 @@ gather，行采集是厂商库强项，**生产委托是两平台一致的工程
 | 性能 | `script/bench_perf.py` | 大 shape native parity；Triton 显著慢 |
 | dispatch | `script/bench_dispatch.py` | native / direct 行有效；**A1 行作废待复测**（见遗留 4） |
 
-## 验证矩阵（三层，cambricon / MLU590）
+### 验证矩阵（三层，cambricon / MLU590）
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -105,7 +140,7 @@ gather，行采集是厂商库强项，**生产委托是两平台一致的工程
 | dispatch | `script/bench_dispatch.py --device mlu:0` | A1 − native ≈ **+0.059ms**（3 轮 0.059/0.060/0.061） |
 | 单测 | `pytest tests/unit -q` | 20 passed |
 
-## 验证矩阵（三层，thead-ppu / PPU ZW810E）
+### 验证矩阵（三层，thead-ppu / PPU ZW810E）
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -121,7 +156,7 @@ gather，行采集是厂商库强项，**生产委托是两平台一致的工程
 | 单测 | `pytest tests/unit -q` | 46 passed |
 | 平台报告 | [reports/thead-ppu.md](reports/thead-ppu.md) | 首测/验证/性能全记录 |
 
-## 性能速览（fp16）
+### 性能速览（fp16）
 
 | shape | ours（index_select） | native F.embedding | Triton 探针 |
 |---|---|---|---|
@@ -143,7 +178,7 @@ P800 forward（fp16）：
 
 P800 backward 16k×D128：
 
-## A1 注册点（平台差异，sdpa 开发报告 §3.1 证据链复用）
+### A1 注册点（平台差异，sdpa 开发报告 §3.1 证据链复用）
 
 torch_npu 栈拦截点为 **AutogradPrivateUse1**（PrivateUse1 永不命中）；
 register_a1 已按 dispatch_key 自动选择 backend（p800→AutogradCUDA /
@@ -191,9 +226,9 @@ thead-ppu backward 16k×D128：
 `ops.embedding.native.forward` 0.030ms / 286.90 GB/s；`perf/baselines/thead-ppu.json`
 共 6 条 case（含 T1 sdpa 4 条）。
 
-## 结论与遗留
+### 结论与遗留
 
-## 结论
+### 结论
 
 当前三平台按 MERGE 流程合入：生产路径与 P800 同构（厂商委托），
 三层 + 黄金 + 性能全绿，委托实现 err=0.0。Triton 探针数据进一步
@@ -207,7 +242,7 @@ inverse-frequency 补偿。三平台共用同一套三层测试与 174 条黄金
 逐位判据一致。thead-ppu 的接入同时验证了 cuda 双候选路由（XMLIR/PPU
 按栈身份探测）——未来再有伪装 CUDA 的栈按 MERGE.md 探测链扩展即可。
 
-## 交付物清单
+### 交付物清单
 
 | 内容 | 位置 |
 |---|---|
@@ -231,7 +266,7 @@ inverse-frequency 补偿。三平台共用同一套三层测试与 174 条黄金
 | thead-ppu dispatch 原始数据 | [reports/dispatch_thead-ppu.json](reports/dispatch_thead-ppu.json) |
 | perf 门禁基线 | `perf/baselines/cambricon.json`（33 case）、`perf/baselines/thead-ppu.json`（6 case） |
 
-## 遗留
+### 遗留
 
 1. `sparse=True` backward / sparse weight gradient 不在本期范围（MLU 侧显式
    `NotImplementedError`，避免 torch_mlu 返回 COO 稀疏梯度）；
@@ -243,3 +278,5 @@ inverse-frequency 补偿。三平台共用同一套三层测试与 174 条黄金
    `bench_dispatch.py` 未持有 `torch.library.Library` 的缺陷（析构即反注册，
    实测的是未注册状态），本机无 `torch_xmlir` 无法重测；native / direct 两行
    仍然有效。详见 [reports/cambricon.md](reports/cambricon.md) §7。
+
+</details>

@@ -1,0 +1,25 @@
+# linear · 端到端
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>ATen 原生组合分解复用（addmm/mm; 双键 AutogradPrivateUse1+PrivateUse1） | [thead-ppu](thead/thead-ppu/README.md)<br>native 委托（AutogradCUDA + CUDA redispatch）<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>native 委托（AutogradCUDA + CUDA redispatch） | — | — | — | — |
+| 端到端 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-12-09 双模型 token 一致；SmolLM2 生成 2057 / engine总 2178，GPT-2 生成 153 / engine总… | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1最小消费者。bf16 mini FFN（Linear+GELU+Linear）基线/注入 logits_diff=0，top1_match=True；…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-12-01 双模型 token 逐位一致；tiny-Llama 生成窗 153 / worker总 171 次，tiny-GPT-2 生成窗 1… | — | — | — | — |
+| 证据等级 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | — | — | — | — |
+| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>complete-pending-review | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | — | — | — | — |
+| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>未列入候选包 | [thead-ppu](thead/thead-ppu/README.md)<br>未列入候选包<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | — | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+## 消费者与证据范围
+
+按上表的环境链接查阅消费者、命中阶段、基线与注入结果。最小消费者只证明对应计算链，真实引擎以实际阶段的命中记录为准。

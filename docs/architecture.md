@@ -140,7 +140,7 @@ flagos-op-templates/
 ├── templates/                模板中心: [算子样板](../templates/operator/README.md) + 报告模板
 │   └── operator/             单算子自包含样板: kernel/（三级）· test/（三层）
 │                             · example.py（一键编排+perf_cases）· goldendata/
-│                             · script/ · REPORT + reports/（交付四件套模板）
+│                             · script/ · REPORT + reports/<family>/<profile>/（分环境报告）
 ├── reports/examples/         [已填样例报告](../reports/examples/README.md)（其余 reports/ 生成物不入库）
 └── scripts/                  一键脚本 / [黄金构建](testing.md#golden) / [漂移实验](testing.md#drift)
                              / [输入生成](testing.md#inputs) / [环境快照](reporting.md#env) / [报告骨架](reporting.md#scaffold)

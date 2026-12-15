@@ -1,6 +1,33 @@
-# 精度分册: gelu（2026-11-25/27）
+# gelu · 精度
 
-## 容差依据（docs/acceptance.md 唯一权威表）
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>FlagGems 5.3.5 CANN pow 修复实现复用（none/tanh 前反向; 双键注册） | [thead-ppu](thead/thead-ppu/README.md)<br>Triton 自研（#11/#15 防护 + geluFIX 写法规约）<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>Triton 自研（#11/#15 防护 + geluFIX 写法规约） | — | — | — | — |
+| 黄金 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/accuracy.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/accuracy.md)<br>triton: &#91;gelu:triton@cuda:6&#93; 150/150 PASS, worst=9.766e-04；native: &#91;gelu:nati…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/accuracy.md)<br>暂无独立摘要 | — | — | — | — |
+| 精度 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/accuracy.md)<br>fp16 max_abs=0.000122070、rel=0.0000259551；bf16 max_abs=0.0000152588、rel=0.000… | [thead-ppu](thead/thead-ppu/accuracy.md)<br>triton: &#91;gelu:triton@cuda:6&#93; 150/150 PASS, worst=9.766e-04；native: &#91;gelu:nati…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/accuracy.md)<br>tiny-Llama 和 tiny-GPT-2 双跑各两条、每条16个生成 token 逐位一致；未提供局部浮点最大误差。 | — | — | — | — |
+| 端到端 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗… | [thead-ppu](thead/thead-ppu/e2e.md)<br>BF16 小型 FFN 基线与注入对照，logits 差为 0，Top-1 一致<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-12-01 双模型 token 逐位一致；tiny-Llama 生成窗 0 / worker总 0 次，tiny-GPT-2 生成窗 34 /… | — | — | — | — |
+| 证据等级 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | — | — | — | — |
+| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>complete-pending-review | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | — | — | — | — |
+| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>未列入候选包 | [thead-ppu](thead/thead-ppu/README.md)<br>未列入候选包<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | — | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 精度分册: gelu（2026-11-25/27）
+
+### 容差依据（docs/acceptance.md 唯一权威表）
 
 - pointwise 有界输出 → abs: fp32=1e-5(2e-5) / fp16|bf16=1e-2
 - GEMM/乘加放大形态 → rel: 5e-2（除以 max|ref|）
@@ -8,7 +35,7 @@
   `python3 script/check_accuracy.py --impl triton --device cuda:6 --flagfix-replay`
   逐项重放，`none/tanh × forward/backward` 分别记 PASS/FAIL。
 
-## FlagFix 负尾重放（真机 cuda:6, 2026-11-27）
+### FlagFix 负尾重放（真机 cuda:6, 2026-11-27）
 
 ```
 none/forward:   PASS err=3.730008302e-09
@@ -20,7 +47,7 @@ tanh/backward:  PASS err=3.884027822e-10
 
 判定使用独立 fp64 参考；`+inf` 仍作为 observed，不计 PASS。
 
-### 判据升级与置零突变回归（2026-11-30 第二轮第 3 点, head 8878bf0）
+#### 判据升级与置零突变回归（2026-11-30 第二轮第 3 点, head 8878bf0）
 
 复审指正: 原始负尾 backward 分支误用前向输出作官方参考——官方梯度
 max≈2.98e-8 被 atol=1e-7 吸收, 全零梯度被放过。修正: backward 官方
@@ -56,26 +83,28 @@ FLAGFIX-REPR tanh/backward:  PASS rel_err=1.894e-06 abs_err=4.221e-08 all_zero=F
 forward rel_err=1.0 为"fp32 输出 0 vs fp64 参考 -3.7e-9"的饱和项
 披露, 官方 fp32 语义一致。
 
-## 黄金校验（真机 cuda:6）
+### 黄金校验（真机 cuda:6）
 
 ```
 triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:native@cuda:6] 150/150 PASS, worst=9.766e-04
 ```
 
-## 误差来源说明
+### 误差来源说明
 
 - bf16 量化噪声 ~1e-2（容差档依据）; 参考实现 fp64 内部 + cast 回,
   不把量化噪声当实现误差;
 - 累加型算子（无（逐 elementwise））以独立高精度参考判卷, 消除累加序噪声。
 
-## 边界记录
+### 边界记录
 
 - 非有限值 parity 以官方 CPU ATen 为锚（+inf 行为的平台分化见 PLATFORM.md）。
 
 
-## Ascend 910（2026-12-08, issue #72）
+### Ascend 910（2026-12-08, issue #72）
 
 - 黄金: 144/144 PASS, worst 1.953e-03（CPU 生成黄金, `--device npu:0`）。
 - 原生 vs CPU fp64 / A1 vs 原生 / FlagGems 对照原始数据:
   `probes/out/ascend910_dense_p0_probe.json`（items.native / a1 / flaggems）。
 - 边界: CANN int-pow 反例回放（当前栈未复现）+ none/tanh 前反验收。
+
+</details>

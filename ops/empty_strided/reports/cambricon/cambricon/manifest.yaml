@@ -1,0 +1,83 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: empty_strided
+family: cambricon
+profile: cambricon
+implementation: A1 · torch
+evidence:
+  profile: cambricon
+  level: C1
+  basis: framework_level 基线/注入双跑，应用式前向消费 empty_strided 并对拍
+source_manifest: ops/empty_strided/manifest.yaml
+summary:
+  registration:
+    value: '`AutogradPrivateUse1`（兼容 `PrivateUse1`）'
+    source:
+      profile: cambricon
+      path: ops/empty_strided/PLATFORM.md
+      locator: 2. cambricon（MLU590）绑定 / A1 拦截 key
+  kernel:
+    value: PASS（16 项）
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / kernel 层（元数据）
+  op:
+    value: aten::empty_strided@PrivateUse1（拦截 2 次）
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 框架层（注册/拦截）
+  framework:
+    value: PASS
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 应用层
+  golden:
+    value: 30/30
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 黄金（元数据）
+  e2e:
+    value: 最小消费者范围。PASS
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 应用层；非真实引擎
+  accuracy:
+    value: 多种 shape、dtype、设备与连续及非连续 stride 检查通过，覆盖零元素张量。
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 3. 精度、正确性或元数据结果
+  performance:
+    value: 历史基线；ops.empty_strided.reference=0.006967 ms（2026-09-23T04:09:13.868905+00:00）；ops.empty_strided.torch=0.012579
+      ms（2026-09-23T04:08:48.328915+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: cambricon
+      path: perf/baselines/cambricon.json
+      locator: cases.ops.empty_strided.reference, cases.ops.empty_strided.torch
+  shape:
+    value: "契约按size/stride分配未初始化张量；测试定义含(4,4) stride=[1,0]重叠与(0,5)零元素"
+    source:
+      profile: cambricon
+      path: ops/empty_strided/test/kernel_level.py
+      locator: "run(profile) 的输入构造与元数据断言（测试定义，非新增实测）"
+  dtype:
+    value: "测试定义包含bf16/fp16/fp32；具体布局、方向和断言以run(profile)为准"
+    source:
+      profile: cambricon
+      path: ops/empty_strided/test/kernel_level.py
+      locator: "run(profile) 的dtype枚举；result_type还见_DTS（测试定义，非新增实测）"
+  backward:
+    value: "按size/stride分配契约，无输入张量数值依赖；该入口无数值反向对照"
+    source:
+      profile: cambricon
+      path: ops/empty_strided/reference.py
+      locator: "文件头语义契约与参考函数（契约判定，非新增实测）"
+implementation_source:
+  profile: cambricon
+  path: ops/empty_strided/PLATFORM.md
+  locator: 2. cambricon（MLU590）绑定 / 实现路径与绑定结论

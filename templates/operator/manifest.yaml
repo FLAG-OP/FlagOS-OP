@@ -1,0 +1,9 @@
+# Fill this source manifest when adding an operator. Do not publish this placeholder.
+name: my_op
+directory: my_op
+group: null
+route: null
+purpose: <填写算子语义与公开入口>
+key_result: <填写已验证结论及范围>
+delivery_status: in-development
+platforms: {}

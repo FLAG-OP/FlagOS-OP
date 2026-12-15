@@ -8,6 +8,10 @@
 
 ## 组成
 
+使用 LLM 时可调用 [`$flagos-op-docs`](../templates/operator/skills/flagos-op-docs/SKILL.md)，
+指定算子、profile、证据路径和允许修改的范围。查看[文档缺项](../ops/DOCUMENTATION.md)可定位待核对的历史记录。
+单环境只读检查示例为 `python3 scripts/check_operator_docs.py --operator embedding --profile cambricon`。
+
 | 组件 | 位置 | 用途 |
 |---|---|---|
 | 开发报告模板 | [templates/op-development-report.md](../templates/op-development-report.md) | 手写完整报告的骨架（7 章+附录） |
@@ -21,11 +25,11 @@
 当前规范以 `templates/operator/` 为算子目录唯一模板。根目录下两个 `op-*.md`
 模板用于兼容旧报告，不再作为新算子目录的第二套结构。
 
-三类报告各司其职，典型用法是: 开发过程中随手维护**总报告**
-（REPORT.md，一页），数据沉淀进**分册**（reports/，精度和性能各一本，
-脚本可直接生成表格），评审或归档时再写完整的**开发报告**——它叙事
-最全但成本也最高，不必每个算子都写。已填样例见
-[reports/examples](../reports/examples/README.md)。
+新报告以 `ops/<op>/reports/<family>/<profile>/` 为单位。按[平台模板](../templates/operator/reports/_platform/README.md)
+维护开发、精度、性能、测试、端到端五分册。原件放在同级 `evidence/`，历史报告保留原路径。
+在环境 manifest 填写带来源的 summary 和证据等级，运行 `python3 scripts/build_ops_index.py`
+刷新六平台横表。正文写在自动标记之外，具体步骤见[目录指南](operator-catalog.md)。
+历史完整报告范例见 [reports/examples](../reports/examples/README.md)。
 
 ### 应用证据和状态
 

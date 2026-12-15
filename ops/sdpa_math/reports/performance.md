@@ -1,11 +1,37 @@
-# 性能报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
+# sdpa_math · 性能
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken…<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken… | [thead-ppu](thead/thead-ppu/README.md)<br>flash/efficient 分流 O/LSE 加 exact-P 重建<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>历史 C2 使用 torch_level ATen 组合（SDPA_MATH_IMPL=torch）；dev fast 路径独立记录 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800）<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800） | — | — | — |
+| 性能 | [ascend910](ascend/ascend910/performance.md)<br>历史基线；ops.sdpa_math.reference=0.891694 ms（2026-09-30T06:54:03.649727+00:00）；op…<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/performance.md)<br>同MATH路径inject/baseline_math中位比1.0634；相对原生融合注意力inject/baseline=1.2876。warmup1+… | [thead-ppu](thead/thead-ppu/performance.md)<br>历史基线；ops.sdpa_math.native=0.78066 ms（2026-10-24T09:27:30.888496+00:00）；ops.sd…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/performance.md)<br>历史双跑全流程 elapsed_s baseline 54.506 / injected 53.405；包括引擎初始化，缺重复采样，不作为算子延迟或加速比。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/performance.md)<br>历史基线；ops.sdpa_math.native=1.03468 ms（2026-10-01T13:19:04.750914+00:00）；ops.sd…<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/performance.md)<br>共享引擎baseline22.9891秒、注入26.5759秒；联合embedding注入，非sdpa_math独立加速比 | — | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>最小消费者 NPU 双跑，概率图最大绝对差 2.98e-8，全权重梯度最大绝对差 1.75e-10<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；单请求范围、管理方待审阅。 | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者 8/8，拦截 21 次，开发环境缺 FlagGems，跨层一致性单列缺证<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-10-28 tiny-Llama EngineCore 记录命中 20 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>FlagGems GELU+A1的4层mini-LLM，拦截936次，logits差0.015625，top1=0.99375，8步贪心一致；训练梯度对照通过<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8 | — | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C2 | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>complete-pending-review | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>未列入候选包<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>未列入候选包 | [thead-ppu](thead/thead-ppu/README.md)<br>未列入候选包<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 性能报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
 
 > 数据来源: `python3 script/bench_perf.py`（本算子单测）·
 > `scripts/perf_run.py --pattern sdpa_math` + `perf_compare.py`（回归门禁）。
 > 口径: 短采样 warmup=20 + iters≤100、计时段前后同步、每用例**独立子进程**
 > （[#10](../../../docs/known-issues.md)）、读一个输出元素防异步早退。
 
-## 1. 配置
+### 1. 配置
 
 | 项 | 值 |
 |---|---|
@@ -13,7 +39,7 @@
 | 设备 | Ascend910_9382（`npu:0`）· P800（`cuda:1`）· CPU（128 线程容器） |
 | 口径说明 | **同输出契约**才算数：本算子必须物化 `(B,Hq,Sq,Skv)` 概率图，因此基线选同为"返回 `(out, P)`"的原生 **math 后端**；`F.sdpa` 走融合注意力（**不返回 P**）只作参考列 |
 
-## 2. 结果：NPU fp16（`--device npu:0 --register`）
+### 2. 结果：NPU fp16（`--device npu:0 --register`）
 
 speedup = 原生 math / ours（>1 表示 ours 更快）。数据: [perf_ascend910.json](perf_ascend910.json)。
 
@@ -40,7 +66,7 @@ speedup = 原生 math / ours（>1 表示 ours 更快）。数据: [perf_ascend91
 不产出 P、且走 FlashAttention 类融合 kernel——**不能**作为本算子的判卷基线，
 但说明: 若消费方不需要概率图，应优先用 `F.sdpa`。
 
-## 3. 结果：CPU fp32（`--device cpu`）
+### 3. 结果：CPU fp32（`--device cpu`）
 
 数据: [perf_cpu.json](perf_cpu.json)。自研列 = `kernel/torch_level.py`（CPU 交付实现）。
 
@@ -53,7 +79,7 @@ speedup = 原生 math / ours（>1 表示 ours 更快）。数据: [perf_ascend91
 | decode D128 | 1.059ms | 1.316ms | **1.24x** | 1.180ms | 1.12x |
 | tail100 D64 | 0.924ms | 1.184ms | **1.28x** | 1.026ms | 1.15x |
 
-## 3.1 结果：P800 fp16（`--device cuda:1 --register`）
+### 3.1 结果：P800 fp16（`--device cuda:1 --register`）
 
 数据: [perf_p800-kunlunxin.json](perf_p800-kunlunxin.json)。P800 生产路径为
 `kernel/p800_fast_level.py`：vendor efficient kernel 计算 `O/LSE`，再用
@@ -73,7 +99,7 @@ native baseline 同样返回 `(out, P)`。
 相对原 `torch_level` 组合（约 0.34-2.41ms），主要收益来自两点：
 vendor kernel 承接 `O` 的 PV 调度，`LSE` 使 `P` 生成免做行 max/sum 归约。
 
-### 3.2 P800 参考口径：与不返回 `P` 的 `F.sdpa`
+#### 3.2 P800 参考口径：与不返回 `P` 的 `F.sdpa`
 
 数据: [perf_f_context_p800-kunlunxin.json](perf_f_context_p800-kunlunxin.json)。
 入口: `script/bench_f_context.py`（fp16，warmup=20，iters=100）。
@@ -93,7 +119,7 @@ vendor kernel 承接 `O` 的 PV 调度，`LSE` 使 `P` 生成免做行 max/sum �
 这也解释了内部融合的收益上限：即使把 `P` 生成和 `PV` 完全融合，
 仍必须写出全量 `P`，无法达到 no-P FlashAttention 的带宽/显存形态。
 
-### 3.3 A100 绝对性能口径
+#### 3.3 A100 绝对性能口径
 
 当前缺少同机/同协议的 A100 `aten::_scaled_dot_product_attention_math`
 数据，因此**不能给出同输出契约的 A100 加速比**。已有
@@ -104,7 +130,7 @@ vendor kernel 承接 `O` 的 PV 调度，`LSE` 使 `P` 生成免做行 max/sum �
 还额外物化概率图，绝对差距大概率存在；结论需待 A100 private-math
 实测补齐。
 
-### 3.4 FlagOS 端到端参考（2026-10-02）
+#### 3.4 FlagOS 端到端参考（2026-10-02）
 
 数据: [e2e_flagos_p800-kunlunxin.json](e2e_flagos_p800-kunlunxin.json)。
 负载为 4 层 mini-LLM（D128 · GQA 8/2 · FFN256 · vocab1024），native 与
@@ -132,7 +158,7 @@ speedup = native / plugin（>1 表示 plugin 更快）。
 fused backward 自身比 generic A1 backward 快 **1.45-1.50x**。模型中
 GEMM/MLP 占比较高，单算子 1.46-2.21x 被稀释；多步生成为 **1.09x**。
 
-## 4. 回归门禁（入库基线）
+### 4. 回归门禁（入库基线）
 
 `python3 scripts/perf_run.py --device ascend910 --pattern sdpa_math --update-baseline`
 → `python3 scripts/perf_compare.py --device ascend910`
@@ -153,7 +179,7 @@ GEMM/MLP 占比较高，单算子 1.46-2.21x 被稀释；多步生成为 **1.09x
 > [`common/perf_registry.py`](../../../common/perf_registry.py)。基线于
 > 2026-09-30 首次入库（算子新增，非环境升级触发）。
 
-### 4.1 P800 门禁（优化后基线）
+#### 4.1 P800 门禁（优化后基线）
 
 ```bash
 python3 scripts/perf_run.py --device p800-kunlunxin \
@@ -169,7 +195,7 @@ python3 scripts/perf_compare.py --device p800-kunlunxin
 **结论: FAIL 0 · WARN 0 · NEW 0**。本次基线更新是 P800 exact-P fast path
 的 intentional optimization，不是环境漂移。
 
-## 5. 分析
+### 5. 分析
 
 **测量口径两点**：
 - **JIT 编译不进均值**：triton 首次调用含在线编译（实测 4261ms），随后
@@ -214,7 +240,7 @@ autograd 场景按语义保守回退 `torch_level`。
 ±1% 内，见 §4，无超阈回退）；P800 门禁 OK（新 fast-path 基线
 Δ=0.0%）。
 
-## 6. 单 kernel 融合实验（2026-10-01）
+### 6. 单 kernel 融合实验（2026-10-01）
 
 **动机**：小形状被 launch 主导（地板 97µs），causal 路径 3 次 launch
 ≈0.29ms ≈ decode 整体耗时。做法：`_probs_kernel` 增加 `HAS_PV` 模式，
@@ -263,7 +289,7 @@ kernel 启动，流水下才摊薄），详见 §9。
 不变**（融合/两段式两路径都覆盖）；`example.py ascend910` 52/21/8
 全绿；`example.py cpu` 全绿；门禁 FAIL 0（§4）。
 
-## 7. 复现
+### 7. 复现
 
 ```bash
 python3 script/bench_perf.py --device npu:0 --register \
@@ -282,7 +308,7 @@ python3 ../../scripts/perf_run.py     --device p800-kunlunxin \
 python3 ../../scripts/perf_compare.py --device p800-kunlunxin # 门禁（FAIL 0）
 ```
 
-## 8. 分离实验：decode 差距归因（2026-10-02）
+### 8. 分离实验：decode 差距归因（2026-10-02）
 
 **测量陷阱（本次教训，先行记录）**：`register_a1()` 返回的 kernel lib
 列表若不被调用方持有，注册会随 GC 失效——大量早期探针（`step_break`、
@@ -334,7 +360,7 @@ contiguous 243.1 ≈ transposed 244.6（native 188.0/194.3）→ **布局
 分配 19µs、python ~35µs，为 triton/本栈发射地板的栈级属性）与注册
 包装 ~40µs；单算子内可压缩空间有限（§5 优化方向）。
 
-## 9. 端到端结果与优化分解（2026-10-02）
+### 9. 端到端结果与优化分解（2026-10-02）
 
 **负载**（`probes/e2e_probe.py`）：MiniDecoder 4 层 × D512 × H8，每层消费 P
 （蒸馏式熵正则），fp16 + 注册路径：
@@ -390,12 +416,12 @@ python3 probes/sameproc_ab.py                     # 同进程 A/B（§8）
 python3 example.py ascend910 && python3 script/check_accuracy.py --impl triton
 ```
 
-## 10. 结果：thead-ppu fp16（2026-10-24）
+### 10. 结果：thead-ppu fp16（2026-10-24）
 
 设备 `cuda:6`（PPU-ZW810E）。数据: [perf_thead-ppu.json](perf_thead-ppu.json)
 与 `perf/baselines/thead-ppu.json`。
 
-### 10.1 直调（`--register` 后 A1 拦截路径）
+#### 10.1 直调（`--register` 后 A1 拦截路径）
 
 | shape | ours(ms) | native(ms) | speedup |
 |---|---:|---:|---:|
@@ -409,7 +435,7 @@ python3 example.py ascend910 && python3 script/check_accuracy.py --impl triton
 注: `--register` 后 native 也走本实现（成对注册），故 speedup 接近 1.0；
 真实对比见 §10.2。
 
-### 10.2 perf_run 基线（未注册进程，native = 原生 composite math）
+#### 10.2 perf_run 基线（未注册进程，native = 原生 composite math）
 
 | case | latency_ms | TFLOPS |
 |---|---:|---:|
@@ -421,7 +447,7 @@ python3 example.py ascend910 && python3 script/check_accuracy.py --impl triton
 **direct 2.38x native composite**（同为返回 out+P 的公平口径）。
 门禁: FAIL 0 · WARN 0 · NEW 0 · 共 8 条（含 T1/T2 基线）。
 
-### 10.3 复现
+#### 10.3 复现
 
 ```bash
 python3 script/bench_perf.py --device cuda:6 --register \
@@ -429,3 +455,5 @@ python3 script/bench_perf.py --device cuda:6 --register \
 python3 scripts/perf_run.py --device thead-ppu --pattern ops.sdpa_math
 python3 scripts/perf_compare.py --device thead-ppu
 ```
+
+</details>

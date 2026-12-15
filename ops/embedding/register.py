@@ -100,29 +100,21 @@ def _backend_for(dispatch_key: str, platform=None):
     return by_key[dispatch_key]
 
 
-class _EmbeddingA1Function(torch.autograd.Function):
+try:
+    from .kernel.autograd import EmbeddingFunction, forward as _embedding_forward, apply as _embedding_apply
+except ImportError:
+    from kernel.autograd import EmbeddingFunction, forward as _embedding_forward, apply as _embedding_apply
+
+
+class _EmbeddingA1Function(EmbeddingFunction):
     """Native row-gather forward plus dense semantic backward."""
 
     @staticmethod
     def forward(ctx, weight, indices, padding_idx, scale_grad_by_freq,
                 sparse):
-        ctx.save_for_backward(indices)
-        ctx.num_weights = weight.shape[0]
-        ctx.padding_idx = padding_idx
-        ctx.scale_grad_by_freq = scale_grad_by_freq
-        ctx.sparse = sparse
-        return embedding(
-            weight, indices, padding_idx, scale_grad_by_freq, sparse
-        )
-
-    @staticmethod
-    def backward(ctx, grad_output):
-        indices, = ctx.saved_tensors
-        grad_weight = embedding_backward(
-            grad_output, indices, ctx.num_weights, ctx.padding_idx,
-            ctx.scale_grad_by_freq, ctx.sparse,
-        )
-        return grad_weight, None, None, None, None
+        from types import SimpleNamespace
+        backend = SimpleNamespace(embedding=embedding, embedding_backward=embedding_backward)
+        return _embedding_forward(ctx, backend, weight, indices, padding_idx, scale_grad_by_freq, sparse)
 
 
 def register_a1(dispatch_key: str = "AutogradCUDA",
@@ -155,9 +147,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
         if counter is not None:
             counter["n"] = counter.get("n", 0) + 1
         _bump_count_file()
-        return _EmbeddingA1Function.apply(
-            weight, indices, padding_idx, scale_grad_by_freq, sparse
-        )
+        return _embedding_apply(backend, weight, indices, padding_idx, scale_grad_by_freq, sparse)
 
     lib = torch.library.Library("aten", "IMPL")
     lib.impl("embedding", impl, dispatch_key)

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### 0.17.0rc1 平台自测候选
+
+- 按 1124 台账整理 225 个算子的六平台交付总表，分别链接实现、在研任务和固定版本的上游源码。
+- 将 25 个算子目录的公共契约、环境记录和五类报告分层维护，模板支持单独增加平台。
+- 增加[文档构建 Skill](templates/operator/skills/flagos-op-docs/SKILL.md)、结构化分册范本及逐环境证据检查。
+- 提供利用已有 FlagGems 注册入口的离线 wheel、最小消费者自测与报告回收工具。
+  [候选范围](docs/release.md)列出适用环境，公开预发布等待实机报告和审阅。
+
 ### Added
 - **Ascend 910 P0 稠密组七入口平台交付（issue #72，2026-12-08）**：
   `linear/matmul/layer_norm/native_layer_norm/softmax/_softmax/gelu` 新增

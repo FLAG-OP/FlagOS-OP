@@ -1,45 +1,30 @@
-# 算子测试报告: &lt;算子名&gt;
+# {{operator}} · 三层测试对照
 
-> 已填范本（真实数据）:
-> [softmax-fullstack/reports/test-report.md](../../../examples/softmax-fullstack/reports/test-report.md)
+<!-- operator-reports:begin -->
+## 六平台交付范围
 
-| 项 | 值 |
-|---|---|
-| 算子名称 / 路线 / 级别 | |
-| 目标设备 / 测试日期 | |
-| 结论 | 通过 / 有条件通过 / 不通过 |
+每个已实现 profile 独立登记证据，硬件与运行时以设备 profile 为准。公共契约与平台实验分别维护。
 
-## 1. 测试范围
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Kernel | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Op | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Framework | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 端到端 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 证据等级 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 验收 / 审阅 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 随包发布 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
 
-| 层级 | 覆盖 | 入口 | 结果 |
-|---|---|---|---|
-| kernel 层 | ☐ | `test/kernel_level.py` | |
-| 框架层 | ☐ | `test/op_level.py` | |
-| 应用层 | ☐ | `test/framework_level.py` | |
-| 黄金回归 | ☐ | `script/` 两脚本 | |
-| 性能门禁 | ☐ | `scripts/perf_compare.py` | |
-| 跨层一致性 | ☐ | 仓库 `--consistency` | |
+资料组织见 [平台交付模板](_platform/README.md)。未填实验结果不代表通过，随包发布另需安装验收。
+<!-- operator-reports:end -->
 
-一键: `python3 example.py <profile>`
+## 各层验证目标
 
-## 2. 环境
+| 层级 | 要回答的问题 | 入口 |
+|---|---|---|
+| Kernel | 参考对照、边界输入、确定性和输入敏感性是否符合契约 | [kernel_level.py](../test/kernel_level.py) |
+| Op | 公开入口实际命中哪个实现，退出后是否恢复，异常路径是否符合约定 | [op_level.py](../test/op_level.py) |
+| Framework | 下游消费者是否实际使用目标结果，基线和注入结果是否一致 | [framework_level.py](../test/framework_level.py) |
 
-> `check_env` 核对结果（n/n）。
-
-## 3. 精度结果
-
-三方表（dtype × 自研/FlagGems/原生，判定 ✓/⚠）+ 哨兵 + 黄金 n/n。
-口径见[验收标准](../../../docs/acceptance.md#accuracy)。
-
-## 4. 性能结果
-
-三方表 + 精度代价列；微算子附 `bench_dispatch.py` 分发开销。
-
-## 5. 问题与风险
-
-| # | 描述 | 影响 | 状态 |
-|---|---|---|---|
-
-## 6. 结论
-
-<对照 Must/Should 分级给结论>
+实现后可在仓库根目录执行 `python3 ops/{{operator}}/example.py <profile>`。在各环境测试分册记录实际命令和每层结论，区分成功、失败、跳过与未执行。

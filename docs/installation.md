@@ -2,16 +2,35 @@
 
 [← 返回文档中心](index.md)
 
-这份指南回答四个问题：
+## 业务使用候选 wheel
 
-1. 下载 FlagOS-OP 后如何让 Python 找到它；
-2. FlagOS-OP 算子和 FlagGems 如何分工、如何共存；
-3. 如何注册算子、确认命中，并用子进程隔离实验。
-4. 常见业务链路应选择 direct、FlagGems 还是 A1 映射。
+[快速安装](../INSTALL.md)给出离线命令和最小示例。[候选清单](release.md)列出五套可测试环境、适配范围及回传方式。
+当前仅提供内部验证包，未上传 PyPI。安装包沿用已有 PyTorch、FlagGems 和厂商运行时，不会改写这些包的代码。
 
-> 当前发布方式：FlagOS-OP 以 **源码仓库** 交付，还没有发布 PyPI 包，
-> 也没有提供 `pip install flagos-op`。不要把本仓库安装进 FlagGems 源码树；
-> 两者是并列组件，通过 Python import 和 PyTorch dispatcher 配合。
+安装后的新 Python 进程通过 `flagos_op.pth` 准备导入钩子。单独启动 Python 不会加载 PyTorch。
+导入 FlagGems 后检查设备厂商、型号和软件版本，匹配唯一环境时，在原注册阶段替换已选实现或补齐缺失入口。
+注册仍由 FlagGems 管理，保留调用方的 include、exclude 和作用域。其他平台或版本继续使用原有实现。
+
+| 业务需求 | 使用方式 |
+|---|---|
+| 在进程内按 FlagGems 默认策略启用 | `flag_gems.enable()` |
+| 只启用一项 | `flag_gems.only_enable(include=["embedding"])` |
+| 限定一段代码 | `with flag_gems.use_gems(include=["embedding"]):` |
+| 检查当前进程是否接入和实际命中 | `import flagos_op` 后查看 `flagos_op.status()` |
+| 对照原始实现 | 在新进程启动前设置 `FLAGOS_OP_DISABLE=1` |
+| 移除候选包 | `python3 -m pip uninstall flagos-op`，然后重启业务 |
+
+`attached` 表示已接入注册流程。`offered` 表示已提供给注册器，只有对应算子成功执行后 `hits` 才增加。
+排错时先看 `reason`、版本和 profile，再看各入口的 `state`、`failures` 和 `fallbacks`。
+`context_exited` 表示对应上下文已退出。带有 `-S` 的 Python 会跳过启动钩子。
+
+每个实际调用 FlagGems 的 worker 都要安装同一 wheel，主进程计数不代表 worker 的计数。
+首版不强制更改推理引擎的 attention 后端，不控制已经运行的独立 worker。对未启用 FlagGems 的引擎保留源码验证入口。
+
+## 开发者使用源码
+
+以下章节用于源码开发、手动 A1 注册和验证矩阵。为防止重复接管，在已装候选包的环境中做这类实验前先执行
+`export FLAGOS_OP_DISABLE=1`，恢复自动接入用 `unset FLAGOS_OP_DISABLE` 并启动新进程。
 
 ## 1. 安装源码仓库
 
@@ -47,18 +66,10 @@ PYTHONPATH="$FLAGOS_OP_ROOT" python3 your_script.py
 `PYTHONPATH`。应用进程从其他目录启动时，推荐显式设置，避免“在仓库里能
 import、部署环境不能 import”。
 
-### 1.3 当前不是 editable package
+### 1.3 区分源码和安装包
 
-当前仓库没有 `pyproject.toml` / `setup.py`，因此：
-
-```bash
-pip install -e .
-```
-
-不是受支持的安装方式。
-
-这份仓库是一个源码算子库和验证矩阵：每个算子目录自带实现、测试、golden、
-脚本和报告。当前使用方式以 `PYTHONPATH` 为安装边界。
+源码模式使用 `ops.<operator>` 和仓库脚本。wheel 只包含 `flagos_op` 命名空间、必要实现、清单和接入钩子。
+开发模式与已安装 wheel 的验证命令各自独立。发布检查须在仓库外安装构建产物并清除 `PYTHONPATH`。
 
 ## 2. 准备 FlagGems
 
@@ -262,8 +273,8 @@ ops/catalog.yaml
 ops/README.md
 ```
 
-`ops/catalog.yaml` 是算子 / 平台矩阵的事实来源。`planned` 只表示目标
-范围，不表示已经支持。
+`ops/catalog.yaml` 从各算子和环境的 manifest 生成。维护方式见[目录指南](operator-catalog.md)。
+`planned` 只表示目标范围，实际安装覆盖以[候选清单](release.md)为准。
 
 ### 5.2 运行算子示例
 

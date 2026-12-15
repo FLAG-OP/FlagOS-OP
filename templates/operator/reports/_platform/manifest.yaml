@@ -1,0 +1,31 @@
+# 脚手架替换身份。未执行实验前保留开发中状态，不填写 evidence 通过结论。
+schema: 1
+operator: "{{operator}}"
+family: "{{family}}"
+profile: "{{profile}}"
+implementation: 未登记，填写本环境的实际实现与注册路径
+delivery_status: in-development
+# 完成交付后按 evidence.md 填写真实 evidence，禁止把本范本当作实验依据。
+summary:
+  dtype:
+    value: 未登记
+  shape:
+    value: 未登记
+  registration:
+    value: 未登记
+  backward:
+    value: 未登记
+  kernel:
+    value: 未登记
+  op:
+    value: 未登记
+  framework:
+    value: 未登记
+  golden:
+    value: 未登记
+  accuracy:
+    value: 未登记
+  performance:
+    value: 未登记
+  e2e:
+    value: 未登记

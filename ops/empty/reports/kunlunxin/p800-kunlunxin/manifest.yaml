@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: empty
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: torch（不注册）；不注册以避免与 empty_strided 递归；P800 仅 kernel/应用等价验证。
+evidence:
+  profile: p800-kunlunxin
+  level: C0
+  basis: 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按
+    docs/testing.md 停在 C0
+source_manifest: ops/empty/manifest.yaml
+summary:
+  dtype:
+    value: "当前kernel定义bf16/fp16/fp32；仅说明代码输入范围，逐dtype实测值仍按P800原始报告"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/test/kernel_level.py
+      locator: "run(profile) 的 dtype 枚举；设备来自 profile.torch_device"
+  shape:
+    value: "当前kernel定义(64,1024)、(1,14336)、(8,5000)、(7,4097)；仅说明代码用例范围，P800历史复验未存逐case明细"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/test/kernel_level.py
+      locator: "run(profile) 的 shape/view/stride 用例定义"
+  backward:
+    value: "分配未初始化张量，不消费输入数值且没有待验证的输入梯度；仅保证元数据"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reference.py
+      locator: "文件头语义契约与 reference 函数；仅适用性说明"
+  e2e:
+    value: "P800历史复验应用层等价torch API子进程PASS；按设计不注册，属直接应用消费，不声明A1注入命中或真实引擎"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: "7. P800复验（2026-10-26）应用层与结论"
+  registration:
+    value: 按设计不注册，避免分配递归
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: 7. P800 复验 / 框架层
+  kernel:
+    value: PASS
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / kernel 层
+  op:
+    value: PASS；按设计不注册；历史脚本结果，不提升当前 C0 证据等级
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 框架层
+  framework:
+    value: PASS（等价 torch API 子进程）；历史脚本结果，不提升当前 C0 证据等级
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 应用层
+  golden:
+    value: 48/48，0 fail
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 黄金
+  performance:
+    value: 历史基线；ops.empty.reference=0.004582 ms（2026-10-26T03:24:26.687828+00:00）；ops.empty.torch=0.005541
+      ms（2026-10-26T03:24:20.587901+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: p800-kunlunxin
+      path: perf/baselines/p800-kunlunxin.json
+      locator: cases.ops.empty.reference, cases.ops.empty.torch
+implementation_source:
+  profile: p800-kunlunxin
+  path: ops/empty/PLATFORM.md
+  locator: 3. p800-kunlunxin 绑定 / 实现路径与绑定结论

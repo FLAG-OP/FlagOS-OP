@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: empty
+directory: empty
+group: allocation-metadata
+purpose: 按 size 分配未初始化 tensor。
+route: experimental · torch
+key_result: 不注册，避免与 empty_strided 递归；元数据黄金 48/48。
+evidence: C0
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

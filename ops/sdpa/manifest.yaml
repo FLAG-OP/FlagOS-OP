@@ -1,0 +1,24 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: sdpa
+directory: sdpa
+group: core
+purpose: 标准 scaled-dot-product attention 前向路径。
+key_result: 四平台黄金覆盖 397/397。
+evidence: C1
+platforms:
+  ascend:
+    profiles:
+    - ascend910
+    implementation: Triton
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin
+    implementation: 厂商 efficient attention 委托
+  cambricon:
+    profiles:
+    - mlu590
+    implementation: TMO / fused overrideable 委托
+  thead:
+    profiles:
+    - thead-ppu
+    implementation: flash/efficient 分流委托

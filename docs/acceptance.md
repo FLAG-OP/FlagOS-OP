@@ -91,11 +91,13 @@ Must 清单（全勾才可进 [ops/](../ops/README.md)）:
 - [ ] 黄金回归 100%
 - [ ] 三层测试（kernel/op/framework）全绿
 - [ ] 性能门禁 0 FAIL（微算子另加分发开销检查）
-- [ ] 交付报告四件套齐备（REPORT + development + test-report + 分册）
-- [ ] **证据等级如实登记**: `ops/catalog.yaml` 的
-      `platforms.<family>.evidence.level` 与报告一致；C1（mini consumer）
+- [ ] 公共报告与对应环境的开发、精度、性能、测试和端到端五分册齐备
+- [ ] 在 `ops/<op>/reports/<family>/<profile>/manifest.yaml` 如实填写
+      `evidence.level`，生成的 catalog 与报告一致。C1（mini consumer）
       不得写成完整 vLLM 支持；C2 / C2-routing-boundary 必须带
       `evidence.report` 且文件存在（issue #41，`build_ops_index.py --check` 强制）
+
+源码合入与[候选包安装验收](release.md)分别记录。安装版要求同一 wheel 在目标环境中有真实命中和输出对照。
 
 C2 合并门禁（针对声称真实引擎交付的平台）:
 

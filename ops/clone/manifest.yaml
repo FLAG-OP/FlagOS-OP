@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: clone
+directory: clone
+group: layout-copy
+purpose: 复制 tensor 到独立存储。
+route: A1 · Triton
+key_result: 黄金 48/48；op 层测试覆盖包态执行。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

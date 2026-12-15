@@ -1,0 +1,45 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: thead
+profile: thead-ppu-c2
+implementation: 原生 index_select 与 embedding_backward 委托
+evidence:
+  profile: thead-ppu-c2
+  level: C2
+  basis: 真实 vLLM EngineCore 双跑 2026-10-28，token 与基线一致（hits=10）
+  consumer: vllm-enginecore
+  status: PASS
+  report: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  registration:
+    value: "历史 C2 在 CUDA 基键注入 aten::embedding；EngineCore 中实际命中。安装包注册键和计数另需回收实机报告。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+  framework:
+    value: "真实 vLLM EngineCore 消费 aten::embedding，记录 10 次；默认 embedding 路径。原件未拆分生成窗计数。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+  accuracy:
+    value: "固定 prompt_ids=[1,5,6,7]、seed=20260823，8个生成 token 逐位一致；局部浮点误差未记录。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+  performance:
+    value: "历史双跑全流程 elapsed_s baseline 40.778 / injected 41.277；包括引擎初始化，缺重复采样，不作为算子延迟或加速比。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline.elapsed_s, injected.elapsed_s"
+  e2e:
+    value: "2026-10-28 tiny-Llama EngineCore 记录命中 10 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"

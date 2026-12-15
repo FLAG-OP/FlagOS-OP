@@ -1,0 +1,50 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: _softmax
+family: thead
+profile: thead-ppu-c2
+implementation: native 委托（原语 + 解析反向）
+evidence:
+  profile: thead-ppu-c2
+  level: C2-routing-boundary
+  basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入; tiny-Llama
+    + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致。**C2-routing-boundary 口径（评审 2026-11-30
+    第二轮第 1 点：完整 C2 必须有生成命中）**：引擎 前向命中位于 **warmup 前向**（EngineCore worker, 真实张量, tiny-Llama
+    4 + tiny-GPT-2 4（softmax 直调显式 .out 成对计数）; vLLM v1 采样路径 gumbel/log_softmax 不经 aten::softmax——贪心与有种子温度采样
+    均无生成命中, 窗口三段归因如实记录）; 完整 C2 待生成阶段真实 消费 softmax 的 consumer（如 spec-decode rejection
+    sampler）
+  consumer: vllm-enginecore
+  status: PASS
+  report: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+source_manifest: ops/_softmax/manifest.yaml
+summary:
+  registration:
+    value: "历史 A1 使用 CUDA 设备键直调，注册成功与生成阶段命中分别核对"
+    source:
+      profile: thead-ppu-c2
+      path: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "dispatch_key, direct_call"
+  framework:
+    value: "两模型各有 4 次预热调用，生成阶段均为零命中"
+    source:
+      profile: thead-ppu-c2
+      path: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, models.*.engine_worker_hits"
+  accuracy:
+    value: "tiny-Llama 与 tiny-GPT-2 的基线、注入 token 序列分别一致，不能据此推断该算子的局部误差"
+    source:
+      profile: thead-ppu-c2
+      path: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.output_match, tokens_baseline, tokens_injected"
+  performance:
+    value: "模型级基线 / 注入用时（秒）为 tiny-llama 0.2717 / 0.3377，tiny-gpt2 0.2717 / 0.4448，生成阶段未消费目标算子，不能归因为算子加速"
+    source:
+      profile: thead-ppu-c2
+      path: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.latency_s.base, models.*.latency_s.inj"
+  e2e:
+    value: "2026-12-01 复测仅确认路由边界。两模型各有 4 次预热调用，生成阶段均为零命中"
+    source:
+      profile: thead-ppu-c2
+      path: ops/_softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "date, verdict.routing_boundary, models.*"

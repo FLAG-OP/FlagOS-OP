@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling>=1.26", "PyYAML>=6"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flagos-op"
+version = "0.17.0rc1"
+description = "Device-specific operators registered through an existing FlagGems installation"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/FLAG-OP/FlagOS-OP"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/flagos_op"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "scripts/wheel_hook.py"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

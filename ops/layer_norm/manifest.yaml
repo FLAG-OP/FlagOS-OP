@@ -1,0 +1,24 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: layer_norm
+directory: layer_norm
+route: A1 · native 委托
+group: dense-compute
+purpose: aten::layer_norm 公开 API（台账 13,668 次/325 模型）。
+key_result: PPU 原生复用 fp16 err=0.0；1.75 TB/s。
+evidence: C2
+evidence_basis: 开发栈 thead-ppu 的 C1 来自 2026-11-25 至 26 日三层与最小消费者对照。真实 vLLM EngineCore 在 thead-ppu-c2 上经 CUDA 基键注入，2026-11-28 初测、2026-12-01 复测，双模型 token 逐位一致。tiny-Llama 生成阶段 0 次、worker 总计 0 次，tiny-GPT-2 生成阶段 85 次、worker 总计 95 次。layer_norm 与 native_layer_norm.out 属同一调用链。
+evidence_paths:
+- ops/layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+- probes/ascend910_dense_p0_report.md
+- probes/out/ascend910_dense_p0_probe.json
+- probes/out/ascend910_dense_c2.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910-c2-vllm
+    implementation: fp32 统计量归约组合 + native_layer_norm_backward 反向（双键注册）
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: native 委托（AutogradCUDA + 自带反向）

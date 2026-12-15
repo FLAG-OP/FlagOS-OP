@@ -1,4 +1,33 @@
-# 算子开发报告: type_as
+# type_as · 开发
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>Triton；目标 bf16 在 P800 走原生 type_as 兜底：fp16→bf16 store 实测 misaligned，fp32→bf16… | [cambricon](cambricon/cambricon/README.md)<br>A1 · Triton | — | — |
+| dtype | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>P800目标bf16走原生type_as，fp16→bf16 store曾misaligned、fp32→bf16有舍入差；其余dtype走Triton | [cambricon](cambricon/cambricon/development.md)<br>历史测试表列出 float32, float16, bfloat16；具体方向、布局和容差见定位章节，不外推所有输入 | — | — |
+| shape / 布局 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>当前测试定义(64,1024)、(1,14336)、(8,5000)、(128,5120)、(7,4097)的三dtype源/目标组合；仅说明代码范围，非… | [cambricon](cambricon/cambricon/development.md)<br>历史报告覆盖14336/5000/5120/4097非整倍数维及转置、permute、步长、expand、channels_last，stride与原生一致 | — | — |
+| 注册与分发 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>AutogradCUDA（兼容 CUDA；profile dispatch_key=CUDA） | [cambricon](cambricon/cambricon/development.md)<br>AutogradPrivateUse1（兼容 PrivateUse1） | — | — |
+| 前向 / 反向 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>暂无独立摘要 | [cambricon](cambricon/cambricon/development.md)<br>暂无独立摘要 | — | — |
+| 端到端 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。PASS（等价 torch API 子进程） | [cambricon](cambricon/cambricon/e2e.md)<br>最小消费者范围。PASS（vLLM 未安装） | — | — |
+| 证据等级 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未列入候选包 | [cambricon](cambricon/cambricon/README.md)<br>未列入候选包 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子开发报告: type_as
 
 > **环境口径**：本报告记录 2026-09-18 的历史交付快照（Python 3.10.20、torch 2.7.1、torch_mlu 1.29.2、Triton 3.2.0）。当前复验环境与平台支持范围以 [软硬件环境版本汇总](../../../docs/environments.md)、[算子目录](../../../ops/README.md) 和当前 `REPORT.md` 为准；报告中的 `PrivateUse1` 结果属于兼容性记录，当前 canonical key 为 `AutogradPrivateUse1`。
 
@@ -12,9 +41,9 @@
 
 > **2026-10-12 维护记录**：`register_a1` 已升级为 `counter + platform` 契约；canonical key 为 `AutogradPrivateUse1`，历史 `PrivateUse1` 结论保留为兼容 key。实现导入已改为包态优先、单算子脚本态 fallback。见 PR #25。
 
-## 1. 环境配置
+### 1. 环境配置
 
-### 1.1 硬件
+#### 1.1 硬件
 
 | 项 | 值 |
 |---|---|
@@ -22,7 +51,7 @@
 | 固件 / 驱动 | firmware v1.5.0 / CNMON Driver v6.2.29 |
 | 拓扑 | 本算子验证仅用 `mlu:0`，未做多卡 |
 
-### 1.2 软件栈
+#### 1.2 软件栈
 
 | 组件 | 版本 |
 |---|---|
@@ -34,13 +63,13 @@
 | FlagGems | 5.3.5 |
 | vLLM / vllm-plugin-FL / transformers | 未安装 |
 
-### 1.3 设备 profile 与关键环境变量
+#### 1.3 设备 profile 与关键环境变量
 
 见 [configs/devices/cambricon.yaml](../../../configs/devices/cambricon.yaml)
 （`vendor: cambricon`，`torch_device: mlu:0`，`dispatch_key: PrivateUse1`；
 `auto_detect.module: torch_mlu` 可自动探测）。关键环境变量均未设置，走默认。
 
-### 1.4 环境特殊性说明
+#### 1.4 环境特殊性说明
 
 - 本机为 **CPU 版 torch + torch_mlu 设备扩展**，MLU 是 PyTorch
   `PrivateUse1` 后端（`torch._C._get_privateuse1_backend_name() == "mlu"`）。
@@ -50,9 +79,9 @@
 - 未安装 vLLM/transformers，应用层用等价的 torch API 子进程验证
   （见 §4 与 [reports/test-report.md](test-report.md)）。
 
-## 2. 算子定义
+### 2. 算子定义
 
-### 2.1 语义
+#### 2.1 语义
 
 `aten::type_as(Tensor self, Tensor other) -> Tensor`：把 `self` cast 到
 `other.dtype`，结果始终留在 `self.device`；`other` 的 shape/strides/device
@@ -64,18 +93,18 @@
 out = self.to(other.dtype)          # 无算术放大，cast = IEEE round-to-nearest
 ```
 
-### 2.2 PyTorch 参考实现
+#### 2.2 PyTorch 参考实现
 
 见 [reference.py](../reference.py)：`type_as_reference(self, other) = self.to(other.dtype)`。
 
-### 2.3 接口签名
+#### 2.3 接口签名
 
 | 形态 | 签名 |
 |---|---|
 | aten（A1 宿主） | `aten::type_as(Tensor self, Tensor other) -> Tensor` |
 | Triton 级 | `type_as_triton(self, other) -> Tensor` |
 
-### 2.4 数值规格
+#### 2.4 数值规格
 
 | 项 | 值 |
 |---|---|
@@ -84,15 +113,15 @@ out = self.to(other.dtype)          # 无算术放大，cast = IEEE round-to-nea
 | 容差 | 输出 fp32: 1e-5；fp16/bf16: 1e-2（本实现实测 **0**） |
 | shape 清单 | 含非 BLOCK 整倍数 14336 / 5000 / 5120 / 4097 |
 
-## 3. 实现说明
+### 3. 实现说明
 
-### 3.1 路线选择理由
+#### 3.1 路线选择理由
 
 `type_as` 是标准 aten 算子，宿主是 torch aten dispatcher，按
 [集成指南](../../../docs/integration.md) 属 **A1**。注册后任何框架代码
 （vLLM/transformers/自研）调 `Tensor.type_as` 自动命中，业务零改动。
 
-### 3.2 kernel 实现要点
+#### 3.2 kernel 实现要点
 
 代码: [kernel/triton_level.py](../kernel/triton_level.py)。
 
@@ -109,12 +138,12 @@ out = self.to(other.dtype)          # 无算术放大，cast = IEEE round-to-nea
   `out.copy_(self)` 兜底；dense/affine 路径不受影响。
 - int32 偏移溢出时同样回退。
 
-### 3.3 注册与分发
+#### 3.3 注册与分发
 
 [kernel/register.py 的 register_a1](../register.py)：`torch.library.Library("aten","IMPL").impl("type_as", fn, "PrivateUse1")`。
 Library 对象保持全局引用；调用计数用于框架层跨进程验证（pid 分片）。
 
-### 3.4 三级实现状态
+#### 3.4 三级实现状态
 
 | 级别 | 状态 | 位置 |
 |---|---|---|
@@ -122,7 +151,7 @@ Library 对象保持全局引用；调用计数用于框架层跨进程验证（
 | Triton 级 | ✅ | [kernel/triton_level.py](../kernel/triton_level.py) |
 | 硬件级 | ⬜ 置空 | [kernel/hardware_level/README.md](../kernel/hardware_level/README.md)（无厂商 cast 原语） |
 
-## 4. 验证结果
+### 4. 验证结果
 
 | 层级 | 结果 | 明细 |
 |---|---|---|
@@ -131,20 +160,20 @@ Library 对象保持全局引用；调用计数用于框架层跨进程验证（
 | 应用层 | ✅ | 子进程混合精度前向命中 1 次，基线与注册输出**逐位一致**（vLLM 未安装，等价 torch API 验证） |
 | 黄金回归 | ✅ | `gen_golden` 111 组，reference/torch/triton 均 **111/111** |
 
-### 4.1 kernel 层明细
+#### 4.1 kernel 层明细
 
 | shape | dtype | vs 参考 max_err | 哨兵 | 性能(8192²) |
 |---|---|---|---|---|
 | 64×1024 / 1×14336 / 8×5000 / 128×5120 / 7×4097 | bf16/fp16/fp32 交叉 | 0.0 | 确定性+敏感 | 0.189ms / 2126 GB/s |
 | 转置 / permute / 步长 / expand / channels_last | bf16/fp16/fp32 | 0.0（stride 亦一致） | — | — |
 
-### 4.2 framework 层明细
+#### 4.2 framework 层明细
 
 - 调用计数: 应用子进程命中 **1** 次（`A1_TYPE_AS_COUNT_FILE` pid 分片）
 - 输出比对: 基线与插件 **逐位一致**（max abs diff = 0）
 - 说明: 本机无 vLLM，见 [test/framework_level.py](../test/framework_level.py) 顶部
 
-## 5. 性能
+### 5. 性能
 
 8192×8192，fp16→fp32，warmup 20 + iters 100 + `torch.mlu.synchronize`：
 
@@ -158,7 +187,7 @@ Library 对象保持全局引用；调用计数用于框架层跨进程验证（
 > 修复了 `common/perf.py` 的 `_sync`：原实现只同步 CUDA，在 MLU 上
 > 不同步导致出现 25 TB/s 的假数据；现补 `torch.mlu.synchronize`。
 
-## 6. 已知问题与风险
+### 6. 已知问题与风险
 
 | # | 问题 | 影响 | 缓解 | 状态 |
 |---|---|---|---|---|
@@ -167,21 +196,21 @@ Library 对象保持全局引用；调用计数用于框架层跨进程验证（
 | 3 | vLLM/transformers 未安装 | 应用层非真实推理 | 子进程等价 torch API 验证；vLLM 到位后切换 harness | 环境限制 |
 | 4 | MLU 栈要求先 import torch | 导入顺序 | 已修 `common/device.py` | 已缓解 |
 
-## 7. 结论与后续
+### 7. 结论与后续
 
-### 结论
+#### 结论
 
 `type_as` 适用层验证通过（C1 等价 torch API）、111/111 黄金通过、精度位级一致、哨兵通过、
 应用层输出逐位一致。满足 [Must 清单](../../../docs/acceptance.md#levels)；
 性能略慢于原生 9%，明显快于 FlagGems `to_copy`。
 
-### 后续工作
+#### 后续工作
 
 - [ ] 安装 vLLM/transformers 后把应用层切到真实 harness
 - [ ] 优化连续 cast（更大 BLOCK / 去 mask / 向量化），逼近原生 0.175ms
 - [ ] 非 dense 窄→宽用两阶段 kernel 替掉 `out.copy_` 兜底
 
-## P800（p800-kunlunxin）复验（2026-10-26）
+### P800（p800-kunlunxin）复验（2026-10-26）
 
 - 平台呈现：XMLIR 将 XPU 呈现为 CUDA（`device.type == "cuda"`）。
 - A1 拦截：`AutogradCUDA`（兼容 `CUDA`；profile `dispatch_key=CUDA`）。
@@ -191,7 +220,7 @@ Library 对象保持全局引用；调用计数用于框架层跨进程验证（
 - 性能：`perf_compare --device p800-kunlunxin` = OK（FAIL 0 / WARN 0 / NEW 0）。
 - 绑定细节与平台差异见 [PLATFORM.md](../PLATFORM.md)，合并流程见 [MERGE.md](../MERGE.md)。
 
-## 附录: 复现命令
+### 附录: 复现命令
 
 ```bash
 cd ops/type_as
@@ -202,3 +231,5 @@ python3 script/bench_perf.py --device mlu --impl triton
 python3 scripts/perf_run.py --device cambricon --pattern ops.type_as
 python3 scripts/perf_compare.py --device cambricon
 ```
+
+</details>

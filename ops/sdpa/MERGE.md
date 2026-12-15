@@ -1,4 +1,39 @@
-# 多平台合并指南（MERGE.md）
+# sdpa · 多平台合入
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](reports/ascend/ascend910/README.md)<br>Triton | [thead-ppu](reports/thead/thead-ppu/README.md)<br>flash/efficient 分流委托 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>厂商 efficient attention 委托 | [mlu590](reports/cambricon/mlu590/README.md)<br>TMO / fused overrideable 委托 | — | — |
+| dtype | [ascend910](reports/ascend/ascend910/development.md)<br>历史 kernel 12 shape × fp32/fp16/bf16；仅该历史测试范围 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>历史测试表列出 fp32, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | [mlu590](reports/cambricon/mlu590/development.md)<br>历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | — | — |
+| shape / 布局 | [ascend910](reports/ascend/ascend910/development.md)<br>当前实现显式拒绝非方阵 causal 输入，历史直测中的普通尾块不代表该组合受支持 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>非方阵 causal 的无掩码和带掩码路径均走 efficient，包含 GQA 和非对齐 bias | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>当前实现拒绝非方阵 causal，历史复验不据此扩展至该输入 | [mlu590](reports/cambricon/mlu590/development.md)<br>当前实现拒绝非方阵 causal，未把其他设备的非方阵测例计入本环境 | — | — |
+| 注册与分发 | [ascend910](reports/ascend/ascend910/development.md)<br>开发栈 A1 拦截 AutogradPrivateUse1，单独 PrivateUse1 无法覆盖该封装 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>历史本地 A1 用 AutogradCUDA，探针命中 6/7，inference_mode 未命中 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>A1 注册 AutogradCUDA，历史检查已拦截，注册输出与直调一致 | [mlu590](reports/cambricon/mlu590/development.md)<br>A1 注册 AutogradPrivateUse1，拦截后输出与直调逐位一致 | — | — |
+| 前向 / 反向 | [ascend910](reports/ascend/ascend910/development.md)<br>与独立进程原生对照，dq、dk 最大差均为 4.9e-4，dv 为 3.9e-3 | [thead-ppu](reports/thead/thead-ppu/development.md)<br>非方阵 causal 对 CPU 参考的梯度差 dq 1.22e-4、dk 1.26e-4、dv 1.92e-3 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/development.md)<br>直调 q/k/v 与可微掩码反向通过，dq、dk、dv 完成梯度对照 | [mlu590](reports/cambricon/mlu590/development.md)<br>历史 A1 梯度误差不超过 6.1e-5 | — | — |
+| Kernel | [ascend910](reports/ascend/ascend910/test-report.md)<br>历史 Ascend kernel 36组；后续其他平台37组不在此处合并 | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>37/37；fp32 ≤3.6e-6 / fp16 ≤9.8e-4 / bf16 3.91e-3；哨兵通过；1k D128 ~0.12ms | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>37/37；普通 fp32 ≤5e-7，bf16 最大 3.906e-3；哨兵通过 | [mlu590](reports/cambricon/mlu590/test-report.md)<br>37/37；fp32 1.79e-7 / fp16 4.88e-4 / bf16 3.91e-3；哨兵通过；1k D128 0.25ms | — | — |
+| Op | [ascend910](reports/ascend/ascend910/test-report.md)<br>注册后计数大于 0，与直调逐位一致，原生对照输出差 1.2e-4 | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>✅ AutogradCUDA 拦截 3 次、注册=直调逐位、vs 原生 0.0、梯度过；非方阵 causal 梯度 1.22e-4/1.26e-4/1.9… | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>✅ AutogradCUDA 拦截、注册=直调、direct 与 A1 梯度通过 | [mlu590](reports/cambricon/mlu590/test-report.md)<br>✅ AutogradPrivateUse1 拦截、注册=直调(逐位)、vs 原生 4.88e-4、梯度通过 | — | — |
+| Framework | [ascend910](reports/ascend/ascend910/test-report.md)<br>历史 mini-decoder 双跑拦截 28 次，logits 差 1.95e-3，续写一致率 1.00 | [thead-ppu](reports/thead/thead-ppu/test-report.md)<br>mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实 vLLM） | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/test-report.md)<br>mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM） | [mlu590](reports/cambricon/mlu590/test-report.md)<br>mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM） | — | — |
+| 黄金 | [ascend910](reports/ascend/ascend910/accuracy.md)<br>历史 Ascend 黄金265/265；不是其他平台397组记录 | [thead-ppu](reports/thead/thead-ppu/accuracy.md)<br>397/397；worst 7.812e-3（bf16 float-mask，容差内）；extreme fp32 rel 4.988e-3 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/accuracy.md)<br>397/397；extreme 相对误差 4.25e-3 | [mlu590](reports/cambricon/mlu590/accuracy.md)<br>397/397；worst 7.81e-3（bf16 bool，容差内） | — | — |
+| 精度 | [ascend910](reports/ascend/ascend910/accuracy.md)<br>36 组直测最大绝对误差 fp32 1.2e-7、fp16 9.8e-4、bf16 3.9e-3，三档均在容差内 | [thead-ppu](reports/thead/thead-ppu/accuracy.md)<br>✅ 397/397，worst 7.81e-3（bf16 float-mask，容差内） | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/accuracy.md)<br>✅ 397/397，extreme 相对误差 4.25e-3 | [mlu590](reports/cambricon/mlu590/accuracy.md)<br>✅ 397/397，worst 7.81e-3（bf16 bool，容差内） | — | — |
+| 性能 | [ascend910](reports/ascend/ascend910/performance.md)<br>历史 S=2048、D=128、H=16、causal，自研 Triton 1.44 ms，原生 CANN 0.22 ms，FlagGems 直调 25.… | [thead-ppu](reports/thead/thead-ppu/performance.md)<br>历史基线；ops.sdpa.native.forward=0.104098 ms（2026-10-24T09:27:28.947533+00:00）；op… | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/performance.md)<br>历史基线；ops.sdpa.native.forward=0.167775 ms（2026-09-23T16:32:53.144575+00:00）；op… | [mlu590](reports/cambricon/mlu590/performance.md)<br>历史 fp16 相对原生为 1.00 至 1.33 倍，限 TMO 转 fused overrideable 的复验样例 | — | — |
+| 端到端 | [ascend910](reports/ascend/ascend910/e2e.md)<br>轻量 mini-decoder 对照续写一致率 1.00，验证范围为最小消费者，未验证真实 vLLM | [thead-ppu](reports/thead/thead-ppu/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实 vLLM） | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM） | [mlu590](reports/cambricon/mlu590/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM） | — | — |
+| 证据等级 | [ascend910](reports/ascend/ascend910/e2e.md)<br>C1 | [thead-ppu](reports/thead/thead-ppu/e2e.md)<br>C1 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [mlu590](reports/cambricon/mlu590/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | [ascend910](reports/ascend/ascend910/README.md)<br>未声明 | [thead-ppu](reports/thead/thead-ppu/README.md)<br>未声明 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [mlu590](reports/cambricon/mlu590/README.md)<br>未声明 | — | — |
+| 随包发布 | [ascend910](reports/ascend/ascend910/README.md)<br>未列入候选包 | [thead-ppu](reports/thead/thead-ppu/README.md)<br>未列入候选包 | [p800-kunlunxin](reports/kunlunxin/p800-kunlunxin/README.md)<br>未列入候选包 | [mlu590](reports/cambricon/mlu590/README.md)<br>未列入候选包 | — | — |
+
+[开发对照](reports/development.md) · [精度对照](reports/accuracy.md) · [性能对照](reports/performance.md) · [测试对照](reports/test-report.md) · [端到端对照](reports/e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 多平台合并指南（MERGE.md）
 
 > 何时用: 新平台的 SDPA 实现开发完成后，合入本目录。
 > 当前已合并: ascend910（Triton）、p800-kunlunxin（厂商委托）、
@@ -7,7 +42,7 @@
 > 前置阅读: [PLATFORM.md](PLATFORM.md)（当前平台的绑定清单）。
 > 原则: **黄金/测试/注册链是平台无关资产，直接复用；只有 kernel 本体按平台分文件**。
 
-## 0. 先判定分叉程度（决定合并方式）
+### 0. 先判定分叉程度（决定合并方式）
 
 | 情形 | 特征 | 合并方式 |
 |---|---|---|
@@ -18,7 +53,7 @@
 **≥3 项互斥不同**（如 exp2 在新平台是正优化、tile 上限 128、dot 无
 同 dtype 限制）→ 结构级。只有 1-2 项且是常数 → 参数级。
 
-## 1. 结构级合并: 目录操作
+### 1. 结构级合并: 目录操作
 
 ```
 sdpa/
@@ -45,9 +80,9 @@ sdpa/
 `register.register_a1(...)` 的现有引用**一个都不改**——facade 转发，
 误配平台在调用守卫处显式报错（机制见 PLATFORM.md §5）。
 
-## 2. 七步合并流程
+### 2. 七步合并流程
 
-### Step 1 — 新实现文件（`kernel/backends/<platform2>.py`）
+#### Step 1 — 新实现文件（`kernel/backends/<platform2>.py`）
 
 三件套照抄 ascend910 版模式:
 
@@ -61,7 +96,7 @@ def sdpa_triton(query, key, value, ...):  # 同签名，同名（有意，见 §
     ...
 ```
 
-### Step 2 — PLATFORM.md 平台绑定逐项重验（不可跳过）
+#### Step 2 — PLATFORM.md 平台绑定逐项重验（不可跳过）
 
 Ascend Triton 项按现成实验脚本重跑；若新平台选择 Route B / 厂商委托，
 对应项改为验证 vendor API、精度、mask 语义、异常与注册 key：
@@ -80,7 +115,7 @@ Ascend Triton 项按现成实验脚本重跑；若新平台选择 Route B / 厂�
 结果写进 PLATFORM.md 的新平台小节——**相反结论要显式写**（如
 "exp2 正优化，已启用"，防止后来者拿 ascend 结论误用）。
 
-### Step 3 — 黄金复用（零成本）
+#### Step 3 — 黄金复用（零成本）
 
 ```bash
 python3 script/check_accuracy.py --impl triton --device <新平台dev>
@@ -90,7 +125,7 @@ python3 script/check_accuracy.py --impl triton --device <新平台dev>
 直接对同一判卷标准验证——这正是黄金先行设计的回报。若新平台全过，
 精度结论直接可比；若个别 case 失败，失败模式本身就是平台缺陷线索。
 
-### Step 4 — kernel 层 36 case 复跑
+#### Step 4 — kernel 层 36 case 复跑
 
 ```bash
 python3 test/kernel_level.py <新平台profile>
@@ -99,7 +134,7 @@ python3 test/kernel_level.py <新平台profile>
 12 shape × 3 dtype + 哨兵，覆盖矩阵（尾块/GQA/mask/decode）平台无关。
 只改 `_profile.py` 的 profile 参数。
 
-### Step 5 — A1 注册（新平台 key）
+#### Step 5 — A1 注册（新平台 key）
 
 ```python
 from register import register_a1
@@ -111,7 +146,7 @@ AutogradPrivateUse1 不 redispatch 逼出来的），先试朴素注册，
 `test/op_level.py` 的拦截+梯度检查会告诉你答案。P800 实测
 `AutogradCUDA` 可拦截，但 schema 默认参数会被省略，需要 wrapper 补齐。
 
-### Step 6 — 性能三方对照
+#### Step 6 — 性能三方对照
 
 ```bash
 python3 script/bench_perf.py --json-out reports/perf_fp16_<plat2>.json
@@ -120,14 +155,14 @@ python3 script/bench_perf.py --json-out reports/perf_fp16_<plat2>.json
 新平台的"原生"参照换成该平台官方 SDPA（CUDA=flash/cudnn）。
 **性能数字不跨平台引用**（PLATFORM.md §3）。
 
-### Step 7 — 文档同步
+#### Step 7 — 文档同步
 
 - PLATFORM.md: §2 拆成 ascend910 / <plat2> 两节
 - REPORT.md: 实现矩阵加行、关键数字表加列（或分表）
 - reports/performance.md: 新平台小节
 - README: 快速开始加新 profile 用法
 
-## 3. 平台选择器（已落地）
+### 3. 平台选择器（已落地）
 
 ```python
 import importlib
@@ -157,7 +192,7 @@ def sdpa_triton(q, k, v, *a, **kw):
     return get_impl(q.device.type).sdpa_triton(q, k, v, *a, **kw)
 ```
 
-## 4. FlagGems 上游路径（若走贡献）
+### 4. FlagGems 上游路径（若走贡献）
 
 上游仓库**本身就是多平台结构**（`runtime/backend/_nvidia/_cambricon/
 _kunlunxin/...` 各厂商目录并列，已实际存在），所以:
@@ -168,7 +203,7 @@ _kunlunxin/...` 各厂商目录并列，已实际存在），所以:
 - 平台选择由 FlagGems 的 DeviceDetector/profile 体系承担，
   不是我们的 facade（上游已有该机制，避免重复）
 
-## 5. 合并完成判据（checklist）
+### 5. 合并完成判据（checklist）
 
 - [x] p800-kunlunxin: 黄金 397/397 + kernel 层 37/37 + op 层拦截/梯度绿
 - [x] PLATFORM.md 有 p800-kunlunxin 小节，相反结论已显式标注
@@ -188,3 +223,5 @@ _kunlunxin/...` 各厂商目录并列，已实际存在），所以:
       已显式标注；`_IMPL_CACHE` 与 flash 分流的倒挂收口记录在案
 - [x] `probes/guard_check.py thead-ppu` 全绿；`reports/perf_fp16_thead-ppu.json`
       与 `reports/thead-ppu.md` 就位（1.10x 原生；首版 4.07x 倒挂已收口）
+
+</details>

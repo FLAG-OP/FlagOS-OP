@@ -1,0 +1,46 @@
+"""Bind a selected kernel to an ATen schema without registering another library."""
+from importlib import import_module
+
+
+def make(entry):
+    op = entry["operator"]
+    kernel = import_module(f".ops.{op}.kernel.{entry['backend']}", __package__)
+    if op == "embedding":
+        from .ops.embedding.kernel.autograd import apply
+
+        def embedding(weight, indices, padding_idx=-1, scale_grad_by_freq=False, sparse=False):
+            return apply(kernel, weight, indices, padding_idx, scale_grad_by_freq, sparse)
+        return embedding
+    if op == "linear":
+        return kernel.linear_ppu_direct
+    if op == "layer_norm":
+        def layer_norm(input, normalized_shape, weight=None, bias=None,
+                       eps=1e-5, cudnn_enable=True):
+            return kernel.layer_norm_ppu_direct(input, normalized_shape, weight, bias, eps)
+        return layer_norm
+    if op == "native_layer_norm" and entry["schema"] == "native_layer_norm.out":
+        return kernel.native_layer_norm_ppu_direct_out
+    if op == "sdpa_math":
+        from .ops.sdpa_math.kernel.autograd import apply
+        impl, symbol = {
+            "torch_level": ("torch", "sdpa_math_torch"),
+            "p800_fast_level": ("p800", "sdpa_math_p800_fast"),
+        }[entry["backend"]]
+        fn = getattr(kernel, symbol)
+
+        def sdpa_math(query, key, value, attn_mask=None, dropout_p=0.0,
+                      is_causal=False, dropout_mask=None, *, scale=None, enable_gqa=False):
+            return apply(fn, impl, query, key, value, attn_mask, dropout_p,
+                         is_causal, dropout_mask, scale=scale, enable_gqa=enable_gqa)
+        return sdpa_math
+    if op == "gelu":
+        # Private copy in this wheel. The same-key native fallback would recurse.
+        kernel._BASE_KEY_REGISTERED = True
+        return kernel.gelu_triton
+    if op == "spmm":
+        from .ops.spmm.kernel.autograd import apply
+
+        def spmm(self, dense):
+            return apply(self, dense, kernel)
+        return spmm
+    raise ValueError(f"Unsupported candidate adapter: {entry['schema']}")

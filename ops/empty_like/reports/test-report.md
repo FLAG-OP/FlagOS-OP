@@ -1,4 +1,32 @@
-# 算子测试报告: empty_like
+# empty_like · 测试
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>torch；stride 由 meta 推导，设备无关；P800 直接复用。 | [cambricon](cambricon/cambricon/README.md)<br>A1 · torch | — | — |
+| Kernel | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS | [cambricon](cambricon/cambricon/test-report.md)<br>PASS（50 项） | — | — |
+| Op | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS；拦截 3 次 | [cambricon](cambricon/cambricon/test-report.md)<br>PASS（3 次） | — | — |
+| Framework | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS；命中 5917 次，输出逐位一致 | [cambricon](cambricon/cambricon/test-report.md)<br>PASS | — | — |
+| 端到端 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800） | [cambricon](cambricon/cambricon/e2e.md)<br>最小消费者范围。PASS | — | — |
+| 证据等级 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C2 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未列入候选包 | [cambricon](cambricon/cambricon/README.md)<br>未列入候选包 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子测试报告: empty_like
 
 > **环境口径**：本报告记录 2026-09-18 的历史交付快照（Python 3.10.20、torch 2.7.1、torch_mlu 1.29.2、Triton 3.2.0）。当前复验环境与平台支持范围以 [软硬件环境版本汇总](../../../docs/environments.md)、[算子目录](../../../ops/README.md) 和当前 `REPORT.md` 为准；报告中的 `PrivateUse1` 结果属于兼容性记录，当前 canonical key 为 `AutogradPrivateUse1`。
 
@@ -9,7 +37,7 @@
 | 目标设备 / 日期 | `cambricon`（MLU590-M9）/ 2026-09-18；2026-10-12 契约复验 |
 | 结论 | **通过** |
 
-## 1. 测试范围
+### 1. 测试范围
 
 | 层级 | 覆盖 | 入口 | 结果 |
 |---|---|---|---|
@@ -20,11 +48,11 @@
 | 黄金（元数据） | ✅ | `script/` | 168/168 |
 | 数值精度/哨兵 | ⬜ 不适用 | — | 未初始化内存 |
 
-## 2. 环境
+### 2. 环境
 
 `check_env --device cambricon` → OK。
 
-## 3. 元数据结果
+### 3. 元数据结果
 
 | 维度 | 覆盖 | 结果 |
 |---|---|---|
@@ -33,22 +61,22 @@
 | 存储独立 | data_ptr 不同 | ✅ |
 | 零元素 | `(0,5)` | ✅ |
 
-## 4. 性能结果
+### 4. 性能结果
 
 8192² fp32 分配 0.0133ms（分配器受限，非门禁项）。
 
-## 5. 问题与风险
+### 5. 问题与风险
 
 | # | 描述 | 影响 | 状态 |
 |---|---|---|---|
 | 1 | 无数值语义 | 无精度/哨兵 | 语义使然 |
 | 2 | vLLM 未安装 | 应用层等价验证 | 已注明 |
 
-## 6. 结论
+### 6. 结论
 
 Must 项（适用层验证通过（C1 等价 torch API）、元数据一致、注册拦截、存储独立）**通过**。
 
-## 7. P800（p800-kunlunxin）复验（2026-10-26）
+### 7. P800（p800-kunlunxin）复验（2026-10-26）
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -60,3 +88,5 @@ Must 项（适用层验证通过（C1 等价 torch API）、元数据一致、�
 | 性能门禁 | `python3 scripts/perf_compare.py --device p800-kunlunxin` | OK |
 
 结论：P800 复验 **通过**。stride 由 meta 推导，设备无关；P800 直接复用。
+
+</details>

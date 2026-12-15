@@ -1,0 +1,4 @@
+interface:
+  display_name: "FlagOS 算子交付文档"
+  short_description: "按六平台模板整理算子开发、测试和消费者证据，校验来源与缺项"
+  default_prompt: "使用 $flagos-op-docs，按仓库模板整理指定算子和环境的实验材料、报告与交付横表，并列出缺失证据。"

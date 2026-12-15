@@ -1,0 +1,53 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: native_layer_norm
+family: ascend
+profile: ascend910-c2-vllm
+implementation: 同式组合三元组（mean/rstd fp32）+ 原生反向（双键注册）
+evidence:
+  profile: ascend910-c2-vllm
+  level: C2-routing-boundary
+  basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
+    token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整
+    C2，证据已采集、待审阅）
+  consumer: vllm-ascend
+  report: probes/ascend910_dense_p0_report.md
+  status: complete-pending-review
+source_manifest: ops/native_layer_norm/manifest.yaml
+summary:
+  dtype:
+    value: "A1 对原生实测样本 fp16、bf16、fp32；覆盖范围限原件列出的配置。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.native_layer_norm"
+  accuracy:
+    value: "fp16 max_abs=0.000976563、rel=0.000196078；bf16 max_abs=0.0156250、rel=0.00312500；fp32 max_abs=7.15256e-7、rel=1.43571e-7。仅该组前向对原生误差，不替代黄金或梯度判据。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.native_layer_norm.*.a1_vs_native"
+  performance:
+    value: "fp16 A1 0.1718 / native 0.0243 ms；bf16 A1 0.1699 / native 0.0262 ms；fp32 A1 0.1378 / native 0.0261 ms。历史同步局部样本，归约退化保留，不与引擎计时混算。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.native_layer_norm.*.{a1_ms,native_ms}"
+  registration:
+    value: "AutogradPrivateUse1 + PrivateUse1 双键；grad/no_grad 经 Autograd 键，inference_mode 经基键，linear 代表性分发探针与引擎注册清单互证。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/ascend910_dense_p0_report.md
+      locator: "第 4 节分发 key 口径及第 7 节真实引擎注册"
+  framework:
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 0 / engine总 0。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。维护者状态仍待审阅。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_c2.json
+      locator: "runs.*.{per_op.native_layer_norm,output_match,probe_eval}"
+  e2e:
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 0 / engine总 0。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。维护者状态仍待审阅。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_c2.json
+      locator: "collected_at, runs.*.per_op.native_layer_norm, verdicts"

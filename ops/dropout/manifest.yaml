@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: dropout
+directory: dropout
+group: random-autograd
+purpose: 验证随机 dropout 语义和统计行为。
+route: A1 · Triton
+key_result: 黄金 189/189。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

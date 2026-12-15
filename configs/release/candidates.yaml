@@ -1,0 +1,72 @@
+# The wheel is for qualification only. Final acceptance is recorded separately.
+schema: 1
+version: 0.17.0rc1
+profiles:
+  thead-ppu-c2:
+    vendor_names: [thead]
+    device_names: [cuda]
+    model_names: [810E]
+    registration: {embedding: paired, sdpa_math: paired}
+    operators:
+      embedding: thead_ppu
+      sdpa_math: torch_level
+      gelu: triton_level
+      linear: thead_ppu
+      layer_norm: thead_ppu
+      native_layer_norm: thead_ppu
+  p800-kunlunxin:
+    vendor_names: [kunlunxin]
+    device_names: [cuda]
+    model_names: [P800]
+    registration: {embedding: paired, sdpa_math: paired}
+    operators:
+      embedding: p800_kunlunxin
+      sdpa_math: p800_fast_level
+  p800-kunlunxin-gems5:
+    vendor_names: [kunlunxin]
+    device_names: [cuda]
+    model_names: [P800]
+    registration: {embedding: paired, sdpa_math: paired, spmm: autograd}
+    operators:
+      embedding: p800_kunlunxin
+      sdpa_math: p800_fast_level
+      spmm: p800_kunlunxin
+  cambricon:
+    vendor_names: [cambricon]
+    device_names: [mlu]
+    model_names: [MLU590]
+    registration: {embedding: autograd}
+    operators:
+      embedding: cambricon
+  ascend910:
+    vendor_names: [ascend]
+    device_names: [npu]
+    model_names: ["910_9382", "910C"]
+    registration: {embedding: autograd}
+    operators:
+      embedding: ascend910
+operators:
+  embedding:
+    schema: embedding
+    dependencies: [kernel/autograd.py]
+    scope: 整数索引、稠密查表及一阶权重梯度，含 padding 与重复索引频率缩放
+  sdpa_math:
+    schema: _scaled_dot_product_attention_math
+    dependencies: [reference.py, kernel/torch_level.py, kernel/autograd.py]
+    scope: 显式 MATH 入口，输出和概率及其一阶梯度，不修改 attention backend 选择
+  gelu:
+    schema: gelu
+    scope: none 和 tanh 推理前向，连续或可连续化的浮点张量
+  linear:
+    schema: linear
+    scope: 平头哥基键直调，推理前向
+  layer_norm:
+    schema: layer_norm
+    scope: 平头哥基键直调，推理前向
+  native_layer_norm:
+    schema: native_layer_norm.out
+    scope: 仅 out 重载，保留 default 原有路径
+  spmm:
+    schema: _sparse_mm
+    dependencies: [kernel/autograd.py, kernel/platform.py]
+    scope: 仅 CSR 与同类型稠密矩阵，训练步前向和一阶梯度

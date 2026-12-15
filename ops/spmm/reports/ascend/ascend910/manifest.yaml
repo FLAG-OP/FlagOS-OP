@@ -1,0 +1,80 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: spmm
+family: ascend
+profile: ascend910
+implementation: index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS;
+  原生 SparseCsrnpu 无 addmm kernel）
+evidence:
+  profile: ascend910
+  level: C1
+  basis: kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla
+    形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值
+    646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供
+  report: ops/spmm/reports/ascend910.md
+  status: complete-pending-review
+source_manifest: ops/spmm/manifest.yaml
+summary:
+  registration:
+    value: "AutogradPrivateUse1 和 PrivateUse1 双键。inference_mode 下 CSR 走 SparseCsrPrivateUse1，未命中本实现"
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/ascend910.md
+      locator: "注册与 inference_mode 适用边界"
+  op:
+    value: "反向 dB 对照及计数检查通过，拦截 5 次，稠密 mm 未受影响，保留原生推理异常"
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/test-report.md
+      locator: "平台 3 ascend910 / op"
+  framework:
+    value: "4096 节点 fp32 两层 GCN，注入 10 次，输出和传播差为 0，梯度差不超过 7.3e-12"
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/test-report.md
+      locator: "平台 3 ascend910 / framework"
+  e2e:
+    value: kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla
+      形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值
+      646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/ascend910.md
+  performance:
+    value: 10 个计时步均值 75.165 ms 对照 693.101 ms；注入峰值 646.53 MB，对照为 CSR index_add，非厂商原生
+    source:
+      path: ops/spmm/reports/gowalla_ascend_closure_20261208.json
+      profile: ascend910
+  shape:
+    value: 训练步 CSR 16384×16384，nnz=5368709，feature=64，seed=20261201
+    source:
+      path: ops/spmm/reports/gowalla_ascend_closure_20261208.json
+      profile: ascend910
+  dtype:
+    value: 历史测试表列出 fp32, fp16；具体方向、布局和容差见定位章节，不外推所有输入
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/test-report.md
+      locator: '平台 3: ascend910（issue #74, 2026-12-08） / 精度结果'
+  backward:
+    value: 同起点单次更新对照 update_ok=true，包含 dW 与梯度
+    source:
+      path: ops/spmm/reports/gowalla_ascend_closure_20261208.json
+      profile: ascend910
+  accuracy:
+    value: loss abs=0，dW rel=0.0137680，grad rel=8.37049e-7；GEMM 档容差 rel=0.05
+    source:
+      path: ops/spmm/reports/gowalla_ascend_closure_20261208.json
+      profile: ascend910
+  kernel:
+    value: ✅ max_err 1.95e-3; 分块 diff 2.38e-7; 8192×64×64 0.48ms / 1.42 GFLOPS
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/test-report.md
+      locator: '平台 3: ascend910（issue #74, 2026-12-08） / kernel'
+  golden:
+    value: ✅ 24/24 PASS, worst 3.906e-3
+    source:
+      profile: ascend910
+      path: ops/spmm/reports/test-report.md
+      locator: '平台 3: ascend910（issue #74, 2026-12-08） / 黄金'

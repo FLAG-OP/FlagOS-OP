@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: cambricon
+profile: cambricon
+implementation: 原生 index_select 与 embedding_backward 委托
+evidence:
+  profile: cambricon
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  performance:
+    value: fp16 small_1k_d128：ours 0.0681 ms，native 0.0445 ms；含完成守卫，非全形状提速声明
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/perf_fp16_cambricon.json
+      locator: forward[0] / ours_ms, native_ms, shape
+  shape:
+    value: 性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/perf_fp16_cambricon.json
+      locator: forward[0] / num_weights, num_indices, dim
+  dtype:
+    value: 已登记性能样本 float16，其他类型支持范围见独立测试
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/perf_fp16_cambricon.json
+      locator: dtype 与 forward[0].dtype
+  backward:
+    value: 性能记录含前向 5 项及反向 2 项，非完整精度验收
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/perf_fp16_cambricon.json
+      locator: forward 与 backward 条目数
+  kernel:
+    value: 历史前向20/20、反向6/6，err=0；3 dtype与scale_grad_by_freq 0/1，守卫2项通过
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 5. 验证结果 / kernel 层
+  golden:
+    value: 历史 cambricon/triton/native/torch 四实现黄金174/174，worst=0，逐位判据
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 5. 验证结果 / 黄金数据
+  framework:
+    value: 历史 mini-decoder bf16，4 prompts×48 tokens；拦截8次、logits diff=0、greedy=1.00、embedding与首层linear梯度diff=0；报告登记FlagGems gelu启用
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 5. 验证结果 / 应用层
+  e2e:
+    value: 历史mini-decoder最小消费者，注入8次，logits与两级梯度diff=0，greedy=1.00；非真实引擎，未证明当前安装候选栈
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 1. 环境与5. 验证结果 / 应用层
+  accuracy:
+    value: 174/174，worst=0（逐位）
+    source:
+      profile: cambricon
+      path: ops/embedding/REPORT.md
+      locator: 验证矩阵（三层，cambricon / MLU590） / 黄金实测误差
+  registration:
+    value: 历史A1使用AutogradPrivateUse1，保留backward并避免覆盖PrivateUse1的functorch batch rule
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 4. A1 注册与 dispatch key
+  op:
+    value: 历史A1拦截5次，注册与直调逐位一致，dense/scale_grad_by_freq梯度err=0，sparse前向接受、反向拒绝
+    source:
+      profile: cambricon
+      path: ops/embedding/reports/cambricon.md
+      locator: 5. 验证结果 / op 层

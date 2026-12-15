@@ -39,12 +39,14 @@ def main() -> None:
         print(f"Stage {name}")
         print("-" * 60)
         r = mod.run(profile)
+        if r is not True and not (isinstance(r, dict) and r.get("ok") is True):
+            raise RuntimeError(f"Stage {name} 未通过: {r!r}")
         print(f"  => {name} PASS  {r}")
 
     print("\n[my_op] 三层全绿。黄金与分项:")
     print("  python3 script/gen_golden.py --device cpu")
     print("  python3 script/check_accuracy.py --impl triton --device "
-          + profile.name)
+          + profile.torch_device)
 
 
 def perf_cases(profile):

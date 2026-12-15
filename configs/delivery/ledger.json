@@ -1,0 +1,1816 @@
+{
+  "schema": 1,
+  "source": {
+    "version": "1124归类",
+    "sheet": "四组归类",
+    "sha256": "ff711d9e99584b25d2bc32757baeae9edc947cc8a699199b2bfb87683dc8c078",
+    "fields": [
+      "序号",
+      "算子名称",
+      "四组归类",
+      "优先级"
+    ]
+  },
+  "operators": [
+    {
+      "id": 1,
+      "operator": "aten._has_compatible_shallow_copy_type",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "_has_compatible_shallow_copy_type",
+      "source_row": 12
+    },
+    {
+      "id": 2,
+      "operator": "aten.view",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "view",
+      "source_row": 13
+    },
+    {
+      "id": 3,
+      "operator": "aten.empty",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "empty",
+      "source_row": 14
+    },
+    {
+      "id": 4,
+      "operator": "aten.to",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "to",
+      "source_row": 15
+    },
+    {
+      "id": 5,
+      "operator": "aten.empty_strided",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "empty_strided",
+      "source_row": 16
+    },
+    {
+      "id": 6,
+      "operator": "aten.reshape",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "reshape",
+      "source_row": 17
+    },
+    {
+      "id": 7,
+      "operator": "aten.empty_like",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "empty_like",
+      "source_row": 18
+    },
+    {
+      "id": 8,
+      "operator": "aten.as_strided",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "as_strided",
+      "source_row": 19
+    },
+    {
+      "id": 9,
+      "operator": "aten.linear",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "linear",
+      "source_row": 20
+    },
+    {
+      "id": 10,
+      "operator": "aten.copy_",
+      "group": "多精度与训练算子",
+      "priority": "P0",
+      "directory": "copy_",
+      "source_row": 21
+    },
+    {
+      "id": 11,
+      "operator": "aten.clone",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "clone",
+      "source_row": 22
+    },
+    {
+      "id": 12,
+      "operator": "aten.contiguous",
+      "group": "多精度与训练算子",
+      "priority": "P0",
+      "directory": "contiguous",
+      "source_row": 23
+    },
+    {
+      "id": 13,
+      "operator": "aten.permute",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "permute",
+      "source_row": 24
+    },
+    {
+      "id": 14,
+      "operator": "aten.dropout",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "dropout",
+      "source_row": 25
+    },
+    {
+      "id": 15,
+      "operator": "aten.add",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "add",
+      "source_row": 26
+    },
+    {
+      "id": 16,
+      "operator": "aten.layer_norm",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "layer_norm",
+      "source_row": 27
+    },
+    {
+      "id": 17,
+      "operator": "aten.native_layer_norm",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "native_layer_norm",
+      "source_row": 28
+    },
+    {
+      "id": 18,
+      "operator": "aten.transpose",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "transpose",
+      "source_row": 29
+    },
+    {
+      "id": 19,
+      "operator": "aten.expand",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "expand",
+      "source_row": 30
+    },
+    {
+      "id": 20,
+      "operator": "aten.gelu",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "gelu",
+      "source_row": 31
+    },
+    {
+      "id": 21,
+      "operator": "aten.scaled_dot_product_attention",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "sdpa",
+      "source_row": 32
+    },
+    {
+      "id": 22,
+      "operator": "aten._unsafe_view",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_unsafe_view",
+      "source_row": 33
+    },
+    {
+      "id": 23,
+      "operator": "aten._to_copy",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "_to_copy",
+      "source_row": 34
+    },
+    {
+      "id": 24,
+      "operator": "aten._scaled_dot_product_attention_math",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "sdpa_math",
+      "source_row": 35
+    },
+    {
+      "id": 25,
+      "operator": "aten.lift_fresh",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "lift_fresh",
+      "source_row": 36
+    },
+    {
+      "id": 26,
+      "operator": "aten.view_as",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "view_as",
+      "source_row": 37
+    },
+    {
+      "id": 27,
+      "operator": "aten.detach_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "detach_",
+      "source_row": 38
+    },
+    {
+      "id": 28,
+      "operator": "aten.embedding",
+      "group": "稀疏特征与Embedding算子",
+      "priority": "P0",
+      "directory": "embedding",
+      "source_row": 39
+    },
+    {
+      "id": 29,
+      "operator": "aten.unsqueeze",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "unsqueeze",
+      "source_row": 40
+    },
+    {
+      "id": 30,
+      "operator": "aten.expand_as",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "expand_as",
+      "source_row": 41
+    },
+    {
+      "id": 31,
+      "operator": "aten.div",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "div",
+      "source_row": 42
+    },
+    {
+      "id": 32,
+      "operator": "aten.matmul",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "matmul",
+      "source_row": 43
+    },
+    {
+      "id": 33,
+      "operator": "aten.eq",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "eq",
+      "source_row": 44
+    },
+    {
+      "id": 34,
+      "operator": "aten.item",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "item",
+      "source_row": 45
+    },
+    {
+      "id": 35,
+      "operator": "aten._local_scalar_dense",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "_local_scalar_dense",
+      "source_row": 46
+    },
+    {
+      "id": 36,
+      "operator": "aten.squeeze",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "squeeze",
+      "source_row": 47
+    },
+    {
+      "id": 37,
+      "operator": "aten.masked_fill",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "masked_fill",
+      "source_row": 48
+    },
+    {
+      "id": 38,
+      "operator": "aten.sum",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "sum",
+      "source_row": 49
+    },
+    {
+      "id": 39,
+      "operator": "aten.slice",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "slice",
+      "source_row": 50
+    },
+    {
+      "id": 40,
+      "operator": "aten.softmax",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "softmax",
+      "source_row": 51
+    },
+    {
+      "id": 41,
+      "operator": "aten._softmax",
+      "group": "稠密计算与基础算子",
+      "priority": "P0",
+      "directory": "_softmax",
+      "source_row": 52
+    },
+    {
+      "id": 42,
+      "operator": "aten.unbind",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "unbind",
+      "source_row": 53
+    },
+    {
+      "id": 43,
+      "operator": "aten.mul",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "mul",
+      "source_row": 54
+    },
+    {
+      "id": 44,
+      "operator": "aten.result_type",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "result_type",
+      "source_row": 55
+    },
+    {
+      "id": 45,
+      "operator": "aten.tanh",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "tanh",
+      "source_row": 56
+    },
+    {
+      "id": 46,
+      "operator": "aten.clamp",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "clamp",
+      "source_row": 57
+    },
+    {
+      "id": 47,
+      "operator": "aten.cat",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "cat",
+      "source_row": 58
+    },
+    {
+      "id": 48,
+      "operator": "aten.stack",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "stack",
+      "source_row": 59
+    },
+    {
+      "id": 49,
+      "operator": "aten.select",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "select",
+      "source_row": 60
+    },
+    {
+      "id": 50,
+      "operator": "aten.add_",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "add_",
+      "source_row": 61
+    },
+    {
+      "id": 51,
+      "operator": "aten.all",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "all",
+      "source_row": 62
+    },
+    {
+      "id": 52,
+      "operator": "aten.is_nonzero",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "is_nonzero",
+      "source_row": 63
+    },
+    {
+      "id": 53,
+      "operator": "aten.rsub",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "rsub",
+      "source_row": 64
+    },
+    {
+      "id": 54,
+      "operator": "aten.detach",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "detach",
+      "source_row": 65
+    },
+    {
+      "id": 55,
+      "operator": "aten.linalg_vector_norm",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "linalg_vector_norm",
+      "source_row": 66
+    },
+    {
+      "id": 56,
+      "operator": "aten.clamp_min",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "clamp_min",
+      "source_row": 67
+    },
+    {
+      "id": 57,
+      "operator": "aten.resolve_conj",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "resolve_conj",
+      "source_row": 68
+    },
+    {
+      "id": 58,
+      "operator": "aten.resolve_neg",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "resolve_neg",
+      "source_row": 69
+    },
+    {
+      "id": 59,
+      "operator": "aten.sigmoid",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "sigmoid",
+      "source_row": 70
+    },
+    {
+      "id": 60,
+      "operator": "aten.ne",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "ne",
+      "source_row": 71
+    },
+    {
+      "id": 61,
+      "operator": "aten.cumsum",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "cumsum",
+      "source_row": 72
+    },
+    {
+      "id": 62,
+      "operator": "aten.type_as",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "type_as",
+      "source_row": 73
+    },
+    {
+      "id": 63,
+      "operator": "aten.t",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "t",
+      "source_row": 74
+    },
+    {
+      "id": 64,
+      "operator": "aten.mm",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "mm",
+      "source_row": 75
+    },
+    {
+      "id": 65,
+      "operator": "aten.broadcast_to",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "broadcast_to",
+      "source_row": 76
+    },
+    {
+      "id": 66,
+      "operator": "aten.addmm",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "addmm",
+      "source_row": 77
+    },
+    {
+      "id": 67,
+      "operator": "aten.promote_types",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "promote_types",
+      "source_row": 78
+    },
+    {
+      "id": 68,
+      "operator": "aten.zero_",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "zero_",
+      "source_row": 79
+    },
+    {
+      "id": 69,
+      "operator": "aten.rsqrt",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "rsqrt",
+      "source_row": 80
+    },
+    {
+      "id": 70,
+      "operator": "aten.pow",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "pow",
+      "source_row": 81
+    },
+    {
+      "id": 71,
+      "operator": "aten.mean",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "mean",
+      "source_row": 82
+    },
+    {
+      "id": 72,
+      "operator": "aten.neg",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "neg",
+      "source_row": 83
+    },
+    {
+      "id": 73,
+      "operator": "aten.sub",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "sub",
+      "source_row": 84
+    },
+    {
+      "id": 74,
+      "operator": "aten.pad",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "pad",
+      "source_row": 85
+    },
+    {
+      "id": 75,
+      "operator": "aten._efficient_attention_forward",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "efficient_attention",
+      "source_row": 86
+    },
+    {
+      "id": 76,
+      "operator": "aten._scaled_dot_product_efficient_attention",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "_scaled_dot_product_efficient_attention",
+      "source_row": 87
+    },
+    {
+      "id": 77,
+      "operator": "aten.fill_",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "fill_",
+      "source_row": 88
+    },
+    {
+      "id": 78,
+      "operator": "aten.bmm",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "bmm",
+      "source_row": 89
+    },
+    {
+      "id": 79,
+      "operator": "aten.where",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "where",
+      "source_row": 90
+    },
+    {
+      "id": 80,
+      "operator": "aten.scalar_tensor",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "scalar_tensor",
+      "source_row": 91
+    },
+    {
+      "id": 81,
+      "operator": "aten.silu",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "silu",
+      "source_row": 92
+    },
+    {
+      "id": 82,
+      "operator": "aten._flash_attention_forward",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "_flash_attention_forward",
+      "source_row": 93
+    },
+    {
+      "id": 83,
+      "operator": "aten._scaled_dot_product_flash_attention",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "_scaled_dot_product_flash_attention",
+      "source_row": 94
+    },
+    {
+      "id": 84,
+      "operator": "aten.split_with_sizes",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "split_with_sizes",
+      "source_row": 95
+    },
+    {
+      "id": 85,
+      "operator": "aten.narrow",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "narrow",
+      "source_row": 96
+    },
+    {
+      "id": 86,
+      "operator": "aten.index",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "index",
+      "source_row": 97
+    },
+    {
+      "id": 87,
+      "operator": "aten.arange",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "arange",
+      "source_row": 98
+    },
+    {
+      "id": 88,
+      "operator": "aten._reshape_alias",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "_reshape_alias",
+      "source_row": 99
+    },
+    {
+      "id": 89,
+      "operator": "aten.zeros",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "zeros",
+      "source_row": 100
+    },
+    {
+      "id": 90,
+      "operator": "aten.cos",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "cos",
+      "source_row": 101
+    },
+    {
+      "id": 91,
+      "operator": "aten.sin",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "sin",
+      "source_row": 102
+    },
+    {
+      "id": 92,
+      "operator": "aten.split",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "split",
+      "source_row": 103
+    },
+    {
+      "id": 93,
+      "operator": "aten.flatten",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "flatten",
+      "source_row": 104
+    },
+    {
+      "id": 94,
+      "operator": "aten.broadcast_tensors",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "broadcast_tensors",
+      "source_row": 105
+    },
+    {
+      "id": 95,
+      "operator": "aten.bitwise_and",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "bitwise_and",
+      "source_row": 106
+    },
+    {
+      "id": 96,
+      "operator": "aten.new_empty",
+      "group": "多精度与训练算子",
+      "priority": "P1",
+      "directory": "new_empty",
+      "source_row": 107
+    },
+    {
+      "id": 97,
+      "operator": "aten.gather",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "gather",
+      "source_row": 108
+    },
+    {
+      "id": 98,
+      "operator": "aten.__and__",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "__and__",
+      "source_row": 109
+    },
+    {
+      "id": 99,
+      "operator": "aten.conv2d",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "conv2d",
+      "source_row": 110
+    },
+    {
+      "id": 100,
+      "operator": "aten.full",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "full",
+      "source_row": 111
+    },
+    {
+      "id": 101,
+      "operator": "aten.bitwise_not",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "bitwise_not",
+      "source_row": 112
+    },
+    {
+      "id": 102,
+      "operator": "aten.lt",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "lt",
+      "source_row": 113
+    },
+    {
+      "id": 103,
+      "operator": "aten.le",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "le",
+      "source_row": 114
+    },
+    {
+      "id": 104,
+      "operator": "aten.gt",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "gt",
+      "source_row": 115
+    },
+    {
+      "id": 105,
+      "operator": "aten.new_ones",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "new_ones",
+      "source_row": 116
+    },
+    {
+      "id": 106,
+      "operator": "aten.abs",
+      "group": "稠密计算与基础算子",
+      "priority": "P1",
+      "directory": "abs",
+      "source_row": 117
+    },
+    {
+      "id": 107,
+      "operator": "aten.argmax",
+      "group": "检索匹配与排序算子",
+      "priority": "P1",
+      "directory": "argmax",
+      "source_row": 118
+    },
+    {
+      "id": 108,
+      "operator": "aten.alias",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "alias",
+      "source_row": 119
+    },
+    {
+      "id": 109,
+      "operator": "aten.any",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "any",
+      "source_row": 120
+    },
+    {
+      "id": 110,
+      "operator": "aten.nonzero",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "nonzero",
+      "source_row": 121
+    },
+    {
+      "id": 111,
+      "operator": "aten.unflatten",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "unflatten",
+      "source_row": 122
+    },
+    {
+      "id": 112,
+      "operator": "aten.chunk",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "chunk",
+      "source_row": 123
+    },
+    {
+      "id": 113,
+      "operator": "aten.empty_permuted",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "empty_permuted",
+      "source_row": 124
+    },
+    {
+      "id": 114,
+      "operator": "aten.repeat",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "repeat",
+      "source_row": 125
+    },
+    {
+      "id": 115,
+      "operator": "aten.isinf",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "isinf",
+      "source_row": 126
+    },
+    {
+      "id": 116,
+      "operator": "aten.floor_divide",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "floor_divide",
+      "source_row": 127
+    },
+    {
+      "id": 117,
+      "operator": "aten.set_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "set_",
+      "source_row": 128
+    },
+    {
+      "id": 118,
+      "operator": "aten.div_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "div_",
+      "source_row": 129
+    },
+    {
+      "id": 119,
+      "operator": "aten.sub_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "sub_",
+      "source_row": 130
+    },
+    {
+      "id": 120,
+      "operator": "aten.sqrt",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "sqrt",
+      "source_row": 131
+    },
+    {
+      "id": 121,
+      "operator": "aten.nonzero_numpy",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "nonzero_numpy",
+      "source_row": 132
+    },
+    {
+      "id": 122,
+      "operator": "aten.relu",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "relu",
+      "source_row": 133
+    },
+    {
+      "id": 123,
+      "operator": "aten.masked_fill_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "masked_fill_",
+      "source_row": 134
+    },
+    {
+      "id": 124,
+      "operator": "aten.sort",
+      "group": "检索匹配与排序算子",
+      "priority": "P2",
+      "directory": "sort",
+      "source_row": 135
+    },
+    {
+      "id": 125,
+      "operator": "aten.index_put_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "index_put_",
+      "source_row": 136
+    },
+    {
+      "id": 126,
+      "operator": "aten.repeat_interleave",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "repeat_interleave",
+      "source_row": 137
+    },
+    {
+      "id": 127,
+      "operator": "aten.numpy_T",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "numpy_T",
+      "source_row": 138
+    },
+    {
+      "id": 128,
+      "operator": "aten.einsum",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "einsum",
+      "source_row": 139
+    },
+    {
+      "id": 129,
+      "operator": "aten.var_mean",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "var_mean",
+      "source_row": 140
+    },
+    {
+      "id": 130,
+      "operator": "aten.exp",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "exp",
+      "source_row": 141
+    },
+    {
+      "id": 131,
+      "operator": "aten.round_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "round_",
+      "source_row": 142
+    },
+    {
+      "id": 132,
+      "operator": "aten.ravel",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "ravel",
+      "source_row": 143
+    },
+    {
+      "id": 133,
+      "operator": "aten.isnan",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "isnan",
+      "source_row": 144
+    },
+    {
+      "id": 134,
+      "operator": "aten.median",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "median",
+      "source_row": 145
+    },
+    {
+      "id": 135,
+      "operator": "aten.max",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "max",
+      "source_row": 146
+    },
+    {
+      "id": 136,
+      "operator": "aten._upsample_bicubic2d_aa",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_upsample_bicubic2d_aa",
+      "source_row": 147
+    },
+    {
+      "id": 137,
+      "operator": "aten.clamp_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "clamp_",
+      "source_row": 148
+    },
+    {
+      "id": 138,
+      "operator": "aten.ones",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "ones",
+      "source_row": 149
+    },
+    {
+      "id": 139,
+      "operator": "aten._unique2",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_unique2",
+      "source_row": 150
+    },
+    {
+      "id": 140,
+      "operator": "aten.erf",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "erf",
+      "source_row": 151
+    },
+    {
+      "id": 141,
+      "operator": "aten.log",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "log",
+      "source_row": 152
+    },
+    {
+      "id": 142,
+      "operator": "aten.tril",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "tril",
+      "source_row": 153
+    },
+    {
+      "id": 143,
+      "operator": "aten.prod",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "prod",
+      "source_row": 154
+    },
+    {
+      "id": 144,
+      "operator": "aten.ge",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "ge",
+      "source_row": 155
+    },
+    {
+      "id": 145,
+      "operator": "aten.remainder",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "remainder",
+      "source_row": 156
+    },
+    {
+      "id": 146,
+      "operator": "aten.triu",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "triu",
+      "source_row": 157
+    },
+    {
+      "id": 147,
+      "operator": "aten.bitwise_or",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "bitwise_or",
+      "source_row": 158
+    },
+    {
+      "id": 148,
+      "operator": "aten.conv1d",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "conv1d",
+      "source_row": 159
+    },
+    {
+      "id": 149,
+      "operator": "aten._safe_softmax",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_safe_softmax",
+      "source_row": 160
+    },
+    {
+      "id": 150,
+      "operator": "aten.floor",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "floor",
+      "source_row": 161
+    },
+    {
+      "id": 151,
+      "operator": "aten.equal",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "equal",
+      "source_row": 162
+    },
+    {
+      "id": 152,
+      "operator": "aten.index_add_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "index_add_",
+      "source_row": 163
+    },
+    {
+      "id": 153,
+      "operator": "aten.clip",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "clip",
+      "source_row": 164
+    },
+    {
+      "id": 154,
+      "operator": "aten.linspace",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "linspace",
+      "source_row": 165
+    },
+    {
+      "id": 155,
+      "operator": "aten.argwhere",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "argwhere",
+      "source_row": 166
+    },
+    {
+      "id": 156,
+      "operator": "aten.zeros_like",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "zeros_like",
+      "source_row": 167
+    },
+    {
+      "id": 157,
+      "operator": "aten.ones_like",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "ones_like",
+      "source_row": 168
+    },
+    {
+      "id": 158,
+      "operator": "aten.masked_scatter",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "masked_scatter",
+      "source_row": 169
+    },
+    {
+      "id": 159,
+      "operator": "aten.flip",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "flip",
+      "source_row": 170
+    },
+    {
+      "id": 160,
+      "operator": "aten.baddbmm",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "baddbmm",
+      "source_row": 171
+    },
+    {
+      "id": 161,
+      "operator": "aten.conv3d",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "conv3d",
+      "source_row": 172
+    },
+    {
+      "id": 162,
+      "operator": "aten.__or__",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "__or__",
+      "source_row": 173
+    },
+    {
+      "id": 163,
+      "operator": "aten.mul_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "mul_",
+      "source_row": 174
+    },
+    {
+      "id": 164,
+      "operator": "aten.outer",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "outer",
+      "source_row": 175
+    },
+    {
+      "id": 165,
+      "operator": "aten.eye",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "eye",
+      "source_row": 176
+    },
+    {
+      "id": 166,
+      "operator": "aten.full_like",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "full_like",
+      "source_row": 177
+    },
+    {
+      "id": 167,
+      "operator": "aten.logical_not",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "logical_not",
+      "source_row": 178
+    },
+    {
+      "id": 168,
+      "operator": "aten.softplus",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "softplus",
+      "source_row": 179
+    },
+    {
+      "id": 169,
+      "operator": "aten.min",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "min",
+      "source_row": 180
+    },
+    {
+      "id": 170,
+      "operator": "aten.minimum",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "minimum",
+      "source_row": 181
+    },
+    {
+      "id": 171,
+      "operator": "aten.unique_consecutive",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "unique_consecutive",
+      "source_row": 182
+    },
+    {
+      "id": 172,
+      "operator": "aten.isin",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "isin",
+      "source_row": 183
+    },
+    {
+      "id": 173,
+      "operator": "aten.new_zeros",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "new_zeros",
+      "source_row": 184
+    },
+    {
+      "id": 174,
+      "operator": "aten._upsample_bilinear2d_aa",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_upsample_bilinear2d_aa",
+      "source_row": 185
+    },
+    {
+      "id": 175,
+      "operator": "aten.unfold",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "unfold",
+      "source_row": 186
+    },
+    {
+      "id": 176,
+      "operator": "aten._embedding_bag",
+      "group": "稀疏特征与Embedding算子",
+      "priority": "P2",
+      "directory": "_embedding_bag",
+      "source_row": 187
+    },
+    {
+      "id": 177,
+      "operator": "aten.bitwise_or_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "bitwise_or_",
+      "source_row": 188
+    },
+    {
+      "id": 178,
+      "operator": "aten.embedding_bag",
+      "group": "稀疏特征与Embedding算子",
+      "priority": "P2",
+      "directory": "embedding_bag",
+      "source_row": 189
+    },
+    {
+      "id": 179,
+      "operator": "aten.bucketize",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "bucketize",
+      "source_row": 190
+    },
+    {
+      "id": 180,
+      "operator": "aten.one_hot",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "one_hot",
+      "source_row": 191
+    },
+    {
+      "id": 181,
+      "operator": "aten.reciprocal",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "reciprocal",
+      "source_row": 192
+    },
+    {
+      "id": 182,
+      "operator": "aten.resize_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "resize_",
+      "source_row": 193
+    },
+    {
+      "id": 183,
+      "operator": "aten.topk",
+      "group": "检索匹配与排序算子",
+      "priority": "P2",
+      "directory": "topk",
+      "source_row": 194
+    },
+    {
+      "id": 184,
+      "operator": "aten.ceil",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "ceil",
+      "source_row": 195
+    },
+    {
+      "id": 185,
+      "operator": "aten.sign",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "sign",
+      "source_row": 196
+    },
+    {
+      "id": 186,
+      "operator": "aten.clamp_min_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "clamp_min_",
+      "source_row": 197
+    },
+    {
+      "id": 187,
+      "operator": "aten.index_select",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "index_select",
+      "source_row": 198
+    },
+    {
+      "id": 188,
+      "operator": "aten._is_all_true",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_is_all_true",
+      "source_row": 199
+    },
+    {
+      "id": 189,
+      "operator": "aten.argsort",
+      "group": "检索匹配与排序算子",
+      "priority": "P2",
+      "directory": "argsort",
+      "source_row": 200
+    },
+    {
+      "id": 190,
+      "operator": "aten.divide",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "divide",
+      "source_row": 201
+    },
+    {
+      "id": 191,
+      "operator": "aten.maximum",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "maximum",
+      "source_row": 202
+    },
+    {
+      "id": 192,
+      "operator": "aten.__ior__",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "__ior__",
+      "source_row": 203
+    },
+    {
+      "id": 193,
+      "operator": "aten.adaptive_avg_pool2d",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "adaptive_avg_pool2d",
+      "source_row": 204
+    },
+    {
+      "id": 194,
+      "operator": "aten.as_strided_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "as_strided_",
+      "source_row": 205
+    },
+    {
+      "id": 195,
+      "operator": "aten.cosine_similarity",
+      "group": "检索匹配与排序算子",
+      "priority": "P2",
+      "directory": "cosine_similarity",
+      "source_row": 206
+    },
+    {
+      "id": 196,
+      "operator": "aten.meshgrid",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "meshgrid",
+      "source_row": 207
+    },
+    {
+      "id": 197,
+      "operator": "aten.round",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "round",
+      "source_row": 208
+    },
+    {
+      "id": 198,
+      "operator": "aten.avg_pool2d",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "avg_pool2d",
+      "source_row": 209
+    },
+    {
+      "id": 199,
+      "operator": "aten.concat",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "concat",
+      "source_row": 210
+    },
+    {
+      "id": 200,
+      "operator": "aten.constant_pad_nd",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "constant_pad_nd",
+      "source_row": 211
+    },
+    {
+      "id": 201,
+      "operator": "aten._convolution",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_convolution",
+      "source_row": 212
+    },
+    {
+      "id": 202,
+      "operator": "aten.convolution",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "convolution",
+      "source_row": 213
+    },
+    {
+      "id": 203,
+      "operator": "aten.cudnn_convolution",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "cudnn_convolution",
+      "source_row": 214
+    },
+    {
+      "id": 204,
+      "operator": "aten._batch_norm_impl_index",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_batch_norm_impl_index",
+      "source_row": 215
+    },
+    {
+      "id": 205,
+      "operator": "aten.batch_norm",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "batch_norm",
+      "source_row": 216
+    },
+    {
+      "id": 206,
+      "operator": "aten.native_batch_norm",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "native_batch_norm",
+      "source_row": 217
+    },
+    {
+      "id": 207,
+      "operator": "aten._index_put_impl_",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_index_put_impl_",
+      "source_row": 218
+    },
+    {
+      "id": 208,
+      "operator": "aten._native_multi_head_attention",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_native_multi_head_attention",
+      "source_row": 219
+    },
+    {
+      "id": 209,
+      "operator": "aten._convolution_mode",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_convolution_mode",
+      "source_row": 220
+    },
+    {
+      "id": 210,
+      "operator": "aten.isneginf",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "isneginf",
+      "source_row": 221
+    },
+    {
+      "id": 211,
+      "operator": "aten._fft_r2c",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_fft_r2c",
+      "source_row": 222
+    },
+    {
+      "id": 212,
+      "operator": "aten.fft_rfft",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "fft_rfft",
+      "source_row": 223
+    },
+    {
+      "id": 213,
+      "operator": "aten.scatter_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "scatter_",
+      "source_row": 224
+    },
+    {
+      "id": 214,
+      "operator": "aten._conv_depthwise2d",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_conv_depthwise2d",
+      "source_row": 225
+    },
+    {
+      "id": 215,
+      "operator": "aten.masked_scatter_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "masked_scatter_",
+      "source_row": 226
+    },
+    {
+      "id": 216,
+      "operator": "aten._fft_c2r",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_fft_c2r",
+      "source_row": 227
+    },
+    {
+      "id": 217,
+      "operator": "aten.fft_irfft",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "fft_irfft",
+      "source_row": 228
+    },
+    {
+      "id": 218,
+      "operator": "aten.rand",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "rand",
+      "source_row": 229
+    },
+    {
+      "id": 219,
+      "operator": "aten._unique",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "_unique",
+      "source_row": 230
+    },
+    {
+      "id": 220,
+      "operator": "aten.square",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "square",
+      "source_row": 231
+    },
+    {
+      "id": 221,
+      "operator": "aten.uniform_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "uniform_",
+      "source_row": 232
+    },
+    {
+      "id": 222,
+      "operator": "aten.index_copy_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "index_copy_",
+      "source_row": 233
+    },
+    {
+      "id": 223,
+      "operator": "aten.relu_",
+      "group": "多精度与训练算子",
+      "priority": "P2",
+      "directory": "relu_",
+      "source_row": 234
+    },
+    {
+      "id": 224,
+      "operator": "aten.pad_sequence",
+      "group": "稠密计算与基础算子",
+      "priority": "P2",
+      "directory": "pad_sequence",
+      "source_row": 235
+    },
+    {
+      "id": 225,
+      "operator": "torch.spmm",
+      "group": "稀疏特征与Embedding算子",
+      "priority": "P1",
+      "directory": "spmm",
+      "source_row": 236
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: empty_like
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: torch；stride 由 meta 推导，设备无关；P800 直接复用。
+evidence:
+  profile: p800-kunlunxin
+  level: C2
+  basis: P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）
+  consumer: vllm
+  report: tests/framework_level/README.md
+source_manifest: ops/empty_like/manifest.yaml
+summary:
+  dtype:
+    value: "当前kernel定义bf16/fp16/fp32；仅说明代码输入范围，逐dtype实测值仍按P800原始报告"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/test/kernel_level.py
+      locator: "run(profile) 的 dtype 枚举；设备来自 profile.torch_device"
+  shape:
+    value: "当前kernel定义(64,1024)、(1,14336)、(8,5000)、(7,4097)；仅说明代码用例范围，P800历史复验未存逐case明细"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/test/kernel_level.py
+      locator: "run(profile) 的 shape/view/stride 用例定义"
+  backward:
+    value: "分配未初始化张量，不建立对参考输入的数值梯度依赖；只保证元数据"
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/reference.py
+      locator: "文件头语义契约与 reference 函数；仅适用性说明"
+  e2e:
+    value: P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800）
+    source:
+      profile: p800-kunlunxin
+      path: tests/framework_level/README.md
+  registration:
+    value: '`AutogradCUDA`（兼容 `CUDA`；profile `dispatch_key=CUDA`）'
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/PLATFORM.md
+      locator: 3. p800-kunlunxin 绑定 / A1 拦截 key
+  kernel:
+    value: PASS
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / kernel 层
+  op:
+    value: PASS；拦截 3 次
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 框架层
+  framework:
+    value: PASS；命中 5917 次，输出逐位一致
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 应用层 C2
+  golden:
+    value: 168/168，0 fail
+    source:
+      profile: p800-kunlunxin
+      path: ops/empty_like/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 黄金
+  performance:
+    value: 历史基线；ops.empty_like.reference=0.004576 ms（2026-10-26T03:24:44.280733+00:00）；ops.empty_like.torch=0.006753
+      ms（2026-10-26T03:24:38.519615+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: p800-kunlunxin
+      path: perf/baselines/p800-kunlunxin.json
+      locator: cases.ops.empty_like.reference, cases.ops.empty_like.torch
+implementation_source:
+  profile: p800-kunlunxin
+  path: ops/empty_like/PLATFORM.md
+  locator: 3. p800-kunlunxin 绑定 / 实现路径与绑定结论

@@ -1,4 +1,32 @@
-# 算子测试报告: type_as
+# type_as · 测试
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>Triton；目标 bf16 在 P800 走原生 type_as 兜底：fp16→bf16 store 实测 misaligned，fp32→bf16… | [cambricon](cambricon/cambricon/README.md)<br>A1 · Triton | — | — |
+| Kernel | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS | [cambricon](cambricon/cambricon/test-report.md)<br>PASS | — | — |
+| Op | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS；拦截 8 次 | [cambricon](cambricon/cambricon/test-report.md)<br>PASS | — | — |
+| Framework | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/test-report.md)<br>PASS（等价 torch API 子进程） | [cambricon](cambricon/cambricon/test-report.md)<br>PASS（vLLM 未安装） | — | — |
+| 端到端 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。PASS（等价 torch API 子进程） | [cambricon](cambricon/cambricon/e2e.md)<br>最小消费者范围。PASS（vLLM 未安装） | — | — |
+| 证据等级 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未列入候选包 | [cambricon](cambricon/cambricon/README.md)<br>未列入候选包 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子测试报告: type_as
 
 > **环境口径**：本报告记录 2026-09-18 的历史交付快照（Python 3.10.20、torch 2.7.1、torch_mlu 1.29.2、Triton 3.2.0）。当前复验环境与平台支持范围以 [软硬件环境版本汇总](../../../docs/environments.md)、[算子目录](../../../ops/README.md) 和当前 `REPORT.md` 为准；报告中的 `PrivateUse1` 结果属于兼容性记录，当前 canonical key 为 `AutogradPrivateUse1`。
 
@@ -9,7 +37,7 @@
 | 目标设备 / 测试日期 | `cambricon`（MLU590-M9）/ 2026-09-18；2026-10-12 契约复验 |
 | 结论 | **通过**（应用层为等价 torch API 验证，非真实 vLLM） |
 
-## 1. 测试范围
+### 1. 测试范围
 
 | 层级 | 覆盖 | 入口 | 结果 |
 |---|---|---|---|
@@ -23,12 +51,12 @@
 
 一键: `python3 example.py cambricon`
 
-## 2. 环境
+### 2. 环境
 
 `python3 scripts/check_env.py --device cambricon` → **结论: OK**（torch/
 torch_mlu/triton/flag_gems/numpy/python 全部锁定版本一致）。
 
-## 3. 精度结果
+### 3. 精度结果
 
 | 输出 dtype | 容差 | max err | 判定 | 对照 FlagGems `to_copy` | 对照原生 |
 |---|---|---|---|---|---|
@@ -40,7 +68,7 @@ torch_mlu/triton/flag_gems/numpy/python 全部锁定版本一致）。
 - 哨兵: 确定性 ✅ · 输入敏感 ✅（排除静默 no-op）。
 - 非 dense 视图（转置/permute/步长/expand/channels_last）: err 0 且 stride 与原生一致。
 
-## 4. 性能结果
+### 4. 性能结果
 
 8192×8192 fp16→fp32（短采样 20+100 + `torch.mlu.synchronize`）:
 
@@ -53,7 +81,7 @@ torch_mlu/triton/flag_gems/numpy/python 全部锁定版本一致）。
 微算子分发开销: A1 aten 路径 ≈3µs（[集成指南](../../../docs/integration.md)），
 相对 0.19ms 的 cast 可忽略。
 
-## 5. 问题与风险
+### 5. 问题与风险
 
 | # | 描述 | 影响 | 状态 |
 |---|---|---|---|
@@ -61,14 +89,14 @@ torch_mlu/triton/flag_gems/numpy/python 全部锁定版本一致）。
 | 2 | 自研 Triton 慢于原生 ~9% | 性能非最优 | 可优化 |
 | 3 | vLLM/transformers 未安装 | 应用层非真实推理 | 环境限制，已注明 |
 
-## 6. 结论
+### 6. 结论
 
 对 Must 分级（适用层验证通过（C1 等价 torch API） + 黄金 + 精度/O 回退）**通过**；黄金 111/111，
 精度位级一致，性能满足微算子需求。遗留：真实 vLLM 应用层、连续 cast
 性能优化、非 dense 窄→宽两阶段 kernel（见
 [reports/development.md](development.md) §7）。
 
-## 7. P800（p800-kunlunxin）复验（2026-10-26）
+### 7. P800（p800-kunlunxin）复验（2026-10-26）
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -79,3 +107,5 @@ torch_mlu/triton/flag_gems/numpy/python 全部锁定版本一致）。
 | 性能门禁 | `python3 scripts/perf_compare.py --device p800-kunlunxin` | OK |
 
 结论：P800 复验 **通过**。目标 bf16 在 P800 走原生 type_as 兜底：fp16→bf16 store 实测 misaligned，fp32→bf16 有舍入偏差；其余 dtype 走 Triton。
+
+</details>

@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: detach_
+directory: detach_
+group: random-autograd
+purpose: 在基础算子族中保留原地 detach 语义。
+route: experimental · torch
+key_result: 按设计不可 A1 注册，保持 NotImplementedError。
+evidence: C0
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

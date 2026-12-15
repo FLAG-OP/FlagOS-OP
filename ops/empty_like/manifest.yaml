@@ -1,0 +1,19 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: empty_like
+directory: empty_like
+group: allocation-metadata
+purpose: 按另一个 tensor 的元数据分配未初始化 tensor。
+route: A1 · torch
+key_result: 元数据黄金 168/168。
+evidence: C2
+evidence_basis: p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten
+  命中计入 total（见路径）
+evidence_paths:
+- tests/framework_level/README.md
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

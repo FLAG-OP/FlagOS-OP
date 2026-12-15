@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "checked_at": "2026-12-15",
+  "source_url": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/issues?state=open&per_page=100",
+  "scope_review": "Platform scopes reviewed 2026-12-15; refresh requires reviewing scopes for newly opened work.",
+  "excluded_management_only": [
+    50,
+    71
+  ],
+  "tasks": [
+    {
+      "number": 84,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/84",
+      "title": "docs(gelu): 将 PR #77 的昆仑芯 P800 证据迁入 PR #68",
+      "kind": "PR",
+      "priority": 30,
+      "role": "GELU 证据迁移辅助 PR",
+      "updated_at": "2026-12-15T11:16:15Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "gelu"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 117,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/84/files?per_page=100"
+    },
+    {
+      "number": 82,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/82",
+      "title": "feat(matmul): unify multi-platform backends and evidence",
+      "kind": "PR",
+      "priority": 1,
+      "role": "matmul 五平台实现整合主 PR",
+      "updated_at": "2026-12-14T11:05:05Z",
+      "families": [
+        "ascend",
+        "thead",
+        "kunlunxin",
+        "cambricon",
+        "biren"
+      ],
+      "operators": [
+        "matmul"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 107,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/82/files?per_page=100"
+    },
+    {
+      "number": 79,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/79",
+      "title": "[审阅草稿] Softmax 与 LayerNorm 多平台实现及验证",
+      "kind": "PR",
+      "priority": 2,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-09T11:26:46Z",
+      "families": [
+        "ascend",
+        "thead",
+        "kunlunxin",
+        "cambricon",
+        "biren"
+      ],
+      "operators": [
+        "softmax",
+        "layer_norm"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 58,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/79/files?per_page=100"
+    },
+    {
+      "number": 77,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/77",
+      "title": "feat: 新增昆仑芯 P800 aten.gelu 平台实现",
+      "kind": "PR",
+      "priority": 20,
+      "role": "GELU 历史实现与证据，迁移至 #68",
+      "updated_at": "2026-12-15T02:18:27Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "gelu"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 38,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/77/files?per_page=100"
+    },
+    {
+      "number": 76,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/76",
+      "title": "feat(thead-ppu): 适配 8 个多精度与训练算子并完成真实 vLLM C2 验证",
+      "kind": "PR",
+      "priority": 1,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-14T11:05:06Z",
+      "families": [
+        "thead"
+      ],
+      "operators": [
+        "_local_scalar_dense",
+        "detach",
+        "detach_",
+        "empty_like",
+        "empty_strided",
+        "item",
+        "result_type",
+        "scatter_"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 443,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/76/files?per_page=100"
+    },
+    {
+      "number": 68,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/68",
+      "title": "feat(p800-kunlunxin): P0-1124 稠密组六入口第二平台交付——native 委托 + 路由划界（issue #64）",
+      "kind": "PR",
+      "priority": 1,
+      "role": "P800 六入口主实现 PR",
+      "updated_at": "2026-12-15T11:14:08Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "linear",
+        "layer_norm",
+        "native_layer_norm",
+        "gelu",
+        "softmax",
+        "_softmax"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 114,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/68/files?per_page=100"
+    },
+    {
+      "number": 65,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/issues/65",
+      "title": "P1-1124 稠密组｜昆仑芯 P800 核验 aten::_efficient_attention_forward 并补齐真机缺口",
+      "kind": "Issue",
+      "priority": 50,
+      "role": "需求与验收跟踪",
+      "updated_at": "2026-12-15T11:22:29Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "efficient_attention"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 0,
+      "files_source": null
+    },
+    {
+      "number": 64,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/issues/64",
+      "title": "P0-1124 稠密组｜昆仑芯 P800 六个算子接入、GELU 修复迁移与端到端交付",
+      "kind": "Issue",
+      "priority": 50,
+      "role": "需求与验收跟踪",
+      "updated_at": "2026-12-15T11:17:36Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "linear",
+        "layer_norm",
+        "native_layer_norm",
+        "gelu",
+        "softmax",
+        "_softmax"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 0,
+      "files_source": null
+    },
+    {
+      "number": 63,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/63",
+      "title": "feat(ascend910): 新增 aten.scatter_ 算子并完成真实 vLLM C2",
+      "kind": "PR",
+      "priority": 1,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-05T03:57:21Z",
+      "families": [
+        "ascend"
+      ],
+      "operators": [
+        "scatter_"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 37,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/63/files?per_page=100"
+    },
+    {
+      "number": 62,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/62",
+      "title": "feat(p800-kunlunxin): 新增 aten.scatter_ Triton 实现及三层/黄金/性能验证",
+      "kind": "PR",
+      "priority": 1,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-05T03:57:19Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "scatter_"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 40,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/62/files?per_page=100"
+    },
+    {
+      "number": 58,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/58",
+      "title": "feat(matmul): add Biren166M supported-dtype verification",
+      "kind": "PR",
+      "priority": 10,
+      "role": "壁仞 matmul 原始 PR，由 #82 整合",
+      "updated_at": "2026-12-05T03:57:54Z",
+      "families": [
+        "biren"
+      ],
+      "operators": [
+        "matmul"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 240,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/58/files?per_page=100"
+    },
+    {
+      "number": 56,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/issues/56",
+      "title": "P1-1124 稠密组｜平头哥真武 810E：核实并补齐 aten::_efficient_attention_forward 缺口",
+      "kind": "Issue",
+      "priority": 50,
+      "role": "需求与验收跟踪",
+      "updated_at": "2026-12-01T01:59:27Z",
+      "families": [
+        "thead"
+      ],
+      "operators": [
+        "efficient_attention"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 0,
+      "files_source": null
+    },
+    {
+      "number": 55,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/issues/55",
+      "title": "feat(thead-ppu): P0-1124 稠密算子适配与端到端交付",
+      "kind": "Issue",
+      "priority": 50,
+      "role": "需求与验收跟踪",
+      "updated_at": "2026-12-01T02:19:56Z",
+      "families": [
+        "thead"
+      ],
+      "operators": [
+        "linear",
+        "layer_norm",
+        "native_layer_norm",
+        "gelu",
+        "matmul",
+        "softmax",
+        "_softmax"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 0,
+      "files_source": null
+    },
+    {
+      "number": 53,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/53",
+      "title": "feat(matmul): add Cambricon MLU590 compatibility verification",
+      "kind": "PR",
+      "priority": 10,
+      "role": "MLU matmul 原始 PR，由 #82 整合",
+      "updated_at": "2026-12-05T03:50:06Z",
+      "families": [
+        "cambricon"
+      ],
+      "operators": [
+        "matmul"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 217,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/53/files?per_page=100"
+    },
+    {
+      "number": 52,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/52",
+      "title": "feat(sdpa_math): add mlu590 fast level kernel and update scripts",
+      "kind": "PR",
+      "priority": 10,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-14T10:55:16Z",
+      "families": [
+        "cambricon"
+      ],
+      "operators": [
+        "sdpa_math"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 23,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/52/files?per_page=100"
+    },
+    {
+      "number": 49,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/49",
+      "title": "feat(ops): 新增昆仑芯 P800 aten.sigmoid（C2 baseline 运行时阻塞）",
+      "kind": "PR",
+      "priority": 10,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-15T02:18:38Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "sigmoid"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 95,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/49/files?per_page=100"
+    },
+    {
+      "number": 48,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/48",
+      "title": "test(p800-kunlunxin): 4.2 真实 vLLM C2 — embedding/sdpa_math（#39）",
+      "kind": "PR",
+      "priority": 10,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-14T11:05:04Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "embedding",
+        "sdpa_math"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 15,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/48/files?per_page=100"
+    },
+    {
+      "number": 40,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/issues/40",
+      "title": "fix(cambricon): resolve embedding backend routing and add C2 validation",
+      "kind": "Issue",
+      "priority": 50,
+      "role": "需求与验收跟踪",
+      "updated_at": "2026-12-14T11:03:47Z",
+      "families": [
+        "cambricon"
+      ],
+      "operators": [
+        "embedding"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 0,
+      "files_source": null
+    },
+    {
+      "number": 35,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/35",
+      "title": "Feat/matmul taoyanfeng",
+      "kind": "PR",
+      "priority": 10,
+      "role": "P800 matmul 原始 PR，由 #82 整合",
+      "updated_at": "2026-12-09T11:26:37Z",
+      "families": [
+        "kunlunxin"
+      ],
+      "operators": [
+        "matmul"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 65,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/35/files?per_page=100"
+    },
+    {
+      "number": 34,
+      "url": "https://github.com/FLAG-OP/FlagOS-OP/pull/34",
+      "title": "feat(ascend910): 多精度/训练算子族 9 个算子 Ascend 接入",
+      "kind": "PR",
+      "priority": 10,
+      "role": "平台实现或核验",
+      "updated_at": "2026-12-14T11:05:03Z",
+      "families": [
+        "ascend"
+      ],
+      "operators": [
+        "_local_scalar_dense",
+        "clone",
+        "detach",
+        "detach_",
+        "empty_like",
+        "empty_strided",
+        "item",
+        "result_type",
+        "type_as"
+      ],
+      "scope_basis": "题目及正文平台与算子范围人工核对；完整 PR 修改路径留存用于复核，不将继承分支中的其他目录推定为本任务范围",
+      "inspected_file_count": 103,
+      "files_source": "https://api.github.com/repos/FLAG-OP/FlagOS-OP/pulls/34/files?per_page=100"
+    }
+  ]
+}

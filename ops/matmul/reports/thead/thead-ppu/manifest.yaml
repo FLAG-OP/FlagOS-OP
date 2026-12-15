@@ -1,0 +1,79 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: matmul
+family: thead
+profile: thead-ppu
+implementation: native 委托（分形态组合反向）
+evidence:
+  profile: thead-ppu
+  level: C1
+  basis: C1：PPU-ZW810E卡6（2026-11-25至27）kernel/op/framework复核通过，最小消费者基线/注入对照；依据 ops/matmul/reports/test-report.md
+    的真武范围矩阵、op层拦截证据及覆盖明细。
+source_manifest: ops/matmul/manifest.yaml
+summary:
+  dtype:
+    value: 实测覆盖fp32 / fp16 / bf16；本记录仅为thead-ppu开发栈
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 覆盖明细 / dtype
+  shape:
+    value: 测试覆盖5000/5120/4097/1023/3072尾块尺寸及单行、空等边界用例；支持或报错语义按测试记录
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 覆盖明细 / shape
+  registration:
+    value: AutogradCUDA；op层命中7次，inference_mode命中0，本C1记录不借用C2基键路径
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / op层拦截证据
+  backward:
+    value: 前向及分形态组合反向通过；(2,3,4)@(4,)、(4,)@(2,4,5)、(3,4)@(2,4,5) 对照CPU autograd，梯度最大误差4.7684e-7
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 覆盖明细 / 2026-11-27反向复审
+  kernel:
+    value: 三 dtype 直调及哨兵通过，max_rel_err=0.007812
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 范围矩阵 / kernel
+  op:
+    value: 注册/精度/反向与回退验证通过；op层拦截7次，inference_mode命中0
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 范围矩阵与op层拦截证据
+  framework:
+    value: bf16 mini-attention（QK^T/AV）基线/注入 out_diff=0，continuation_match=True
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 范围矩阵 / framework
+  golden:
+    value: 30/30 PASS，报告 worst=7.692e-3
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/accuracy.md
+      locator: 黄金校验（真机cuda:6），仅thead-ppu部分
+  accuracy:
+    value: 30/30 PASS，报告 worst=7.692e-3；黄金实测记录，容差规则见精度分册，未将阈值作为误差
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/accuracy.md
+      locator: 黄金校验（真机cuda:6）与容差依据
+  e2e:
+    value: C1最小消费者。bf16 mini-attention（QK^T/AV）基线/注入 out_diff=0，continuation_match=True；本记录不声明真实引擎C2
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/test-report.md
+      locator: 2026-11-25/26 卡6真武部分 / 范围矩阵 / framework
+  performance:
+    value: fp16 M=K=N=4096，native_impl 1.0394ms、native_direct 1.0391ms；warmup20/iters100，同步计时
+    source:
+      profile: thead-ppu
+      path: ops/matmul/reports/perf_matmul_thead-ppu.json
+      locator: rows[0]；method字段与对应性能分册测量口径

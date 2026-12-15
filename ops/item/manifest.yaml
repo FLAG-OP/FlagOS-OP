@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: item
+directory: item
+group: host-scalar
+purpose: 把单元素 tensor 转换为 Python 标量。
+route: A1 · torch
+key_result: 黄金 36/36。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

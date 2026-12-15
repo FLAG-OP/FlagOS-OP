@@ -4,7 +4,7 @@
 
 | 模板 | 用途 | 使用方式 |
 |---|---|---|
-| **[operator/](operator/)** | **规范算子样板**——单算子自包含: 三级 kernel、三层测试、黄金数据、精度/性能脚本和四件套报告 | 新算子从这里开始：`cp -r templates/operator ops/<你的算子名>/` |
+| **[operator/](operator/)** | 算子实现、三层测试、黄金数据、精度和性能脚本、六平台横表与环境分册 | `python3 scripts/new_operator.py --operator <名称> --profile <环境名>` |
 | [op-test-report.md](op-test-report.md) | **兼容报告模板**（聚焦验证结果） | 仅用于旧目录或独立报告；应用证据须填写 C1/C2 |
 | [op-development-report.md](op-development-report.md) | **兼容报告模板**（完整开发叙事，7 章） | 仅用于旧目录；新算子优先使用 `templates/operator/reports/` |
 

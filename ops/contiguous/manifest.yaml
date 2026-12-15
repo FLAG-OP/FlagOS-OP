@@ -1,0 +1,19 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: contiguous
+directory: contiguous
+group: layout-copy
+purpose: 返回连续存储；输入本身连续时保持别名。
+route: A1 · Triton
+key_result: 黄金 114/114；转置路径使用 2D swizzle 调度。
+evidence: C2
+evidence_basis: p800-kunlunxin（4.2 栈）真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致，aten
+  命中计入 total（见路径）
+evidence_paths:
+- tests/framework_level/README.md
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

@@ -1,0 +1,80 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: ascend
+profile: ascend910
+implementation: CANN index_select 行采集委托；Triton gather 为开发探针路径
+evidence:
+  profile: ascend910
+  level: C1
+  basis: framework_level 历史实验（2026-09-30）：nn.Embedding+TokenMLP 消费，logits diff=0 ·
+    top1=1.0 · 续写一致率 1.0（dev profile 范围，无 C2 声明）
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  performance:
+    value: fp16 small_1k_d128：ours 0.0813 ms，native 0.0805 ms；含完成守卫，非全形状提速声明
+    source:
+      profile: ascend910
+      path: ops/embedding/reports/perf_fp16_ascend910.json
+      locator: forward[0] / ours_ms, native_ms, shape
+  shape:
+    value: 性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记
+    source:
+      profile: ascend910
+      path: ops/embedding/reports/perf_fp16_ascend910.json
+      locator: forward[0] / num_weights, num_indices, dim
+  dtype:
+    value: 已登记性能样本 float16，其他类型支持范围见独立测试
+    source:
+      profile: ascend910
+      path: ops/embedding/reports/perf_fp16_ascend910.json
+      locator: dtype 与 forward[0].dtype
+  backward:
+    value: 性能记录含前向 5 项及反向 2 项，非完整精度验收
+    source:
+      profile: ascend910
+      path: ops/embedding/reports/perf_fp16_ascend910.json
+      locator: forward 与 backward 条目数
+  registration:
+    value: 2026-09-30 历史 A1 使用 AutogradPrivateUse1；PrivateUse1 的后续 C2 引擎命中属于独立 ascend910-c2-vllm 环境
+    source:
+      profile: ascend910
+      path: ops/embedding/PLATFORM.md
+      locator: 2. ascend910 绑定（C2 归属 profile `ascend910-c2-vllm`，C0/C1 为历史实验） / A1
+        拦截 key
+  kernel:
+    value: ✅ 20 前向 + 6 反向 case，err=0.0（委托原生本征精确）
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 明确含 ascend910 的 kernel 层（ascend910） 结果行
+  op:
+    value: ✅ 拦截 5 次 · 注册=直调逐位 · dense/scale_freq 梯度 err=0.0 · sparse bwd 守卫
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 明确含 ascend910 的 op 层（ascend910） 结果行
+  framework:
+    value: '✅ nn.Embedding+TokenMLP 消费: logits diff=0 · top1=1.0 · 续写一致率 1.0'
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 明确含 ascend910 的 应用层（ascend910） 结果行
+  golden:
+    value: 2026-09-30 历史黄金 350 PASS，data 本地生成；不据此推断当前候选栈通过
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 验证矩阵（历史 Ascend 与 P800 复验记录）/ 黄金（ascend910）
+  accuracy:
+    value: 历史 kernel 20 前向与6反向 err=0，op 注册与直调逐位一致，dense/scale_freq 梯度 err=0
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 验证矩阵（历史 Ascend 与 P800 复验记录）/ kernel 层与 op 层（ascend910）
+  e2e:
+    value: 2026-09-30 历史 nn.Embedding+TokenMLP 最小消费者，logits diff=0、top1=1.0、续写一致率1.0；无本环境真实引擎声明
+    source:
+      profile: ascend910
+      path: ops/embedding/REPORT.md
+      locator: 验证矩阵（历史 Ascend 与 P800 复验记录）/ 应用层（ascend910）

@@ -59,12 +59,14 @@ flowchart TB
 
 | 我想… | 去哪 |
 |---|---|
+| 安装候选 wheel 与自测 | [快速安装](../INSTALL.md) · [版本和验证清单](release.md) |
 | 下载仓库并与 FlagGems 配合使用 | [安装与 FlagGems 配合使用](installation.md) |
 | 查询实测软硬件版本并核对环境 | [软硬件环境版本汇总](environments.md) |
 | 选择昆仑芯 4.2 / 5.0 环境并配置运行入口 | [昆仑芯环境配置](installation.md#kunlunxin) |
 | 查看各平台基座镜像索引 | [基座镜像索引](base-images.md) |
 | 5 分钟跑通 | [快速开始](getting-started.md) |
-| 从样板开始开发新算子 | [算子样板](../templates/operator/README.md)（copy-paste 起点） |
+| 新建算子或扩展平台 | [算子样板与脚手架](../templates/operator/README.md) |
+| 用 LLM 整理平台报告 | [文档构建 Skill](../templates/operator/skills/flagos-op-docs/SKILL.md) · [待补录摘要](../ops/DOCUMENTATION.md) |
 | 理解整体设计 | [体系结构](architecture.md) |
 | 开发 torch 算子替换 | [A1 路线](route-a1-aten.md) |
 | 开发 FlagOS 融合算子 | [A2 路线](route-a2-dispatch.md) |
@@ -72,7 +74,7 @@ flowchart TB
 | 完整走一遍开发 | [全链路指南](fullstack-guide.md)（七步流水线 + 覆盖矩阵） |
 | 开发完成后交付/集成 | [集成指南](integration.md)（路径选择 + 分发开销实测） |
 | 确认"精度/性能够不够" | [验收标准](acceptance.md)（口径 + Must/Should 分级 + 重验 runbook） |
-| 存放/查找已开发算子 | [ops/](../ops/README.md)（catalog 生成的增量矩阵） |
+| 查开发进度和主线证据 | [六平台总表](../ops/README.md) · [实现索引](../ops/IMPLEMENTATIONS.md) · [任务跟踪](../ops/TRACKING.md) |
 | 维护算子 / 平台矩阵 | [算子目录维护指南](operator-catalog.md)（六平台增量口径） |
 | 理解每层验证 | [测试体系](testing.md) |
 | 追踪性能回归 | [性能回归追踪](performance-regression.md) |

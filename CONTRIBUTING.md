@@ -11,18 +11,18 @@ python3 run.py --route a1 --level op     # 跑最轻的一格
 
 ## 贡献类型与检查清单
 
-### 新增算子
+### 新增算子或扩展已有平台
 
-- [ ] 从 [templates/operator](templates/operator/) 样板起步，目录放
-      [ops/](ops/README.md)（`cp -r templates/operator ops/<算子名>/`）
-      并在 [ops/catalog.yaml](ops/catalog.yaml) 登记算子、平台和证据
+- [ ] 在[交付总表](ops/README.md)和[在研任务](ops/TRACKING.md)核实该平台的开发范围。
+- [ ] 运行 `python3 scripts/new_operator.py --operator <name> --profile <profile>`。
+      已有算子只扩展指定平台。每个软件栈的报告独立放在 `reports/<family>/<profile>/`。
+- [ ] 完成验证再按[登记流程](docs/operator-catalog.md)解除开发中标记。维护分平台 manifest、原始数据和报告正文。
 - [ ] **包化入口** 目录含 `__init__.py`，改名后更新导出并通过 CI
       `ops-packaging` 的 CPU 导入检查。涉及昇腾同进程注册时，另在 NPU 上
       运行 `python3 ops/test_packaging.py`，核对[双算子命中和误差](docs/operator-catalog.md#ascend-packaging)。
-- [ ] **交付自查清单**: 按模板 README「交付自查清单」逐项打勾
-      （三层测试/性能对照/黄金/署名等七项）
-- [ ] **多平台时**: 补 PLATFORM.md（绑定清单）+ MERGE.md（七步
-      流程）——范式见 ops/embedding 双份
+- [ ] 按[算子模板](templates/operator/README.md)的交付自查清单核对各项材料。
+      可用 [文档构建 Skill](templates/operator/skills/flagos-op-docs/SKILL.md) 整理证据和缺项。
+- [ ] 变更多个平台时，同步更新 `PLATFORM.md` 的绑定清单与 `MERGE.md` 的合入记录。
 - [ ] 补 `goldendata/inputs_spec.yaml` 并生成黄金（含非整倍数维度与
       zeros/large/boundary 特殊用例）
 - [ ] `example.py` 含 `main()` 入口 + 设备 profile 参数（不硬编码设备）
@@ -33,11 +33,12 @@ python3 run.py --route a1 --level op     # 跑最轻的一格
 - [ ] 更新 `examples/README.md` 索引表与定位图
 - [ ] 产出[测试报告](templates/op-test-report.md)（样例见 [reports/examples](reports/examples/)）
 
-`ops/README.md` 由 `ops/catalog.yaml` 生成，不要手工编辑。登记 catalog 后运行：
+更新数据源后运行以下命令。聚合 catalog、总表和自动标记区由脚本维护。
 
 ```bash
 python3 scripts/build_ops_index.py
 python3 scripts/build_ops_index.py --check
+python3 scripts/evidence_check.py
 ```
 
 ### 新增设备 profile

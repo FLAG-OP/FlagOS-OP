@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: 原生 row-gather 与反向补偿
+evidence:
+  profile: p800-kunlunxin
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  registration:
+    value: "源码 A1 按 P800 分发到 AutogradCUDA，历史注册路径 hooked=direct 逐位"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800）与 A1 注册点"
+  kernel:
+    value: "历史 P800 前向20/20，FP32/FP16/BF16 误差0；反向6/6，重复索引、padding、频率缩放误差0"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800）"
+  op:
+    value: "A1 拦截5次；hooked=direct 逐位，dense/scale/sparse边界通过"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800） / A1 op"
+  framework:
+    value: "FlagGems enabled 下 nn.Embedding+MLP，logits和梯度差0，贪心一致率1.00"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800） / 应用层"
+  golden:
+    value: "174/174，worst=0"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800） / 黄金"
+  accuracy:
+    value: "历史三 dtype 前向20项与反向6项误差0，黄金174/174"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800）"
+  e2e:
+    value: "nn.Embedding+MLP 最小消费者基线/注入对照，logits与梯度差0，贪心一致率1.00；不含本栈真实引擎"
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/REPORT.md
+      locator: "验证矩阵（三层，P800） / 应用层"
+  performance:
+    value: fp16 small_1k_d128：ours 0.068 ms，native 0.0358 ms；含完成守卫，非全形状提速声明
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/reports/perf_fp16_p800-kunlunxin.json
+      locator: "dtype, forward.small_1k_d128 与 forward/backward 数据组"
+  shape:
+    value: 性能样本 num_weights=4096、num_indices=1024、dim=128；完整范围待独立登记
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/reports/perf_fp16_p800-kunlunxin.json
+      locator: "forward 的 small_1k_d128 用例规格"
+  dtype:
+    value: 已登记性能样本 float16，其他类型支持范围见独立测试
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/reports/perf_fp16_p800-kunlunxin.json
+      locator: "dtype"
+  backward:
+    value: 性能记录含前向 5 项及反向 2 项，非完整精度验收
+    source:
+      profile: p800-kunlunxin
+      path: ops/embedding/reports/perf_fp16_p800-kunlunxin.json
+      locator: "backward 的2个样本与 forward 的5个样本"

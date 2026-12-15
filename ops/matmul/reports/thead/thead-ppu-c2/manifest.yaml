@@ -1,0 +1,49 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: matmul
+family: thead
+profile: thead-ppu-c2
+implementation: native 委托（分形态组合反向）
+evidence:
+  profile: thead-ppu-c2
+  level: C2-routing-boundary
+  basis: 真实 vLLM EngineCore 双跑 2026-11-28/30（thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入; tiny-Llama
+    + tiny-GPT-2 双 consumer）, 注入前后 token 逐位一致。**C2-routing-boundary 口径**：引擎前向 不自然消费
+    aten::matmul（注意力经 vendor 后端路由, 线性层走 aten::linear）→ 证据为引擎内定向消费探针（真实激活形态, baseline/injected
+    逐位对照, 生成/探针窗口分开归因）; 完整 C2 待模型前向实际消费 aten::matmul 的用例（手工 attention consumer, 附
+    worker 命中与输出对照）
+  consumer: vllm-enginecore
+  status: PASS
+  report: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+source_manifest: ops/matmul/manifest.yaml
+summary:
+  registration:
+    value: "历史 A1 使用 CUDA 设备键直调，注册成功与生成阶段命中分别核对"
+    source:
+      profile: thead-ppu-c2
+      path: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "dispatch_key, direct_call"
+  framework:
+    value: "两模型的 worker 和生成阶段均为零命中，独立定向探针逐位相等"
+    source:
+      profile: thead-ppu-c2
+      path: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, models.*.engine_worker_hits, engine_probe.bitwise_match.matmul"
+  accuracy:
+    value: "tiny-Llama 与 tiny-GPT-2 的基线、注入 token 序列分别一致，不能据此推断该算子的局部误差"
+    source:
+      profile: thead-ppu-c2
+      path: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.output_match, tokens_baseline, tokens_injected"
+  performance:
+    value: "模型级基线 / 注入用时（秒）为 tiny-llama 0.2717 / 0.3377，tiny-gpt2 0.2717 / 0.4448，生成阶段未消费目标算子，不能归因为算子加速"
+    source:
+      profile: thead-ppu-c2
+      path: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.latency_s.base, models.*.latency_s.inj"
+  e2e:
+    value: "2026-12-01 复测仅确认路由边界。两模型的 worker 和生成阶段均为零命中，独立定向探针逐位相等"
+    source:
+      profile: thead-ppu-c2
+      path: ops/matmul/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "date, verdict.routing_boundary, models.*"
