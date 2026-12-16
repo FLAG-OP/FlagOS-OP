@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS; 原生 SparseCsrnpu 无 addmm kernel）。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **dtype** 历史测试表列出 fp32, fp16；具体方向、布局和容差见定位章节，不外推所有输入（[来源](../../test-report.md#original-report)，定位 平台 3: ascend910（issue #74, 2026-12-08） / 精度结果）
 - **shape / 布局** 训练步 CSR 16384×16384，nnz=5368709，feature=64，seed=20261201（[来源](../../gowalla_ascend_closure_20261208.json)）

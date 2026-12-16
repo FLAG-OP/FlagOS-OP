@@ -5,7 +5,7 @@
 
 - 实现路径为 flash/efficient 分流 O/LSE 加 exact-P 重建。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **安装候选 thead-ppu-c2 的补充证据**。
 - 已验证范围为 framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/thead-ppu.yaml)、[环境锁](../../../../../configs/env/thead-ppu.lock.yaml)。

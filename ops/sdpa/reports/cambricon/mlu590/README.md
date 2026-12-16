@@ -5,7 +5,7 @@
 
 - 实现路径为 TMO / fused overrideable 委托。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测，尚未批准**。
 - 已验证范围为 framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/mlu590.yaml)、[环境锁](../../../../../configs/env/mlu590.lock.yaml)。

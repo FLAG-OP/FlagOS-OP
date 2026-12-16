@@ -5,7 +5,7 @@
 
 - 实现路径为 Triton；目标 bf16 在 P800 走原生 type_as 兜底：fp16→bf16 store 实测 misaligned，fp32→bf16 有舍入偏差；其余 dtype 走 Triton。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测，尚未批准**。
 - 已验证范围为 framework_level 基线/注入双跑，应用式前向消费 .type_as 并对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/p800-kunlunxin.yaml)、[环境锁](../../../../../configs/env/p800-kunlunxin.lock.yaml)。

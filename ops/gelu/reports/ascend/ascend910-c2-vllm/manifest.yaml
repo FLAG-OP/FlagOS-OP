@@ -9,10 +9,11 @@ evidence:
   level: C2
   basis: 真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny
     GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu
-    未消费）；验收状态 complete-pending-review（证据已采集、待审阅）
+    未消费）；已按任务 72 验收范围通过审阅
   consumer: vllm-ascend
   report: probes/ascend910_dense_p0_report.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
 source_manifest: ops/gelu/manifest.yaml
 summary:
   dtype:
@@ -40,13 +41,13 @@ summary:
       path: probes/ascend910_dense_p0_report.md
       locator: "第 4 节分发 key 口径及第 7 节真实引擎注册"
   framework:
-    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗口存在真实消费，预热另计。维护者状态仍待审阅。"
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗口存在真实消费，预热另计。"
     source:
       profile: ascend910-c2-vllm
       path: probes/out/ascend910_dense_c2.json
       locator: "runs.*.{per_op.gelu,output_match,probe_eval}"
   e2e:
-    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗口存在真实消费，预热另计。维护者状态仍待审阅。"
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗口存在真实消费，预热另计。"
     source:
       profile: ascend910-c2-vllm
       path: probes/out/ascend910_dense_c2.json

@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten math，未启用 Triton/FlagGems）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **Kernel** 暂无独立摘要
 - **Op** 暂无独立摘要

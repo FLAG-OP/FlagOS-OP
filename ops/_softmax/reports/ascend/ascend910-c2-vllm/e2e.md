@@ -3,9 +3,9 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 fp32 域 max/exp/sum 原语组合（双键注册）。
 
-证据等级 **C2-routing-boundary**，审阅状态 **complete-pending-review**。
+证据等级 **C2-routing-boundary**，审阅状态 **PASS**。
 
-- **端到端** 2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 0 / engine总 0。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。维护者状态仍待审阅。（[来源](../../../../../probes/out/ascend910_dense_c2.json)，定位 collected_at, runs.*.per_op._softmax, verdicts）
+- **端到端** 2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 0 / engine总 0。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。（[来源](../../../../../probes/out/ascend910_dense_c2.json)，定位 collected_at, runs.*.per_op._softmax, verdicts）
 - **证据等级** C2-routing-boundary
 
 C0 为契约与直调，C1 为最小消费者，C2 为实际引擎消费，routing-boundary 为路由边界证据。仅按本 profile 的既有证据解释，不增加完整训练或双卡要求。

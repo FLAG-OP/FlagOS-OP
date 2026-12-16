@@ -12,7 +12,8 @@ evidence:
     fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK
     bottom-right 显式拒绝（范围登记）
   report: ops/efficient_attention/REPORT.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831
 source_manifest: ops/efficient_attention/manifest.yaml
 summary:
   dtype:

@@ -5,7 +5,7 @@
 
 - 实现路径为 A1 · Triton。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测，尚未批准**。
 - 已验证范围为 framework_level 基线/注入双跑，应用式前向消费 contiguous 并对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/cambricon.yaml)、[环境锁](../../../../../configs/env/cambricon.lock.yaml)。

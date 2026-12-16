@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS; 原生 SparseCsrnpu 无 addmm kernel）。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **端到端** kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供（[来源](../../ascend910.md)）
 - **证据等级** C1

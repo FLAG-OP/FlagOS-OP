@@ -10,8 +10,8 @@
 | 环境与实现 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>fp32 域 max/exp/sum 组合 + dtype/h2f 语义（双键注册） | [thead-ppu](thead/thead-ppu/README.md)<br>native 委托（softmax.int 重载 + 解析反向）<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>native 委托（softmax.int 重载 + 解析反向） | — | — | — | — |
 | 端到端 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 3，GPT-2 生成 0 / engine总 3。生成 hi… | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1最小消费者。bf16 mini-attention softmax(scores) 基线/注入 out_diff=0，continuation_mat…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-12-01 复测仅确认路由边界。两模型各有 4 次预热调用，生成阶段均为零命中 | — | — | — | — |
 | 证据等级 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2-routing-boundary | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2-routing-boundary | — | — | — | — |
-| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>complete-pending-review | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | — | — | — | — |
-| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>未列入候选包 | [thead-ppu](thead/thead-ppu/README.md)<br>未列入候选包<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>未列入候选包 | — | — | — | — |
+| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | — | — | — | — |
+| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>候选实测环境 ascend910，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | — | — | — | — |
 
 [开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
 

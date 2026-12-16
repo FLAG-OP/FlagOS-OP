@@ -20,7 +20,9 @@ import traceback
 import zipfile
 
 MARKER = "FLAGOS_VERIFY_RESULT="
-SUPPORTED = {"embedding", "linear", "layer_norm", "native_layer_norm", "gelu", "sdpa_math", "spmm"}
+SUPPORTED = {"embedding", "linear", "layer_norm", "native_layer_norm", "gelu", "sdpa_math", "spmm",
+             "matmul", "softmax", "_softmax", "efficient_attention", "sdpa",
+             "type_as", "clone", "contiguous", "detach", "item", "_local_scalar_dense", "empty_strided", "empty_like"}
 
 
 def sha256(data):
@@ -95,6 +97,85 @@ def _consumer(torch, entry, device, dense_reference=False):
     elif op == "gelu":
         x = tensor(2, 16)
         fn = lambda: torch.nn.functional.gelu(x, approximate="none")
+    elif op == "matmul":
+        x, w = tensor(3, 8), tensor(8, 5)
+        fn = lambda: torch.ops.aten.matmul.default(x, w)
+    elif op in ("softmax", "_softmax"):
+        x = tensor(3, 8)
+        if op == "softmax":
+            fn = lambda: torch.ops.aten.softmax.int(x, -1, None)
+        elif entry.get("schema", "").endswith(".out"):
+            out = torch.empty_like(x)
+            fn = lambda: torch.ops.aten._softmax.out(x, -1, False, out=out)
+        else:
+            fn = lambda: torch.ops.aten._softmax.default(x, -1, False)
+    elif op in ("type_as", "clone", "contiguous", "detach"):
+        x = tensor(3, 8, grad=True).transpose(0, 1)
+        if op == "type_as":
+            target = torch.empty((), dtype=torch.float16, device=device)
+            fn = lambda: torch.ops.aten.type_as.default(x, target)
+        elif op == "clone":
+            fn = lambda: torch.ops.aten.clone.default(x)
+        elif op == "contiguous":
+            fn = lambda: torch.ops.aten.contiguous.default(x)
+        else:
+            def fn():
+                out = torch.ops.aten.detach.default(x)
+                return out, out.data_ptr() == x.data_ptr(), out.requires_grad
+    elif op in ("item", "_local_scalar_dense"):
+        x = tensor()
+        operation = getattr(torch.ops.aten, op).default
+        # Feed the Python result to a real downstream tensor consumer.
+        fn = lambda: torch.tensor(operation(x), dtype=torch.float32)
+    elif op == "empty_strided":
+        inputs.append({"size": [3, 4], "stride": [7, 1], "dtype": "torch.float32", "fill": .25})
+        def fn():
+            out = torch.ops.aten.empty_strided.default([3, 4], [7, 1], dtype=torch.float32, device=device)
+            # Allocators have unspecified contents. Fill before reading and check
+            # stride independently, including the padding storage gap.
+            out.fill_(.25)
+            return out, list(out.stride())
+    elif op == "empty_like":
+        x = tensor(3, 8).transpose(0, 1)
+        def fn():
+            out = torch.ops.aten.empty_like.default(x)
+            out.fill_(.25)
+            return out, list(out.stride())
+    elif op in ("sdpa", "efficient_attention"):
+        # An independent CPU oracle also works on stacks without native fused
+        # attention. Build the reference before enabling any registrations.
+        efficient = op == "efficient_attention"
+        shape = (1, 4, 2, 8) if efficient else (1, 2, 4, 8)
+        q, k, v = [tensor(*shape) for _ in range(3)]
+        qr, kr, vr = [t.detach().cpu().double() for t in (q, k, v)]
+        if efficient:
+            qr, kr, vr = [t.transpose(1, 2) for t in (qr, kr, vr)]
+        score = (qr @ kr.transpose(-1, -2)) / math.sqrt(qr.shape[-1])
+        expected = (score.softmax(-1) @ vr).float()
+        expected_lse = score.logsumexp(-1).float()
+        if efficient:
+            expected = expected.transpose(1, 2).contiguous()
+        def attention():
+            if dense_reference:
+                if not efficient:
+                    return expected
+                meta = {"shape": [], "dtype": "torch.int64", "values": [], "scope": "dropout-zero-metadata"}
+                return expected, expected_lse, meta, meta, 4, 4
+            if not efficient:
+                return torch.ops.aten.scaled_dot_product_attention.default(q, k, v)
+            result = torch.ops.aten._efficient_attention_forward.default(
+                q, k, v, None, None, None, None, None, 0., 0, True)
+            if len(result) != 6:
+                raise RuntimeError("efficient_attention must return six outputs")
+            out, lse, seed, offset, max_q, max_k = result
+            metadata = []
+            for value in (seed, offset):
+                if not isinstance(value, torch.Tensor) or value.shape != () or value.dtype != torch.int64:
+                    raise RuntimeError("Invalid efficient_attention Philox scalar metadata")
+                # Dropout is zero. Philox storage contents are unspecified.
+                metadata.append({"shape": [], "dtype": str(value.dtype), "values": [], "scope": "dropout-zero-metadata"})
+            return out, lse, *metadata, max_q, max_k
+        fn = attention
     elif op in ("layer_norm", "native_layer_norm"):
         x, w, b = tensor(2, 8), tensor(8), tensor(8)
         if entry.get("schema", "").endswith(".out"):
@@ -104,7 +185,7 @@ def _consumer(torch, entry, device, dense_reference=False):
             fn = lambda: torch.ops.aten.native_layer_norm.out(x, [8], w, b, 1e-5,
                                                              out0=out, out1=mean, out2=rstd)
         elif op == "native_layer_norm":
-            fn = lambda: torch.ops.aten.native_layer_norm(x, [8], w, b, 1e-5)
+            fn = lambda: torch.ops.aten.native_layer_norm.default(x, [8], w, b, 1e-5)
         else:
             fn = lambda: torch.nn.functional.layer_norm(x, [8], w, b, 1e-5)
     elif op == "sdpa_math":
@@ -134,18 +215,22 @@ def _consumer(torch, entry, device, dense_reference=False):
     else:
         raise RuntimeError("No consumer defined for " + op)
     if op not in ("embedding", "sdpa_math", "spmm"):
-        fn = torch.inference_mode()(fn)
+        # no_grad keeps Autograd dispatch keys present. inference_mode drops
+        # them and would silently bypass an autograd-only registration.
+        fn = torch.no_grad()(fn)
     if entry.get("registration") == "paired":
-        # Exercise the device key separately from the training step.
+        # Exercise the base key independently of the normal Autograd route.
         if op == "embedding":
             forward = lambda: torch.nn.functional.embedding(ids, weight)
         elif op == "sdpa_math":
             forward = lambda: torch.ops.aten._scaled_dot_product_attention_math(q, k, v)
         else:
-            raise RuntimeError(f"Missing paired inference consumer: {op}")
+            forward = fn
         fn.inference = torch.inference_mode()(forward)
     fn.input_sha256 = sha256(json.dumps({"operator": op, "tensors": inputs,
         "fixed_indices_version": 2}, sort_keys=True).encode())
+    fn.reference_kind = ("cpu-float64-math-forward" if op in ("sdpa", "efficient_attention") else
+                         "dense-reference" if dense_reference else "native-dispatch")
     return fn
 
 
@@ -155,12 +240,19 @@ def _flatten(torch, output):
                 "values": output.detach().cpu().double().reshape(-1).tolist()}
     if isinstance(output, (list, tuple)):
         return [_flatten(torch, x) for x in output]
+    if isinstance(output, dict):
+        return {k: _flatten(torch, v) for k, v in output.items()}
     return output
 
 
-def _measure(torch, fn, device):
+def _measure(torch, fn, device, hit_counter=None):
+    primary_hits = 0
     def consume_step():
+        nonlocal primary_hits
+        before = hit_counter() if hit_counter else 0
         result = fn()
+        if hit_counter:
+            primary_hits += hit_counter() - before
         primary = result[0] if isinstance(result, (tuple, list)) else result
         # A small downstream loss consumes the result instead of merely creating it.
         consumed = primary.float().square().mean()
@@ -175,6 +267,8 @@ def _measure(torch, fn, device):
         samples.append((time.perf_counter() - start) * 1000)
     return {"output": _flatten(torch, output), "consumer_output": _flatten(torch, downstream),
             "input_sha256": fn.input_sha256,
+            "reference_kind": getattr(fn, "reference_kind", "native-dispatch"),
+            "primary_hits": primary_hits,
             "median_ms": statistics.median(samples),
             "samples_ms": samples, "iterations": len(samples)}
 
@@ -219,21 +313,21 @@ def _worker(payload):
     consumers = {e.get("schema", e["operator"]): _consumer(torch, e, device,
                  payload["mode"] == "baseline") for e in entries}
     references = {e.get("schema", e["operator"]): _consumer(torch, e, device,
-                  e["operator"] in ("spmm", "embedding")) for e in entries} if payload["mode"] == "context" else {}
+                  e["operator"] in ("spmm", "embedding", "sdpa", "efficient_attention")) for e in entries} if payload["mode"] == "context" else {}
     def consume():
         for entry in entries:
             schema = entry.get("schema", entry["operator"])
             consumer = consumers[schema]
-            before = flagos_op.status()["operators"].get(schema, {}).get("hits", 0)
-            result = _measure(torch, consumer, device)
-            after = flagos_op.status()["operators"].get(schema, {}).get("hits", 0)
-            if payload["mode"] != "baseline" and after <= before:
+            counter = lambda: flagos_op.status()["operators"].get(schema, {}).get("hits", 0)
+            result = _measure(torch, consumer, device, counter)
+            if payload["mode"] != "baseline" and result["primary_hits"] <= 0:
                 raise RuntimeError(f"No primary consumer hits for {schema}")
             if hasattr(consumer, "inference"):
-                result["inference_output"] = _flatten(torch, consumer.inference())
-                now = flagos_op.status()["operators"].get(schema, {}).get("hits", 0)
-                result["inference_hits"] = now - after
-                if payload["mode"] != "baseline" and now <= after:
+                before_inference = counter()
+                inference_output = consumer.inference()
+                result["inference_hits"] = counter() - before_inference
+                result["inference_output"] = _flatten(torch, inference_output)
+                if payload["mode"] != "baseline" and result["inference_hits"] <= 0:
                     raise RuntimeError(f"No inference-mode hits for {schema}")
             output[schema] = result
     if payload["mode"] == "context":
@@ -443,7 +537,9 @@ def main(argv=None):
                     and compare_outputs(expected.get("consumer_output"), measurement.get("consumer_output")))
                 case = {**result, "name": name, "mode": "spawn" if spawn else mode,
                     "operator": entry["operator"], "schema": schema, "output_match": matched,
-                    "hits": result.get("diagnostics", {}).get("operators", {}).get(schema, {}).get("hits", 0)}
+                    "inference_hits": measurement.get("inference_hits", 0) if measurement else 0,
+                    "hits": measurement.get("primary_hits", 0) if measurement and "primary_hits" in measurement else
+                        result.get("diagnostics", {}).get("operators", {}).get(schema, {}).get("hits", 0)}
                 if not matched:
                     case.update(status="failed", error=case.get("error", "Output/gradient mismatch for " + schema))
                 report["cases"].append(case)

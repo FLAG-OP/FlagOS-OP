@@ -34,8 +34,10 @@ def release_notes(manifest, root=ROOT, offline=False):
         f"[六平台开发总表]({matrix})记录源码覆盖。本轮安装候选含 **{len(operators)} 个算子、"
         f"{len(profiles)} 套环境、{len(entries)} 个组合**，其中 {len(approved)} 个已获安装验收批准。", "",
         "## 平台自测清单", "",
-        "| 平台 | 环境名 | PyTorch | FlagGems | 待测算子 |",
-        "|---|---|---|---|---|",
+        "每个环境运行一次未注入基线，每个算子分别验证 only、all、context 和 spawn。"
+        "用例数是成功报告必须包含的记录数。点击算子名可查看来源环境的证据。", "",
+        "| 平台 | 安装环境 | PyTorch | FlagGems | 用例数 | 待测算子 |",
+        "|---|---|---|---|---:|---|",
     ]
     included = set()
     for p in profiles:
@@ -46,25 +48,52 @@ def release_notes(manifest, root=ROOT, offline=False):
         for entry in entries:
             if entry["profile"] == name:
                 op = entry["operator"]
-                link = (f"MATRIX.md#profile-{op}-{name}" if offline else
-                        f"../ops/{op}/reports/{family}/{name}/README.md")
+                source = entry["source_records"][0]["profile"]
+                link = (f"MATRIX.md#profile-{op}-{source}" if offline else
+                        f"../ops/{op}/reports/{family}/{source}/README.md")
                 names.append(f"[{op}]({link})")
         lines.append(f"| {labels[family]} | {profile} | `{p['torch']}` | `{p['flag_gems']}` | "
-                     + "、".join(names) + " |")
+                     + f"{1 + 4 * len(names)} | " + "、".join(names) + " |")
     other = [label for family, label in labels.items() if family not in included]
     if other:
         lines += ["", "、".join(other) + " 保留在总表，本次没有可注入的候选实现。"]
+    exclusions = manifest["exclusions"]
+    source_count = sum(len(e["source_records"]) for e in entries)
+    lines += ["", "## 源码与安装范围", "",
+              f"共核对 {source_count + len(exclusions)} 条源码环境记录。"
+              f"{source_count} 条映射到安装候选，{len(exclusions)} 条暂不注入。"
+              "同一平台有多套环境时，下表按算子去重。", "",
+              "| 平台 | 主线登记 | 安装候选 | 仅源码 |", "|---|---:|---:|---:|"]
+    for family, label in labels.items():
+        stacks = {p["name"] for p in profiles if p["vendor_names"] == [family]}
+        selected = {e["operator"] for e in entries if e["profile"] in stacks}
+        source_only = {e["operator"] for e in exclusions if e["family"] == family} - selected
+        lines.append(f"| {label} | {len(selected | source_only)} | {len(selected)} | {len(source_only)} |")
+    lines += ["", "### 跨环境复测", ""]
+    for e in entries:
+        for ref in e["source_records"]:
+            if not ref.get("reason"):
+                continue
+            note = f"- `{ref['profile']}` → `{e['profile']}`。{ref['reason']}"
+            if note not in lines:
+                lines.append(note)
+    lines += ["", "### 仅保留源码回归的项目", "",
+              "| 算子 | 来源环境 | 暂不注入的原因 |", "|---|---|---|"]
+    for op, reason in dict.fromkeys((e["operator"], e["reason"]) for e in exclusions):
+        names = [f"`{e['profile']}`" for e in exclusions if e["operator"] == op and e["reason"] == reason]
+        lines.append(f"| `{op}` | {'、'.join(names)} | {reason} |")
     lines += [
         "", "只有厂商、设备类型、型号以及框架版本都匹配时才接入。"
         "同一硬件上的不同环境分别回传。请在已有厂商驱动和匹配运行时的 Python 3.10+ 隔离环境中执行。"
         "设备型号以环境锁和实际探测输出为准，昇腾开发栈登记的设备名为 `910_9382`。", "",
-        "点击表中的算子查看对应环境的源码证据。平头哥 sdpa_math 沿用历史引擎验证的 "
-        "`torch_level` 实现，昆仑芯使用 `p800_fast_level`。寒武纪 embedding 的历史报告基于 "
+        "平头哥 sdpa_math 沿用历史引擎验证的 `torch_level` 实现，昆仑芯使用 `p800_fast_level`，"
+        "昇腾本轮使用 `triton_level`，需重新验证。寒武纪 embedding 的历史报告基于 "
         "PyTorch 2.11.0+cpu 和 FlagGems 5.3.5，本轮以表中环境锁版本为准，需重新实测。"
         "昆仑芯 SpMM 的部分 Gowalla 原件与文字报告所列环境名不一致，安装验证仅采信本轮匹配环境的回传。", "",
-        "平头哥和昆仑芯的 embedding、sdpa_math 同时登记 CUDA 与 AutogradCUDA，两种模式分别检查命中。"
-        "昇腾和寒武纪的 embedding 只登记 AutogradPrivateUse1，昆仑芯 SpMM 只登记 AutogradCUDA。"
-        "这些只登记反向键的入口在 inference_mode 下保留原有设备路径。其余入口按表中指定的推理范围验证。", "",
+        "清单中 paired 入口同时登记设备键和 Autograd 键，单独取证 inference_mode 命中。"
+        "autograd 入口只登记 Autograd 键，inference_mode 下保留原有设备路径。"
+        "基础算子采用 PyTorch 组合实现，不能沿用历史 Triton 性能结论。"
+        "已验收的引擎路由边界需另有直调证据才可测试安装。直调成功不能证明真实模型消费。", "",
         "只有 `enable(unused=...)` 的 FlagGems 4.2 环境会获得显式列表形式的 "
         "`only_enable(include=[...])` 与 `use_gems(include=[...])` 兼容入口，"
         "该环境不支持通过兼容入口加载默认配置或 YAML 文件。", "",
@@ -80,7 +109,8 @@ def release_notes(manifest, root=ROOT, offline=False):
         "回传前请检查日志中是否有环境敏感信息。失败时同时说明复现命令。无需上传权重或训练数据。", "",
         "## 业务调用", "",
         "安装后重启进程。原有的 `flag_gems.enable()`、`only_enable(include=[...])` 和 `use_gems()` "
-        "通过同一注册器使用候选实现。仅安装或导入 Python 不会主动调用 enable。", "",
+        "通过同一注册器使用候选实现。仅安装或导入 Python 不会主动调用 enable。"
+        "下例适用于包含 embedding 的环境。mlu590 环境请使用 scaled_dot_product_attention。", "",
         "```python", "import torch", "import flag_gems", "",
         "device = flag_gems.runtime.device.name",
         "weight = torch.arange(32, device=device, dtype=torch.float32).reshape(8, 4)",
@@ -94,12 +124,16 @@ def release_notes(manifest, root=ROOT, offline=False):
         "用 `python3 -m pip uninstall flagos-op` 卸载后重启。避免叠加同一入口的源码手工注册。", "",
         "## 算子范围", "", "| 算子 | ATen 入口 | 本次范围 |", "|---|---|---|",
     ]
-    for op, e in operators.items():
+    variants = {(e["operator"], e["schema"]): e for e in entries}
+    for (op, schema), e in variants.items():
+        if sum(key[0] == op for key in variants) > 1:
+            stacks = [entry["profile"] for entry in entries if (entry["operator"], entry["schema"]) == (op, schema)]
+            op += " / " + "、".join(stacks)
         lines.append(f"| `{op}` | `aten::{e['schema']}` | {e['scope']} |")
     lines += [
         "", "wheel 只包含启动钩子、注册适配、运行时清单和指定实现及其依赖。"
         "开发示例、基准、黄金数据、厂商框架和完整引擎均不随 wheel 安装。"
-        "C0、仅路由边界、待审阅记录及缺少兼容适配的实现保留在源码层。", "",
+        "C0、待审阅记录及缺少兼容适配的实现保留在源码层。", "",
         "## 回收与验收", "",
         "在离线包目录将各环境的 JSON 放入 `reports/` 后执行。此步骤只需要 Python 标准库。", "",
         "```bash", f"python3 check_qualification.py --wheel ./{wheel} reports/*.json", "```", "",
@@ -107,6 +141,7 @@ def release_notes(manifest, root=ROOT, offline=False):
         "比较固定输入、输出形状、dtype、数值及下游 loss，浮点容差为 `atol=rtol=5e-4`。"
         "embedding 验证 padding 和重复索引的权重梯度。因部分设备缺少原生频率缩放反向，"
         "该项基线保留设备前向并使用预先计算的 CPU 参考梯度，基线耗时不能用于训练加速比。"
+        "SDPA 与六返回值 attention 使用独立 CPU 数学参考，dropout=0 时只检查 Philox 元数据。"
         "sdpa_math 同时对拍双输出与 Q、K、V 梯度，"
         "SpMM 用稠密对照校验 CSR 前向和两侧梯度。每次预热后同步采样 5 次，耗时用于诊断，不据此宣称加速。"
         "缺少环境、重复报告、零命中或输出不符都会返回非零。", "",
@@ -114,7 +149,19 @@ def release_notes(manifest, root=ROOT, offline=False):
         "审阅人仍需核对设备、命中、回退与实验边界，工具不会自动发布。",
     ]
     if not offline:
-        lines += ["", "## 维护者构建", "",
+        lines += ["", "## 源码回归", "",
+                  "在未安装候选包的源码环境执行。先按平台导出计划，再切到对应的原环境分别实跑。"
+                  "回传原始 JSON 和同目录日志。已登记的源码证据、厂商原生支持、安装候选各自取证。", "",
+                  "```bash", "python3 scripts/check_platform_source.py --family ascend --output ascend-plan.json",
+                  "python3 scripts/check_platform_source.py --family ascend --profile ascend910 --device 0 --run --output ascend-source.json",
+                  "python3 scripts/check_upstream_support.py --plan-only --output upstream-plan.json",
+                  "python3 scripts/check_upstream_support.py --platform ascend --device npu:0 --output upstream-ascend.json",
+                  "```", "",
+                  "源码脚本分别执行 kernel、op 和 framework 入口，保留 C0 语义检查和缺少命中证据的结果。"
+                  "上游清单覆盖原台账稠密与稀疏两组的 67 个 P0/P1 项。实际只对 t、split 与三个关联注意力入口"
+                  "进行原生和启用 FlagGems 后的小输入复核。平头哥与昆仑芯分别用 thead、kunlunxin 和 cuda:0。"
+                  "单项失败保留原始错误。上游探针结果不决定自研包安装是否通过。", "",
+                  "## 维护者构建", "",
                   "在源码根目录的独立构建环境安装 build、hatchling、PyYAML 和 CPU PyTorch。"
                   "安装回归使用临时虚拟环境和模拟的 FlagGems 身份，不能替代平台实测。", "",
                   "```bash", "python3 scripts/build_ops_index.py --check",

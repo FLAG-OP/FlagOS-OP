@@ -3,9 +3,9 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 ATen 原生组合分解复用（addmm/mm; 双键 AutogradPrivateUse1+PrivateUse1）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
-- **端到端** 2026-12-09 双模型 token 一致；SmolLM2 生成 2057 / engine总 2178，GPT-2 生成 153 / engine总 162。生成窗口存在真实消费，预热另计。维护者状态仍待审阅。（[来源](../../../../../probes/out/ascend910_dense_c2.json)，定位 collected_at, runs.*.per_op.linear, verdicts）
+- **端到端** 2026-12-09 双模型 token 一致；SmolLM2 生成 2057 / engine总 2178，GPT-2 生成 153 / engine总 162。生成窗口存在真实消费，预热另计。（[来源](../../../../../probes/out/ascend910_dense_c2.json)，定位 collected_at, runs.*.per_op.linear, verdicts）
 - **证据等级** C2
 
 C0 为契约与直调，C1 为最小消费者，C2 为实际引擎消费，routing-boundary 为路由边界证据。仅按本 profile 的既有证据解释，不增加完整训练或双卡要求。

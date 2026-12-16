@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_product_efficient_attention（函数直调，BHSD）+ max_seqlen/philox 契约。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **dtype** 历史注册探针覆盖 fp16、bf16、fp32，含 causal 用例（[来源](../../test-report.md#original-report)，定位 测试报告 / 探针 a1_registered）
 - **shape / 布局** 稠密 BSHD 入口。历史测例明确检查 packed、window 和非等长反向等拒绝边界（[来源](../../test-report.md#original-report)，定位 测试报告 / kernel 边界拒绝）

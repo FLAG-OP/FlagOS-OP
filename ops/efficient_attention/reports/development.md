@@ -14,8 +14,8 @@
 | 前向 / 反向 | [ascend910](ascend/ascend910/development.md)<br>与 fp64 参考比较 dq、dk、dv，fp16 误差在 1e-2 档、fp32 在 1e-5 档，bf16 反向表格未列数值 | — | — | — | — | — |
 | 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp… | — | — | — | — | — |
 | 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | — | — | — | — | — |
-| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>complete-pending-review | — | — | — | — | — |
-| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>未列入候选包 | — | — | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>PASS | — | — | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | — | — | — | — | — |
 
 [开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
 

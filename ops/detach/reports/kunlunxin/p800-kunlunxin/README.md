@@ -5,7 +5,7 @@
 
 - 实现路径为 torch；共享存储的非原地视图，P800 直接复用。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测，尚未批准**。
 - 已验证范围为 framework_level 基线/注入双跑，应用式前向消费 detach 并对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/p800-kunlunxin.yaml)、[环境锁](../../../../../configs/env/p800-kunlunxin.lock.yaml)。

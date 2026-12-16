@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_product_efficient_attention（函数直调，BHSD）+ max_seqlen/philox 契约。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **Kernel** ✅ 六返回值契约 / fp64 判卷（fp16 out 3.3e-4、bf16 3.2e-3、fp32 3.7e-7；反向 dq/dk/dv fp64 对拍）/ 哨兵 / 边界拒绝（[来源](../../../REPORT.md#original-report)，定位 明确含 ascend910 的 kernel 层 结果行）
 - **Op** ✅ 双键三口径拦截（grad/no_grad/inference 各命中）、调度路径记录（[来源](../../../REPORT.md#original-report)，定位 明确含 ascend910 的 op 层 结果行）

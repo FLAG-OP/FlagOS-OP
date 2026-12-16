@@ -3,13 +3,13 @@ name: embedding
 directory: embedding
 group: core
 purpose: 稠密 embedding 前向和 dense backward。
-key_result: 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile
+key_result: 已在四个厂商平台登记交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile
   ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
 evidence: C2
 evidence_basis: '三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding
   命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM
   EngineCore 消费 aten::embedding 双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend
-  真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅，见路径）。其余
+  真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，任务 38 已按单请求范围验收。其余
   profile 停在 C1'
 evidence_paths:
 - tests/framework_level/README.md

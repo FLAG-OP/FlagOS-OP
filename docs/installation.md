@@ -4,7 +4,7 @@
 
 ## 业务使用候选 wheel
 
-[快速安装](../INSTALL.md)给出离线命令和最小示例。[候选清单](release.md)列出五套可测试环境、适配范围及回传方式。
+[快速安装](../INSTALL.md)给出离线命令和最小示例。[候选清单](release.md)列出每套可测试环境、适配范围及回传方式。
 当前仅提供内部验证包，未上传 PyPI。安装包沿用已有 PyTorch、FlagGems 和厂商运行时，不会改写这些包的代码。
 
 安装后的新 Python 进程通过 `flagos_op.pth` 准备导入钩子。单独启动 Python 不会加载 PyTorch。

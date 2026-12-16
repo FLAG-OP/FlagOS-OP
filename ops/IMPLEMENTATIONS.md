@@ -12,10 +12,10 @@
 
 | 算子 | 作用 | 平台 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [efficient_attention](efficient_attention/) | 六返回值主入口 aten::_efficient_attention_forward，包含 issue #73 适配。 | 华为昇腾（ascend910 C1·complete-pending-review） | C1（ascend910） | 双键注册 + FlagGems 四返回值组装；fp16/bf16/fp32/causal 数值通过（rel≤5e-2），六返回值契约齐全；原生缺口（CPU fallback NotImplementedError）保留对照。 |
+| [efficient_attention](efficient_attention/) | 六返回值主入口 aten::_efficient_attention_forward，包含 issue #73 适配。 | 华为昇腾（ascend910 C1·PASS） | C1（ascend910） | 双键注册 + FlagGems 四返回值组装；fp16/bf16/fp32/causal 数值通过（rel≤5e-2），六返回值契约齐全；原生缺口（CPU fallback NotImplementedError）保留对照。 |
 | [sdpa](sdpa/) | 标准 scaled-dot-product attention 前向路径。 | 华为昇腾（ascend910 C1） · 昆仑芯（p800-kunlunxin C1） · 寒武纪（mlu590 C1） · 平头哥（thead-ppu C1） | C1（ascend910 · p800-kunlunxin · mlu590 · thead-ppu） | 四平台黄金覆盖 397/397。 |
-| [sdpa_math](sdpa_math/) | 私有 SDPA math 后端，同时返回完整概率图。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · thead-ppu） | 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md）。 |
-| [embedding](embedding/) | 稠密 embedding 前向和 dense backward。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·complete-pending-review） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 寒武纪（cambricon C1） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · cambricon · thead-ppu） | 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。 |
+| [sdpa_math](sdpa_math/) | 私有 SDPA math 后端，同时返回完整概率图。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·PASS） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · thead-ppu） | 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile ascend910-c2-vllm，见 reports/c2_ascend910.md）。 |
+| [embedding](embedding/) | 稠密 embedding 前向和 dense backward。 | 华为昇腾（ascend910 C1 / ascend910-c2-vllm C2·PASS） · 昆仑芯（p800-kunlunxin C1 / p800-kunlunxin-gems5 C2） · 寒武纪（cambricon C1） · 平头哥（thead-ppu C1 / thead-ppu-c2 C2·PASS） | C2（ascend910-c2-vllm · p800-kunlunxin-gems5 · thead-ppu-c2） / C1（ascend910 · p800-kunlunxin · cambricon · thead-ppu） | 已在四个厂商平台登记交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。 |
 
 ## 基础 ATen 算子
 

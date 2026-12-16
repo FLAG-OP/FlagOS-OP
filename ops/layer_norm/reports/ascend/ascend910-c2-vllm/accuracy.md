@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 fp32 统计量归约组合 + native_layer_norm_backward 反向（双键注册）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **黄金** 暂无独立摘要
 - **精度** fp16 max_abs=0.000976563、rel=0.000196078；bf16 max_abs=0.0156250、rel=0.00312500；fp32 max_abs=7.15256e-7、rel=1.43571e-7。仅该组前向对原生误差，不替代黄金或梯度判据。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result.layer_norm.*.a1_vs_native）

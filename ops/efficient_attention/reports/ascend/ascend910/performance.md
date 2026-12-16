@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_product_efficient_attention（函数直调，BHSD）+ max_seqlen/philox 契约。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **性能** 历史基线；ops.efficient_attention.a1=0.29437 ms（2026-12-10T06:31:31.649752+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比（[来源](../../../../../perf/baselines/ascend910.json)，定位 cases.ops.efficient_attention.a1）
 

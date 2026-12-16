@@ -9,10 +9,11 @@ evidence:
   profile: ascend910-c2-vllm
   level: C2
   basis: vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject
-    token 6/6 位级一致、MATH 路径命中 2880，验收状态 complete-pending-review（证据已采集、待审阅）
+    token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅
   consumer: vllm-ascend
   report: ops/sdpa_math/reports/c2_ascend910.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
   redecide: ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json
 source_manifest: ops/sdpa_math/manifest.yaml
 summary:
@@ -47,7 +48,7 @@ summary:
       path: ops/sdpa_math/reports/c2_ascend910.md
       locator: "第 6 节性能门禁及I/O干扰"
   e2e:
-    value: "2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；单请求范围、管理方待审阅。"
+    value: "2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；任务 38 已按单请求范围通过审阅。"
     source:
       profile: ascend910-c2-vllm
       path: ops/sdpa_math/reports/c2_ascend910.md

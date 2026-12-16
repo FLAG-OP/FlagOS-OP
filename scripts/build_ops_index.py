@@ -409,12 +409,10 @@ def render_index(catalog: dict) -> str:
 
 def render_documentation(catalog: dict, root=ROOT) -> str:
     from scripts.check_operator_docs import SUMMARY, check_operator_docs
-    from scripts.operator_reports import FAMILIES, ITEMS
+    from scripts.operator_reports import FAMILIES, ITEMS, candidate_sources
 
     labels = {key: label for key, label, _ in ITEMS}
-    spec = yaml.safe_load((root / "configs/release/candidates.yaml").read_text())
-    candidates = {(name, profile) for profile, stack in spec["profiles"].items()
-                  for name in stack["operators"]}
+    candidates = candidate_sources(root, catalog)
     counts = Counter()
     rows = []
     environments = 0
@@ -432,7 +430,11 @@ def render_documentation(catalog: dict, root=ROOT) -> str:
                 environments += 1
                 link = f"[{profile}]({name}/reports/{family}/{profile}/README.md)"
                 if (name, profile) in candidates:
-                    link += " · [安装候选](../docs/release.md)"
+                    target, primary = candidates[name, profile]
+                    tag = "安装候选" if primary else "补充证据"
+                    link += f" · [{tag}](../docs/release.md)"
+                    if target != profile:
+                        link += f"（{target}）"
                 refs.append(link + "<br>" + ("、".join(labels[k] for k in missing) or "摘要已齐"))
             cells.append("<br><br>".join(refs) or "—")
         rows.append("| " + " | ".join(cells) + " |")

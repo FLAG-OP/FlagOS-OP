@@ -5,7 +5,7 @@
 
 - 实现路径为 Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten math，未启用 Triton/FlagGems）。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测，尚未批准**。
 - 已验证范围为 framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍。
 
 环境入口为 [设备 profile](../../../../../configs/devices/ascend910.yaml)、[环境锁](../../../../../configs/env/ascend910.lock.yaml)。

@@ -3,9 +3,9 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
-- **端到端** 2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；离线重判保留complete-pending-review，未复跑NPU。（[来源](../../c2_ascend910.md)，定位 第 2、3、9 节及已知边界）
+- **端到端** 2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；任务 38 已按单请求范围通过审阅。（[来源](../../c2_ascend910.md)，定位 第 2、3、9 节及已知边界）
 - **证据等级** C2
 
 C0 为契约与直调，C1 为最小消费者，C2 为实际引擎消费，routing-boundary 为路由边界证据。仅按本 profile 的既有证据解释，不增加完整训练或双卡要求。

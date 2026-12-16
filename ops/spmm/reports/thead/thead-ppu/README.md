@@ -5,7 +5,7 @@ CSR SpMM，aten::_sparse_mm 与 torch.sparse.mm 入口，对应 issue #57/#66。
 
 - 实现路径为 index_add 组合自建（COO gather + fp32 累加）。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **候选实测环境 thead-ppu-c2，尚未批准**。
 - 已验证范围为 C1：PPU-ZW810E卡6（2026-11-25至27）kernel/op/framework复核通过，最小消费者基线/注入对照；依据 ops/spmm/reports/test-report.md 的“平台1: thead-ppu”范围矩阵、op层拦截证据及覆盖明细。
 
 环境入口为 [设备 profile](../../../../../configs/devices/thead-ppu.yaml)、[环境锁](../../../../../configs/env/thead-ppu.lock.yaml)。

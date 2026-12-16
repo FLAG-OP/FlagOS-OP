@@ -20,9 +20,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DIGEST = "a" * 64
 
 
-@pytest.fixture
-def manifest():
+@pytest.fixture(scope="module")
+def manifest_source():
     return release.candidate_manifest(ROOT)
+
+
+@pytest.fixture
+def manifest(manifest_source):
+    return deepcopy(manifest_source)
 
 
 def diagnostic(stack, operators=None, attached=True):
@@ -34,9 +39,17 @@ def diagnostic(stack, operators=None, attached=True):
     }
 
 
-def measured():
+def measured(schema=None):
+    value = {"shape": [2], "dtype": "torch.float32", "values": [0.25, 0.5]}
+    if schema == "_efficient_attention_forward":
+        meta = {"shape": [], "dtype": "torch.int64", "values": [], "scope": "dropout-zero-metadata"}
+        value = [value, deepcopy(value), meta, deepcopy(meta), 4, 4]
+    elif schema == "detach":
+        value = [value, True, False]
+    elif schema in ("empty_like", "empty_strided"):
+        value = [value, [1, 8] if schema == "empty_like" else [7, 1]]
     return {"input_sha256": "b" * 64,
-            "output": {"shape": [2], "dtype": "torch.float32", "values": [0.25, 0.5]},
+            "output": value, "primary_hits": 0,
             "consumer_output": {"shape": [1], "dtype": "torch.float32", "values": [0.75]},
             "samples_ms": [1.0, 2.0, 3.0, 4.0, 5.0], "iterations": 5, "median_ms": 3.0}
 
@@ -46,22 +59,25 @@ def simulated_report(manifest, stack):
     entries = [e for e in manifest["entries"] if e["profile"] == profile]
     baseline = {"mode": "baseline", "status": "passed", "returncode": 0,
                 "output_match": True, "hits": 0, "diagnostics": diagnostic(stack, attached=False),
-                "outputs": {e["schema"]: measured() for e in entries}}
+                "outputs": {e["schema"]: measured(e["schema"]) for e in entries}}
     cases = [baseline]
     for entry in entries:
         schema = entry["schema"]
         key = "CUDA" if stack["device_names"] == ["cuda"] else "PrivateUse1"
         if entry["registration"] == "paired":
-            baseline["outputs"][schema].update(inference_output=measured()["output"], inference_hits=0)
+            baseline["outputs"][schema].update(inference_output=measured(schema)["output"], inference_hits=0)
         for mode in ("only", "all", "context", "spawn"):
             keys = {"paired": ["Autograd" + key, key], "device": [key], "autograd": ["Autograd" + key]}
             record = {"schema": schema, "profile": profile, "hits": 5, "failures": 0,
                       "registered_keys": keys[entry["registration"]],
                       "state": "context_exited" if mode == "context" else "consumed"}
-            output = measured()
+            output = measured(schema)
+            output["primary_hits"] = 5
             if entry["registration"] == "paired":
-                output.update(inference_output=measured()["output"], inference_hits=1)
+                record["hits"] += 1
+                output.update(inference_output=measured(schema)["output"], inference_hits=1)
             cases.append({"schema": schema, "operator": entry["operator"], "mode": mode,
+                          "inference_hits": output.get("inference_hits", 0),
                           "status": "passed", "returncode": 0, "output_match": True, "hits": 5,
                           "diagnostics": diagnostic(stack, {schema: record}), "outputs": {schema: output}})
     return {"schema_version": 1, "kind": "installed-wheel-light-consumer",
@@ -200,7 +216,7 @@ def test_offline_bundle_is_complete_linked_and_reproducible(tmp_path, manifest):
     anchors = re.findall(r'<a id="([^"]+)">', matrix)
     assert anchors and len(anchors) == len(set(anchors))
     for entry in manifest["entries"]:
-        target = f"profile-{entry['operator']}-{entry['profile']}"
+        target = f"profile-{entry['operator']}-{entry['source_records'][0]['profile']}"
         assert target in anchors
         assert f"[{entry['operator']}](MATRIX.md#{target})" in readme
     for target in re.findall(r"\]\(([^)]+)\)", matrix):

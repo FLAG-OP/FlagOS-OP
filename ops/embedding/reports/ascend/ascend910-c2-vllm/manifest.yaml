@@ -8,10 +8,11 @@ evidence:
   profile: ascend910-c2-vllm
   level: C2
   basis: vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97
-    次、注入前后 token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅）
+    次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅
   consumer: vllm-ascend
   report: ops/embedding/reports/c2_ascend910.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
   redecide: ops/embedding/reports/c2_ascend910/acceptance_redecide.json
 source_manifest: ops/embedding/manifest.yaml
 summary:
@@ -46,7 +47,7 @@ summary:
       path: ops/embedding/reports/c2_ascend910.md
       locator: "第 5 节性能门禁"
   e2e:
-    value: "2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；离线重判保留complete-pending-review，未复跑NPU。"
+    value: "2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；任务 38 已按单请求范围通过审阅。"
     source:
       profile: ascend910-c2-vllm
       path: ops/embedding/reports/c2_ascend910.md

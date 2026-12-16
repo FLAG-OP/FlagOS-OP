@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 ATen 原生组合分解复用（addmm/mm; 双键 AutogradPrivateUse1+PrivateUse1）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **dtype** A1 对原生实测样本 fp16、bf16、fp32；覆盖范围限原件列出的配置。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result.linear）
 - **shape / 布局** 暂无独立摘要

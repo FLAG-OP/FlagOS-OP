@@ -12,8 +12,8 @@
 | 精度 | [ascend910](ascend/ascend910/accuracy.md)<br>CPU fp64 参考，输出相对误差 fp16 无掩码 3.3e-4、因果 3.2e-4，bf16 3.2e-3，fp32 3.7e-7 | — | — | — | — | — |
 | 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp… | — | — | — | — | — |
 | 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | — | — | — | — | — |
-| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>complete-pending-review | — | — | — | — | — |
-| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>未列入候选包 | — | — | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>PASS | — | — | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | — | — | — | — | — |
 
 [开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
 

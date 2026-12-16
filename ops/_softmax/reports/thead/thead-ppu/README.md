@@ -5,7 +5,7 @@ aten::_softmax 私有原语（与 softmax 配对; h2f 边界取证）。
 
 - 实现路径为 native 委托（原语 + 解析反向）。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **安装候选 thead-ppu-c2 的补充证据**。
 - 已验证范围为 C1：PPU-ZW810E卡6（2026-11-25至27）kernel/op/framework复核通过，最小消费者基线/注入对照；依据 ops/_softmax/reports/test-report.md 的真武范围矩阵、op层拦截证据及覆盖明细。
 
 环境入口为 [设备 profile](../../../../../configs/devices/thead-ppu.yaml)、[环境锁](../../../../../configs/env/thead-ppu.lock.yaml)。

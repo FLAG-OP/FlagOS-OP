@@ -52,9 +52,25 @@ def _tensor(value):
             and math.isfinite(x) for x in numbers))
 
 
+def _output(value, schema):
+    if schema == "_efficient_attention_forward":
+        meta = {"shape": [], "dtype": "torch.int64", "values": [],
+                "scope": "dropout-zero-metadata"}
+        return (isinstance(value, list) and len(value) == 6 and _tensor(value[0])
+                and _tensor(value[1]) and value[2:4] == [meta, meta]
+                and value[4:] == [4, 4])
+    if schema == "detach":
+        return (isinstance(value, list) and len(value) == 3 and _tensor(value[0])
+                and value[1] is True and value[2] is False)
+    if schema in ("empty_like", "empty_strided"):
+        return (isinstance(value, list) and len(value) == 2 and _tensor(value[0])
+                and value[1] == ([7, 1] if schema == "empty_strided" else [1, 8]))
+    return _tensor(value)
+
+
 def _measurement(case, schema):
     m = case["outputs"][schema]
-    require(_tensor(m["output"]) and _tensor(m["consumer_output"]),
+    require(_output(m["output"], schema) and _tensor(m["consumer_output"]),
             f"{schema}: missing, malformed or nonfinite output")
     require(re.fullmatch(r"[0-9a-f]{64}", m["input_sha256"]), f"{schema}: invalid input hash")
     samples = m["samples_ms"]
@@ -109,6 +125,7 @@ def check_report(report, manifest, digest, file_count):
             and not baselines[0]["diagnostics"]["operators"], "Invalid unmodified baseline")
     require(set(baselines[0]["outputs"]) == set(entries), "Unexpected baseline operators")
     baseline = {s: _measurement(baselines[0], s) for s in entries}
+    require(all(m.get("primary_hits") == 0 for m in baseline.values()), "Unexpected baseline hits")
     pending = {(s, mode) for s in entries for mode in ("only", "all", "context", "spawn")}
     for case in cases:
         if case["mode"] == "baseline":
@@ -127,15 +144,26 @@ def check_report(report, manifest, digest, file_count):
                     f"Non-isolated only_enable: {schema}")
         record = diagnostic["operators"][schema]
         require(record["state"] == ("context_exited" if mode == "context" else "consumed")
-                and record["hits"] == case["hits"] and type(case["hits"]) is int
+                and type(record["hits"]) is int and type(case["hits"]) is int
                 and case["hits"] > 0 and record["failures"] == 0
                 and record["schema"] == schema and record["profile"] == profile,
                 f"{key}: no valid custom consumption")
         measured, expected = _measurement(case, schema), baseline[schema]
+        inference = measured.get("inference_hits", 0)
+        require(measured.get("primary_hits") == case["hits"]
+                and case.get("inference_hits", 0) == inference and type(inference) is int
+                and inference >= 0 and record["hits"] >= case["hits"] + inference,
+                f"{key}: inconsistent consumer counters")
+        # Other consumers may call the same operator. Serialization also calls
+        # detach, but must never be counted toward the primary test.
+        if mode == "only" and schema != "detach":
+            require(record["hits"] == case["hits"] + inference,
+                    f"{key}: unexpected hits outside isolated consumer")
         if registration[schema] == "paired":
-            require(_tensor(expected["inference_output"]) and expected["inference_hits"] == 0
+            require(_output(expected["inference_output"], schema) and expected["inference_hits"] == 0
+                    and _output(measured["inference_output"], schema)
                     and compare_outputs(expected["inference_output"], measured["inference_output"])
-                    and 0 < measured["inference_hits"] < case["hits"],
+                    and inference > 0,
                     f"{key}: missing or incorrect inference result")
         device_key = "CUDA" if stacks[0]["device_names"] == ["cuda"] else "PrivateUse1"
         keys = {

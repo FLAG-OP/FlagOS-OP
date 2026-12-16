@@ -9,10 +9,11 @@ evidence:
   level: C2-routing-boundary
   basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
     token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整
-    C2，证据已采集、待审阅）
+    C2，按路由边界验收）
   consumer: vllm-ascend
   report: probes/ascend910_dense_p0_report.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
 source_manifest: ops/matmul/manifest.yaml
 summary:
   dtype:
@@ -40,13 +41,13 @@ summary:
       path: probes/ascend910_dense_p0_report.md
       locator: "第 4 节分发 key 口径及第 7 节真实引擎注册"
   framework:
-    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。维护者状态仍待审阅。"
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。"
     source:
       profile: ascend910-c2-vllm
       path: probes/out/ascend910_dense_c2.json
       locator: "runs.*.{per_op.matmul,output_match,probe_eval}"
   e2e:
-    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。维护者状态仍待审阅。"
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。"
     source:
       profile: ascend910-c2-vllm
       path: probes/out/ascend910_dense_c2.json

@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten math，未启用 Triton/FlagGems）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **dtype** 模型配置 bf16；另有主进程 fp16 math 探针，探针不能替代模型消费。（[来源](../../c2_ascend910.md)，定位 环境表及第 3 节主进程 probe）
 - **shape / 布局** 暂无独立摘要

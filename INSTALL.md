@@ -1,16 +1,18 @@
 # 安装与使用
 
-候选版 `0.17.0rc1` 仅供平台验证，尚未公开发布。先核对[候选环境和算子范围](docs/release.md)。
+候选版 `0.17.0rc2` 仅供平台验证，尚未公开发布。先核对[候选环境和算子范围](docs/release.md)。
 使用具备厂商驱动、PyTorch、Triton 和 FlagGems 的基础环境，建议使用专用容器或虚拟环境。
 解压离线包后在该目录执行，安装不会联网或升级已有框架。
 
 ```bash
 sha256sum -c SHA256SUMS
-python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc1-py3-none-any.whl
-python3 verify_installed.py --wheel ./flagos_op-0.17.0rc1-py3-none-any.whl --output result.json
+python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc2-py3-none-any.whl
+python3 verify_installed.py --wheel ./flagos_op-0.17.0rc2-py3-none-any.whl --output result.json
 ```
 
-业务仍用原有入口。下例选用五个候选环境均包含的 embedding。
+业务仍用原有入口。下例适用于清单中含 embedding 的五套环境。
+寒武纪 `mlu590` 环境仅收录 SDPA，可用 `include=["scaled_dot_product_attention"]`
+配合 `torch.nn.functional.scaled_dot_product_attention`。具体输入见自测脚本。
 
 ```python
 import flag_gems

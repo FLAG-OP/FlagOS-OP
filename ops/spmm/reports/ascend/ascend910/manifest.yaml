@@ -12,7 +12,8 @@ evidence:
     形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值
     646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供
   report: ops/spmm/reports/ascend910.md
-  status: complete-pending-review
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/74#issuecomment-7588854014
 source_manifest: ops/spmm/manifest.yaml
 summary:
   registration:

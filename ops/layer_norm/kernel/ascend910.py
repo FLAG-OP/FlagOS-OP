@@ -14,10 +14,16 @@ from __future__ import annotations
 
 import torch
 
-from common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
-from common.ascend_dense import device_is_ascend, has_ascend_stack
-from common.ascend_dense import layer_norm as _common_layer_norm
-from common.ascend_dense import layer_norm_stats as _common_stats
+if __package__ and __package__.startswith('flagos_op.'):
+    from flagos_op.common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
+    from flagos_op.common.ascend_dense import device_is_ascend, has_ascend_stack
+    from flagos_op.common.ascend_dense import layer_norm as _common_layer_norm
+    from flagos_op.common.ascend_dense import layer_norm_stats as _common_stats
+else:
+    from common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
+    from common.ascend_dense import device_is_ascend, has_ascend_stack
+    from common.ascend_dense import layer_norm as _common_layer_norm
+    from common.ascend_dense import layer_norm_stats as _common_stats
 
 _OP = "layer_norm"
 

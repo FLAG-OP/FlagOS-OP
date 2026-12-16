@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 ATen 原生组合分解复用（addmm/mm; 双键 AutogradPrivateUse1+PrivateUse1）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **黄金** 暂无独立摘要
 - **精度** fp16 max_abs=0.00000、rel=0.00000；bf16 max_abs=0.00000、rel=0.00000；fp32 max_abs=0.00000、rel=0.00000。仅该组前向对原生误差，不替代黄金或梯度判据。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result.linear.*.a1_vs_native）

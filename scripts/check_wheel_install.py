@@ -161,6 +161,8 @@ print(json.dumps({"scope":"synthetic-flaggems-real-cpu-dispatcher", "mode":mode,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path)
+    parser.add_argument("--all-adapters", action="store_true",
+                        help="Load every packaged factory in isolation (requires Triton)")
     args = parser.parse_args(argv)
     wheel = args.wheel.resolve()
     report = {"status": "failed", "scope": "installed-wheel-cpu-integration",
@@ -232,6 +234,17 @@ with zipfile.ZipFile(os.environ['FLAGOS_INSTALL_TEST_WHEEL']) as z:
 print(json.dumps({'files_verified':count,'manifest_sha256':actual,'installed_root':str(root)}))
 '''
             check("installed-byte-integrity", integrity, {"FLAGOS_INSTALL_TEST_WHEEL":str(wheel)})
+            if args.all_adapters:
+                check("isolated-adapter-imports", r'''
+import importlib, json
+from importlib.resources import files
+manifest = json.loads(files("flagos_op").joinpath("manifest.json").read_text())
+for entry in manifest["entries"]:
+    name, function = entry["adapter"].split(":")
+    factory = getattr(importlib.import_module(name), function)
+    assert callable(factory(entry)), entry
+print(json.dumps({"loaded": len(manifest["entries"]), "hardware_validated": False}))
+''')
             fake_dir = purelib / "flag_gems"
             fake_dir.mkdir()
             (fake_dir / "__init__.py").write_text(FAKE_GEMS)

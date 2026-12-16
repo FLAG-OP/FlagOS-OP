@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 同式组合三元组（mean/rstd fp32）+ 原生反向（双键注册）。
 
-证据等级 **C2-routing-boundary**，审阅状态 **complete-pending-review**。
+证据等级 **C2-routing-boundary**，审阅状态 **PASS**。
 
 - **性能** fp16 A1 0.1718 / native 0.0243 ms；bf16 A1 0.1699 / native 0.0262 ms；fp32 A1 0.1378 / native 0.0261 ms。历史同步局部样本，归约退化保留，不与引擎计时混算。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result.native_layer_norm.*.{a1_ms,native_ms}）
 

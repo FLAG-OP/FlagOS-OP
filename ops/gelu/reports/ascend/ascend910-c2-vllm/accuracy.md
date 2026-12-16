@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 FlagGems 5.3.5 CANN pow 修复实现复用（none/tanh 前反向; 双键注册）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **黄金** 暂无独立摘要
 - **精度** fp16 max_abs=0.000122070、rel=0.0000259551；bf16 max_abs=0.0000152588、rel=0.00000323365；fp32 max_abs=4.76837e-7、rel=1.01349e-7。仅该组前向对原生误差，不替代黄金或梯度判据。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result.gelu.*.a1_vs_native）

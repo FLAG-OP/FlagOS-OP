@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **黄金** 暂无独立摘要
 - **精度** 6条prompt各8生成token逐位一致；93个可比prompt token logprob最大差和均差均0。（[来源](../../c2_ascend910.md)，定位 第 2 节双跑结果）

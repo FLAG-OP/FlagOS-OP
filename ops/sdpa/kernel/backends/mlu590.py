@@ -124,6 +124,10 @@ def _expand_gqa(query, key, value):
 def _grad_path(query, key, value, attn_mask, dropout_p, is_causal,
                scale, enable_gqa):
     """Route differentiable direct calls through A1 math backward."""
+    if __package__ and __package__.startswith('flagos_op.'):
+        from ..autograd import apply
+        return apply(sdpa_triton, query, key, value, attn_mask, dropout_p,
+                     is_causal, scale, enable_gqa)
     try:
         from ...register import _SDPA_A1_Function
     except ImportError:

@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 fp32 域 max/exp/sum 原语组合（双键注册）。
 
-证据等级 **C2-routing-boundary**，审阅状态 **complete-pending-review**。
+证据等级 **C2-routing-boundary**，审阅状态 **PASS**。
 
 - **dtype** A1 对原生实测样本 fp16、bf16、fp32；覆盖范围限原件列出的配置。（[来源](../../../../../probes/out/ascend910_dense_p0_probe.json)，定位 items.a1.result._softmax）
 - **shape / 布局** 暂无独立摘要

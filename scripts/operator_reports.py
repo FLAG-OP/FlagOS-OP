@@ -75,10 +75,37 @@ def approvals(root):
     return approved_entries(root)
 
 
+def candidate_sources(root, catalog):
+    """Render source links even in a partial development checkout.
+
+    Full coverage and runtime file checks are enforced by the wheel build.
+    """
+    spec = root / "configs/release/candidates.yaml"
+    if not spec.exists():
+        return {}
+    available = {(op["name"], p) for op in catalog["operators"]
+                 for platform in op["platforms"].values() for p in platform["profiles"]}
+    mapped = {}
+    for target, fields in yaml.safe_load(spec.read_text())["profiles"].items():
+        for name in fields["operators"]:
+            sources = [target] + [p for p, scope in fields.get("evidence", {}).items()
+                                  if name in scope["operators"]]
+            refs = [(name, p) for p in sources if (name, p) in available]
+            for i, ref in enumerate(refs):
+                mapped[ref] = target, i == 0
+    return mapped
+
+
 def release_state(name, profile, approved, candidates):
-    if (name, profile) in approved:
+    key = (name, profile)
+    target, primary = candidates.get(key, (profile, True)) if isinstance(candidates, dict) else (profile, True)
+    if not primary:
+        return f"安装候选 {target} 的补充证据"
+    if (name, target) in approved:
         return "已批准随包发布"
-    if (name, profile) in candidates:
+    if key in candidates:
+        if target != profile:
+            return f"候选实测环境 {target}，尚未批准"
         return "候选实测，尚未批准"
     return "未列入候选包"
 
@@ -269,6 +296,8 @@ def profile_outputs(root, op, family, platform, profile, approved, candidates=()
             f"- 证据等级为 **{rec['level']}**，审阅状态为 **{rec.get('status') or '未声明'}**。\n"
             f"- 发布状态为 **{state}**。\n"
             f"- 已验证范围为 {scope}。\n\n")
+    if rec.get("review_url"):
+        text += f"[源码验收记录]({rec['review_url']})仅适用于上述实验范围。安装验收单独记录。\n\n"
     text += "环境入口为 " + link(page, device, "设备 profile")
     if env.exists():
         text += "、" + link(page, env, "环境锁")
@@ -326,10 +355,7 @@ def profile_page(page, title, content):
 def outputs(root=ROOT):
     catalog = aggregate(root)
     approved = approvals(root)
-    spec = root / "configs/release/candidates.yaml"
-    candidates = {(op, profile) for profile, stack in
-                  (yaml.safe_load(spec.read_text())["profiles"] if spec.exists() else {}).items()
-                  for op in stack["operators"]}
+    candidates = candidate_sources(root, catalog)
     result = {root / "ops/catalog.yaml": "# Generated from configs/operator_catalog.yaml and ops/*/manifest.yaml.\n" + yaml.safe_dump(catalog, allow_unicode=True, sort_keys=False)}
     for op in catalog["operators"]:
         base = root / "ops" / op["directory"]

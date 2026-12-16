@@ -5,7 +5,7 @@ aten::gelu 的 none/tanh 前向与反向，包含 FlagFix #5867 修复迁移。
 
 - 实现路径为 Triton 自研（#11/#15 防护 + geluFIX 写法规约）。
 - 证据等级为 **C1**，审阅状态为 **未声明**。
-- 发布状态为 **未列入候选包**。
+- 发布状态为 **安装候选 thead-ppu-c2 的补充证据**。
 - 已验证范围为 真武 810E 开发栈卡 6 的三层与 BF16 小型 FFN 基线、注入对照，见 ops/gelu/reports/test-report.md 的平头哥范围矩阵。
 
 环境入口为 [设备 profile](../../../../../configs/devices/thead-ppu.yaml)、[环境锁](../../../../../configs/env/thead-ppu.lock.yaml)。

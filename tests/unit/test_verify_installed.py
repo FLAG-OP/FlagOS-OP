@@ -132,10 +132,71 @@ def test_tensor_shape_and_dtype_are_contract(verifier):
     assert not verifier.compare_outputs(reference, {**reference, "dtype": "torch.float16"})
 
 
+def test_measure_counts_consumer_hits_before_serialization(verifier, monkeypatch):
+    torch = pytest.importorskip("torch")
+    count = [0]
+    def run():
+        count[0] += 1
+        return torch.ones(2)
+    run.input_sha256 = "fixed"
+    flatten = verifier._flatten
+    def serialization(*args):
+        count[0] += 100
+        return flatten(*args)
+    monkeypatch.setattr(verifier, "_flatten", serialization)
+    result = verifier._measure(torch, run, "cpu", lambda: count[0])
+    assert result["primary_hits"] == 6
+    assert count[0] > result["primary_hits"]
+
+
+@pytest.mark.parametrize("operator,schema", [("matmul", "matmul"), ("softmax", "softmax.int"),
+    ("_softmax", "_softmax"), ("native_layer_norm", "native_layer_norm"),
+    ("linear", "linear"), ("layer_norm", "layer_norm"), ("detach", "detach"),
+    ("empty_strided", "empty_strided"), ("item", "item"),
+    ("_local_scalar_dense", "_local_scalar_dense"), ("sdpa", "scaled_dot_product_attention")])
+def test_paired_consumer_exercises_normal_and_inference_modes(verifier, monkeypatch, operator, schema):
+    torch = pytest.importorskip("torch")
+    overload = "int" if schema.endswith(".int") else "default"
+    packet = getattr(torch.ops.aten, schema.split(".")[0])
+    if operator in ("linear", "layer_norm"):
+        packet, overload = torch.nn.functional, operator
+    original = getattr(packet, overload)
+    modes = []
+    def invoke(*args, **kwargs):
+        modes.append(torch.is_inference_mode_enabled())
+        return original(*args, **kwargs)
+    monkeypatch.setattr(packet, overload, invoke)
+    fn = verifier._consumer(torch, {"operator": operator, "schema": schema, "registration": "paired"}, "cpu")
+    fn()
+    assert modes and all(not x for x in modes)
+    modes.clear()
+    fn.inference()
+    assert modes and all(modes)
+
+
+@pytest.mark.parametrize("op", ["type_as", "clone", "contiguous", "empty_like"])
+def test_autograd_only_consumer_preserves_autograd_dispatch(verifier, monkeypatch, op):
+    torch = pytest.importorskip("torch")
+    packet = getattr(torch.ops.aten, op)
+    native = packet.default
+    modes = []
+    def invoke(*args, **kwargs):
+        modes.append(torch.is_inference_mode_enabled())
+        return native(*args, **kwargs)
+    monkeypatch.setattr(packet, "default", invoke)
+    fn = verifier._consumer(torch, {"operator": op, "schema": op, "registration": "autograd"}, "cpu")
+    fn()
+    assert modes and not any(modes)
+    assert not hasattr(fn, "inference")
+
+
 @pytest.mark.parametrize("operator,schema", [("embedding", "embedding"), ("linear", "linear"),
     ("gelu", "gelu"), ("layer_norm", "layer_norm"), ("native_layer_norm", "native_layer_norm"),
     ("native_layer_norm", "native_layer_norm.out"), ("sdpa_math", "_scaled_dot_product_attention_math"),
-    ("spmm", "_sparse_mm")])
+    ("spmm", "_sparse_mm"), ("matmul", "matmul"), ("softmax", "softmax.int"),
+    ("_softmax", "_softmax"), ("sdpa", "scaled_dot_product_attention"),
+    ("efficient_attention", "_efficient_attention_forward"), ("_softmax", "_softmax.out"),
+    *[(op, op) for op in ("type_as", "clone", "contiguous", "detach", "item", "_local_scalar_dense", "empty_strided", "empty_like")]])
 def test_real_torch_consumers_and_fixed_inputs(verifier, monkeypatch, operator, schema):
     torch = pytest.importorskip("torch")
     torch.set_num_threads(1)
@@ -159,6 +220,47 @@ def test_real_torch_consumers_and_fixed_inputs(verifier, monkeypatch, operator, 
         sparse = verifier._consumer(torch, entry, "cpu", dense_reference=False)
         assert sparse.input_sha256 == first.input_sha256
         assert verifier.compare_outputs(actual, verifier._flatten(torch, sparse()))
+    if operator == "detach":
+        assert actual[1:] == [True, False]
+    if operator == "empty_strided":
+        assert actual[1] == [7, 1]
+        assert actual[0]["values"] == [.25] * 12
+    if operator == "empty_like":
+        assert actual[1] == [1, 8]
+        assert actual[0]["values"] == [.25] * 24
+
+
+@pytest.mark.parametrize("op,schema", [("matmul", "matmul"), ("softmax", "softmax.int"),
+    ("_softmax", "_softmax"), ("native_layer_norm", "native_layer_norm"),
+    ("sdpa", "scaled_dot_product_attention")])
+def test_added_consumers_match_native_cpu(verifier, op, schema):
+    torch = pytest.importorskip("torch")
+    torch.set_num_threads(1)
+    entry = {"operator": op, "schema": schema, "registration": "paired"}
+    oracle = verifier._consumer(torch, entry, "cpu", True)
+    native = verifier._consumer(torch, entry, "cpu", False)
+    assert oracle.input_sha256 == native.input_sha256
+    assert verifier.compare_outputs(verifier._flatten(torch, oracle()), verifier._flatten(torch, native()))
+
+
+def test_efficient_oracle_exercises_six_outputs_and_rejects_bad_metadata(verifier, monkeypatch):
+    torch = pytest.importorskip("torch")
+    entry = {"operator": "efficient_attention", "schema": "_efficient_attention_forward"}
+    oracle = verifier._consumer(torch, entry, "cpu", True)
+    out = oracle()
+    assert len(out) == 6 and out[0].shape == (1, 4, 2, 8)
+    assert out[1].shape == (1, 2, 4) and out[-2:] == (4, 4)
+    assert oracle.reference_kind == "cpu-float64-math-forward"
+    def fused(q, k, v, *args):
+        scores = q.transpose(1, 2) @ k.transpose(1, 2).transpose(-1, -2) / (8 ** .5)
+        return ((scores.softmax(-1) @ v.transpose(1, 2)).transpose(1, 2),
+                scores.logsumexp(-1), torch.tensor(123), torch.tensor(999), 4, 4)
+    monkeypatch.setattr(torch.ops.aten._efficient_attention_forward, "default", fused)
+    consumer = verifier._consumer(torch, entry, "cpu", False)
+    assert verifier.compare_outputs(verifier._flatten(torch, out), verifier._flatten(torch, consumer()))
+    monkeypatch.setattr(torch.ops.aten._efficient_attention_forward, "default", lambda *args: (*out[:2], torch.tensor(1.), torch.tensor(0), 4, 4))
+    with pytest.raises(RuntimeError, match="Philox"):
+        consumer()
 
 
 def test_spawn_timeout_reaps_child_and_closes_queue(verifier, monkeypatch):

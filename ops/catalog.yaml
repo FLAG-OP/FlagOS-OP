@@ -154,7 +154,8 @@ operators:
           fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK
           bottom-right 显式拒绝（范围登记）
         report: ops/efficient_attention/REPORT.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831
 - name: sdpa
   directory: sdpa
   group: core
@@ -198,14 +199,14 @@ operators:
   directory: sdpa_math
   group: core
   purpose: 私有 SDPA math 后端，同时返回完整概率图。
-  key_result: 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile
-    ascend910-c2-vllm，见 reports/c2_ascend910.md）。
+  key_result: 五份实现通过同一组 175 例黄金数据；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile ascend910-c2-vllm，见
+    reports/c2_ascend910.md）。
   evidence: C2
   evidence_basis: '三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding
     命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM
     EngineCore 经显式 MATH 路径双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend
-    真实 vLLM-Ascend 栈）三跑 2026-10-31 @1dc1d8c，同路径 token 6/6 位级一致、MATH 路径命中 2880，验收状态
-    complete-pending-review（证据已采集、待审阅，见路径）。其余 profile 停在 C1'
+    真实 vLLM-Ascend 栈）三跑 2026-10-31 @1dc1d8c，同路径 token 6/6 位级一致、MATH 路径命中 2880，任务 38
+    已按单请求范围验收。其余 profile 停在 C1'
   evidence_paths:
   - tests/framework_level/README.md
   - tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
@@ -226,10 +227,11 @@ operators:
       - profile: ascend910-c2-vllm
         level: C2
         basis: vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject
-          token 6/6 位级一致、MATH 路径命中 2880，验收状态 complete-pending-review（证据已采集、待审阅）
+          token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅
         consumer: vllm-ascend
         report: ops/sdpa_math/reports/c2_ascend910.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
         redecide: ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json
     kunlunxin:
       profiles:
@@ -265,13 +267,13 @@ operators:
   directory: embedding
   group: core
   purpose: 稠密 embedding 前向和 dense backward。
-  key_result: 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile
+  key_result: 已在四个厂商平台登记交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile
     ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
   evidence: C2
   evidence_basis: '三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding
     命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM
     EngineCore 消费 aten::embedding 双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend
-    真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅，见路径）。其余
+    真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，任务 38 已按单请求范围验收。其余
     profile 停在 C1'
   evidence_paths:
   - tests/framework_level/README.md
@@ -294,10 +296,11 @@ operators:
       - profile: ascend910-c2-vllm
         level: C2
         basis: vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中
-          97 次、注入前后 token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅）
+          97 次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅
         consumer: vllm-ascend
         report: ops/embedding/reports/c2_ascend910.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
         redecide: ops/embedding/reports/c2_ascend910/acceptance_redecide.json
     kunlunxin:
       profiles:
@@ -671,10 +674,11 @@ operators:
         level: C2
         basis: 真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2
           + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected
-          token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；验收状态 complete-pending-review（证据已采集、待审阅）
+          token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；已按任务 72 验收范围通过审阅
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -718,10 +722,12 @@ operators:
       - profile: ascend910-c2-vllm
         level: C2
         basis: 真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M
-          + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；验收状态 complete-pending-review（证据已采集、待审阅）
+          + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；已按任务 72
+          验收范围通过审阅
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -766,10 +772,11 @@ operators:
         level: C2-routing-boundary
         basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
           token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整
-          C2，证据已采集、待审阅）
+          C2，按路由边界验收）
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -816,10 +823,11 @@ operators:
         level: C2-routing-boundary
         basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
           token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整
-          C2，证据已采集、待审阅）
+          C2，按路由边界验收）
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -867,10 +875,11 @@ operators:
         level: C2-routing-boundary
         basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
           token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整
-          C2，证据已采集、待审阅）
+          C2，按路由边界验收）
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -920,10 +929,11 @@ operators:
         level: C2-routing-boundary
         basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
           token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整
-          C2，证据已采集、待审阅）
+          C2，按路由边界验收）
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -970,10 +980,11 @@ operators:
         level: C2
         basis: 真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M
           + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2
-          hidden_act=silu 未消费）；验收状态 complete-pending-review（证据已采集、待审阅）
+          hidden_act=silu 未消费）；已按任务 72 验收范围通过审阅
         consumer: vllm-ascend
         report: probes/ascend910_dense_p0_report.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
     thead:
       profiles:
       - thead-ppu
@@ -1017,7 +1028,8 @@ operators:
           2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms
           vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供
         report: ops/spmm/reports/ascend910.md
-        status: complete-pending-review
+        status: PASS
+        review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/74#issuecomment-7588854014
     thead:
       profiles:
       - thead-ppu

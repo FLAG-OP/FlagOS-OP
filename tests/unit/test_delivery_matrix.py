@@ -93,10 +93,13 @@ def test_documentation_inventory_distinguishes_installation_candidates():
     text = render_documentation(aggregate(root), root)
     marker = " · [安装候选](../docs/release.md)"
     assert text.count(marker) == sum(len(s["operators"]) for s in spec["profiles"].values())
-    for profile, stack in spec["profiles"].items():
-        for operator in stack["operators"]:
-            family = stack["vendor_names"][0]
-            assert f"({operator}/reports/{family}/{profile}/README.md)" + marker in text
+    from scripts.release_manifest import candidate_manifest
+    entries = candidate_manifest(root)["entries"]
+    for entry in entries:
+        source = entry["source"].removeprefix("ops/").removesuffix("manifest.yaml")
+        assert f"({source}README.md)" + marker in text
+    assert text.count(" · [补充证据]") == sum(len(e["source_records"]) - 1 for e in entries)
+    assert "(linear/reports/ascend/ascend910-c2-vllm/README.md)" + marker + "（ascend910）" in text
 
 
 def test_primary_pr_preferred_and_all_followups_retained():

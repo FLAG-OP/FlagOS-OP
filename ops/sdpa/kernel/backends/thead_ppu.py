@@ -191,6 +191,10 @@ def _mask_grad_path(query, key, value, attn_mask, dropout_p, is_causal,
                     scale, enable_gqa):
     """可微 additive mask: 复用 A1 数学 backward（无递归——被本函数调用时
     autograd 已关闭, 不会再进此分支）。"""
+    if __package__ and __package__.startswith('flagos_op.'):
+        from ..autograd import apply
+        return apply(sdpa_triton, query, key, value, attn_mask, dropout_p,
+                     is_causal, scale, enable_gqa)
     try:  # Package-style import: ops.sdpa.kernel.backends.thead_ppu
         from ...register import _SDPA_A1_Function
     except ImportError:  # Standalone import with OP_DIR on sys.path

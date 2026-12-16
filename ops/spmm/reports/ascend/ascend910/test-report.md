@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910`，实现方式为 index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS; 原生 SparseCsrnpu 无 addmm kernel）。
 
-证据等级 **C1**，审阅状态 **complete-pending-review**。
+证据等级 **C1**，审阅状态 **PASS**。
 
 - **Kernel** ✅ max_err 1.95e-3; 分块 diff 2.38e-7; 8192×64×64 0.48ms / 1.42 GFLOPS（[来源](../../test-report.md#original-report)，定位 平台 3: ascend910（issue #74, 2026-12-08） / kernel）
 - **Op** 反向 dB 对照及计数检查通过，拦截 5 次，稠密 mm 未受影响，保留原生推理异常（[来源](../../test-report.md#original-report)，定位 平台 3 ascend910 / op）

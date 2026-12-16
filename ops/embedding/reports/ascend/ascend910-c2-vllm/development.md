@@ -3,7 +3,7 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
 - **dtype** 真实引擎模型配置 bf16（SmolLM2-135M）；不扩展为全 dtype 算子覆盖。（[来源](../../c2_ascend910.md)，定位 开头环境表中的模型）
 - **shape / 布局** 暂无独立摘要

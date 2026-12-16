@@ -3,9 +3,9 @@
 <!-- profile-report:begin -->
 适用范围为 `ascend910-c2-vllm`，实现方式为 Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten math，未启用 Triton/FlagGems）。
 
-证据等级 **C2**，审阅状态 **complete-pending-review**。
+证据等级 **C2**，审阅状态 **PASS**。
 
-- **端到端** 2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；单请求范围、管理方待审阅。（[来源](../../c2_ascend910.md)，定位 第 2、3、10 节及已知边界）
+- **端到端** 2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；任务 38 已按单请求范围通过审阅。（[来源](../../c2_ascend910.md)，定位 第 2、3、10 节及已知边界）
 - **证据等级** C2
 
 C0 为契约与直调，C1 为最小消费者，C2 为实际引擎消费，routing-boundary 为路由边界证据。仅按本 profile 的既有证据解释，不增加完整训练或双卡要求。

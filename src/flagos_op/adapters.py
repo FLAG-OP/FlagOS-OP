@@ -20,11 +20,32 @@ def make(entry):
         return layer_norm
     if op == "native_layer_norm" and entry["schema"] == "native_layer_norm.out":
         return kernel.native_layer_norm_ppu_direct_out
+    if op == "native_layer_norm":
+        return kernel.native_layer_norm_ppu
+    if op == "matmul":
+        return kernel.matmul_ppu_direct
+    if op == "softmax":
+        return kernel.softmax_ppu_direct
+    if op == "_softmax":
+        if entry["schema"] == "_softmax.out":
+            return kernel._softmax_ppu_direct_out
+        return kernel._softmax_ppu
+    if op == "efficient_attention":
+        return kernel.efficient_attention_forward
+    if op == "sdpa":
+        from .ops.sdpa.kernel.autograd import apply
+
+        def sdpa(query, key, value, attn_mask=None, dropout_p=0.0,
+                 is_causal=False, *, scale=None, enable_gqa=False):
+            return apply(kernel.sdpa_triton, query, key, value, attn_mask,
+                         dropout_p, is_causal, scale, enable_gqa)
+        return sdpa
     if op == "sdpa_math":
         from .ops.sdpa_math.kernel.autograd import apply
         impl, symbol = {
             "torch_level": ("torch", "sdpa_math_torch"),
             "p800_fast_level": ("p800", "sdpa_math_p800_fast"),
+            "triton_level": ("triton", "sdpa_math_triton"),
         }[entry["backend"]]
         fn = getattr(kernel, symbol)
 

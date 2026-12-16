@@ -4,9 +4,11 @@
 aten::matmul（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。
 
 - 实现路径为 分形态 dot/mv/mm/bmm 组合复用厂商 GEMM（双键注册）。
-- 证据等级为 **C2-routing-boundary**，审阅状态为 **complete-pending-review**。
-- 发布状态为 **未列入候选包**。
-- 已验证范围为 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，证据已采集、待审阅）。
+- 证据等级为 **C2-routing-boundary**，审阅状态为 **PASS**。
+- 发布状态为 **候选实测环境 ascend910，尚未批准**。
+- 已验证范围为 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，按路由边界验收）。
+
+[源码验收记录](https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188)仅适用于上述实验范围。安装验收单独记录。
 
 环境入口为 [设备 profile](../../../../../configs/devices/ascend910-c2-vllm.yaml)、[环境锁](../../../../../configs/env/ascend910-c2-vllm.lock.yaml)。
 
