@@ -1,0 +1,54 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: matmul
+family: ascend
+profile: ascend910-c2-vllm
+implementation: 分形态 dot/mv/mm/bmm 组合复用厂商 GEMM（双键注册）
+evidence:
+  profile: ascend910-c2-vllm
+  level: C2-routing-boundary
+  basis: 真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected
+    token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整
+    C2，按路由边界验收）
+  consumer: vllm-ascend
+  report: probes/ascend910_dense_p0_report.md
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/72#issuecomment-7588851188
+source_manifest: ops/matmul/manifest.yaml
+summary:
+  dtype:
+    value: "A1 对原生实测样本 2d/fp16、2d/fp32、broadcast/fp16、broadcast/fp32；覆盖范围限原件列出的配置。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.matmul"
+  accuracy:
+    value: "2d/fp16 max_abs=0.00000、rel=0.00000；2d/fp32 max_abs=0.00000、rel=0.00000；broadcast/fp16 max_abs=0.00000、rel=0.00000；broadcast/fp32 max_abs=0.00000、rel=0.00000。仅该组前向对原生误差，不替代黄金或梯度判据。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.matmul.*.a1_vs_native"
+  performance:
+    value: "2d/fp16 A1 0.0658 / native 0.0653 ms；2d/fp32 A1 0.2109 / native 0.2101 ms；broadcast/fp16 A1 0.0816 / native 0.0249 ms；broadcast/fp32 A1 0.0819 / native 0.0658 ms。历史同步局部样本，归约退化保留，不与引擎计时混算。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_p0_probe.json
+      locator: "items.a1.result.matmul.*.{a1_ms,native_ms}"
+  registration:
+    value: "AutogradPrivateUse1 + PrivateUse1 双键；grad/no_grad 经 Autograd 键，inference_mode 经基键，linear 代表性分发探针与引擎注册清单互证。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/ascend910_dense_p0_report.md
+      locator: "第 4 节分发 key 口径及第 7 节真实引擎注册"
+  framework:
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_c2.json
+      locator: "runs.*.{per_op.matmul,output_match,probe_eval}"
+  e2e:
+    value: "2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成 hits=0，仅路由边界与定向探针，不能宣称模型自然消费。"
+    source:
+      profile: ascend910-c2-vllm
+      path: probes/out/ascend910_dense_c2.json
+      locator: "collected_at, runs.*.per_op.matmul, verdicts"

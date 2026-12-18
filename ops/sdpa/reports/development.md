@@ -1,4 +1,33 @@
-# 算子开发报告: sdpa
+# sdpa · 开发
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>Triton | [thead-ppu](thead/thead-ppu/README.md)<br>flash/efficient 分流委托 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>厂商 efficient attention 委托 | [mlu590](cambricon/mlu590/README.md)<br>TMO / fused overrideable 委托 | — | — |
+| dtype | [ascend910](ascend/ascend910/development.md)<br>历史 kernel 12 shape × fp32/fp16/bf16；仅该历史测试范围 | [thead-ppu](thead/thead-ppu/development.md)<br>历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>历史测试表列出 fp32, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | [mlu590](cambricon/mlu590/development.md)<br>历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入 | — | — |
+| shape / 布局 | [ascend910](ascend/ascend910/development.md)<br>当前实现显式拒绝非方阵 causal 输入，历史直测中的普通尾块不代表该组合受支持 | [thead-ppu](thead/thead-ppu/development.md)<br>非方阵 causal 的无掩码和带掩码路径均走 efficient，包含 GQA 和非对齐 bias | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>当前实现拒绝非方阵 causal，历史复验不据此扩展至该输入 | [mlu590](cambricon/mlu590/development.md)<br>当前实现拒绝非方阵 causal，未把其他设备的非方阵测例计入本环境 | — | — |
+| 注册与分发 | [ascend910](ascend/ascend910/development.md)<br>开发栈 A1 拦截 AutogradPrivateUse1，单独 PrivateUse1 无法覆盖该封装 | [thead-ppu](thead/thead-ppu/development.md)<br>历史本地 A1 用 AutogradCUDA，探针命中 6/7，inference_mode 未命中 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>A1 注册 AutogradCUDA，历史检查已拦截，注册输出与直调一致 | [mlu590](cambricon/mlu590/development.md)<br>A1 注册 AutogradPrivateUse1，拦截后输出与直调逐位一致 | — | — |
+| 前向 / 反向 | [ascend910](ascend/ascend910/development.md)<br>与独立进程原生对照，dq、dk 最大差均为 4.9e-4，dv 为 3.9e-3 | [thead-ppu](thead/thead-ppu/development.md)<br>非方阵 causal 对 CPU 参考的梯度差 dq 1.22e-4、dk 1.26e-4、dv 1.92e-3 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>直调 q/k/v 与可微掩码反向通过，dq、dk、dv 完成梯度对照 | [mlu590](cambricon/mlu590/development.md)<br>历史 A1 梯度误差不超过 6.1e-5 | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>轻量 mini-decoder 对照续写一致率 1.00，验证范围为最小消费者，未验证真实 vLLM | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实 vLLM） | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM） | [mlu590](cambricon/mlu590/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM） | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [mlu590](cambricon/mlu590/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明 | [thead-ppu](thead/thead-ppu/README.md)<br>未声明 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [mlu590](cambricon/mlu590/README.md)<br>未声明 | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>候选实测环境 thead-ppu-c2，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准 | [mlu590](cambricon/mlu590/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子开发报告: sdpa
 
 | 项 | 值 |
 |---|---|
@@ -12,9 +41,9 @@
 
 ---
 
-## 1. 环境配置
+### 1. 环境配置
 
-### 1.1 硬件
+#### 1.1 硬件
 
 | 项 | 值 |
 |---|---|
@@ -22,7 +51,7 @@
 | 显存 | 64GB HBM/卡 |
 | 基线探测时卡位 | AICore 0%（空闲），共享环境绝对值有 ±15µs 级扰动 |
 
-### 1.2 软件栈
+#### 1.2 软件栈
 
 | 组件 | 版本 |
 |---|---|
@@ -35,16 +64,16 @@
 | FlagGems | 5.3.5 |
 | vllm | 0.20.2+empty（空壳，见§7） |
 
-### 1.3 环境特殊性
+#### 1.3 环境特殊性
 
 - 共享 8 卡服务器；bench 数据在 0 卡空闲时段采集
 - `flag_gems.enable()` 会接管 rand 族生成算子，其 rand kernel 在部分
   shape 下 UB 溢出编译失败——**测试输入一律 CPU 生成后搬 NPU**，
   绕开该已知缺陷（误归因教训见§4.3）
 
-## 2. 算子定义
+### 2. 算子定义
 
-### 2.1 语义
+#### 2.1 语义
 
 ```
 out = softmax(Q·Kᵀ·scale + mask_bias) · V
@@ -55,11 +84,11 @@ out = softmax(Q·Kᵀ·scale + mask_bias) · V
   GQA: Hq≠Hkv 时 K/V 按 Hq/Hkv 组广播
 ```
 
-### 2.2 接口签名
+#### 2.2 接口签名
 
 aten: `scaled_dot_product_attention(Tensor query, Tensor key, Tensor value, Tensor? attn_mask=None, float dropout_p=0., bool is_causal=False, *, float? scale=None, bool enable_gqa=False) -> Tensor`（4D）
 
-### 2.3 数值规格
+#### 2.3 数值规格
 
 | 项 | 值 |
 |---|---|
@@ -69,14 +98,14 @@ aten: `scaled_dot_product_attention(Tensor query, Tensor key, Tensor value, Tens
 | 容差 | fp32=1e-5 abs · fp16/bf16=2e-2 abs；extreme（softmax 饱和）用相对 5e-3 |
 | 不支持 | dropout>0（确定性路径）、非 4D、D>512 |
 
-### 2.4 shape 清单原则
+#### 2.4 shape 清单原则
 
 必含非 BLOCK 整倍数序列（100/197/333——FlagOS-OP #15a 漏网教训的
 固化）、D 非 2 幂（80）、GQA、Sq=1 decode 形态、全遮蔽行（NaN 语义）。
 
-## 3. 实现说明
+### 3. 实现说明
 
-### 3.1 路线选择
+#### 3.1 路线选择
 
 宿主是标准 aten 算子 → A1。**但本栈注册点与常规认知不同**:
 仅注册 PrivateUse1 **永远不被命中**——torch_npu 的 C++
@@ -86,7 +115,7 @@ active 但 call count=0，实测证据链见 `probes/debug_reg*.py`）。正确�
 **AutogradPrivateUse1**，且必须用 `autograd.Function` 包装（朴素函数
 注册会破坏 autograd——输出无 grad_fn）。
 
-### 3.2 kernel 设计
+#### 3.2 kernel 设计
 
 flash 风格 online-softmax two-pass（单 kernel）:
 
@@ -100,7 +129,7 @@ flash 风格 online-softmax two-pass（单 kernel）:
 - 固定 BLOCK 64×64（无 autotune，#15b；BM/BN>64 全组合实测 UB
   溢出编译失败）
 
-### 3.3 本栈三条 Triton 硬约束（实测）
+#### 3.3 本栈三条 Triton 硬约束（实测）
 
 1. `tl.dot` 强制 lhs/rhs 同 dtype——P 矩阵须 cast 到 v.dtype，
    dot 的 acc 参数亦不可用（fp32 acc×alpha + fp16 v 不合法）
@@ -108,14 +137,14 @@ flash 风格 online-softmax two-pass（单 kernel）:
 3. `tl.math.exp2` 慢路径（0.51x）——FA2 的 exp2 预折技巧在此栈
    负优化，保持 `tl.exp`
 
-### 3.4 autograd
+#### 3.4 autograd
 
 forward=Triton kernel；backward=标准 SDPA 数学梯度（fp32 ATen 组合，
 与 reference 同层）: dV=PᵀdO · dP=dOVᵀ · dA=P⊙(dP−ΣdP⊙P) ·
 dQ=dA·s·K · dK=dAᵀ·s·Q；GQA 梯度按组求和折叠回 Hkv。
 梯度 vs 原生子进程对照: dq/dk 4.9e-4 · dv 3.9e-3（fp16 容差内）。
 
-### 3.5 平台绑定与防误引（ascend910 专属）
+#### 3.5 平台绑定与防误引（ascend910 专属）
 
 本实现绑定 ascend910。三层防误引机制（均实测，`probes/guard_check.py`）:
 模块元数据（`PLATFORM`/`SUPPORTED_DEVICE_TYPES`，供集成方程序化过滤）·
@@ -125,7 +154,7 @@ dQ=dA·s·K · dK=dAᵀ·s·Q；GQA 梯度按组求和折叠回 Hkv。
 第二平台合并流程见 [MERGE.md](../MERGE.md)——函数名有意不改
 （与 aten 对齐、入口稳定），平台区分在选择层做。
 
-### 3.6 写法粒度变体实验（结论固化）
+#### 3.6 写法粒度变体实验（结论固化）
 
 `script/perf_variants.py` 五变体单项 A/B（数值先验证后测性能）:
 
@@ -137,7 +166,7 @@ dQ=dA·s·K · dK=dAᵀ·s·Q；GQA 梯度按组求和折叠回 Hkv。
 | V1 转置布局加载（消 tl.trans） | 1.00x 无差异 | 不合入（编译期已消化） |
 | V5 dot acc 融合 | 该栈语法不可用（acc 强制同 dtype） | 不合入 |
 
-### 3.7 三级实现状态
+#### 3.7 三级实现状态
 
 | 级别 | 状态 | 说明 |
 |---|---|---|
@@ -145,9 +174,9 @@ dQ=dA·s·K · dK=dAᵀ·s·Q；GQA 梯度按组求和折叠回 Hkv。
 | Triton 级 | ✅ | 主实现（本报告） |
 | 硬件级 | ⬜ | 不开发——原生 CANN 闪电注意力已是该级最优参照，自研无超越空间（性能分册§3） |
 
-## 4. 验证结果
+### 4. 验证结果
 
-### 4.1 结果矩阵
+#### 4.1 结果矩阵
 
 | 层级 | 结果 | 明细 |
 |---|---|---|
@@ -157,7 +186,7 @@ dQ=dA·s·K · dK=dAᵀ·s·Q；GQA 梯度按组求和折叠回 Hkv。
 | 黄金 | ✅ | 265 组（CPU fp32 生成，双向互验）triton 265/265 |
 | 应用层 | ✅ | mini-decoder 消费方双跑: 拦截 28 · logits 1.95e-3 · 贪心续写一致率 1.00（§4.4） |
 
-### 4.2 黄金生成的双向互验
+#### 4.2 黄金生成的双向互验
 
 expected 同时用 sdpa_reference 与 CPU `F.scaled_dot_product_attention`
 (fp32) 计算，分歧超阈值即报错——防"参考恰好也是被测实现"式掩盖。
@@ -165,7 +194,7 @@ expected 同时用 sdpa_reference 与 CPU `F.scaled_dot_product_attention`
 （softmax 饱和下 fp32 累加顺序差异 ~3e-4 属正常，实测**原生实现与
 黄金同为 3.381e-4**，两实现互咬合在 3.8e-6）。
 
-### 4.3 应用层: mini-decoder 消费方双跑（轻量真实计算任务）
+#### 4.3 应用层: mini-decoder 消费方双跑（轻量真实计算任务）
 
 本栈 vllm 空壳，按 softmax-fullstack 先例构建 Python 层消费方:
 Llama 风格 4 层 decoder（GQA 8/2 · causal · LayerNorm · MLP · fp16），
@@ -181,7 +210,7 @@ Llama 风格 4 层 decoder（GQA 8/2 · causal · LayerNorm · MLP · fp16），
 
 入口: `test/framework_level.py`。
 
-### 4.4 开发过程中的三次误归因（记录为方法论）
+#### 4.4 开发过程中的三次误归因（记录为方法论）
 
 1. mask 路径"编译失败" → 实为 flag_gems rand kernel UB 溢出（mask
    构造被接管），SDPA 本体正常——输入改 CPU 生成后消除
@@ -190,7 +219,7 @@ Llama 风格 4 层 decoder（GQA 8/2 · causal · LayerNorm · MLP · fp16），
 3. extreme_fp16 误差 1.4e-1 → dtype 固有（输入量化翻转饱和 softmax
    的 argmax），**原生实现同误差**——该 case 改 fp32-only
 
-## 5. 性能
+### 5. 性能
 
 三方对照（fp16/bf16 各 6 形状，详见[性能分册](performance.md)）:
 
@@ -205,7 +234,7 @@ Llama 风格 4 层 decoder（GQA 8/2 · causal · LayerNorm · MLP · fp16），
 vs FlagGems: **3.3-17.6x 加速**。vs 原生差距的根因分解见性能分册
 （栈 GEMM 效率 ~5.2x × 结构放大 ~2x，纯 matmul 天花板实验实证）。
 
-## 6. 风险与已知边界
+### 6. 风险与已知边界
 
 | # | 项 | 影响 | 缓解 |
 |---|---|---|---|
@@ -219,7 +248,7 @@ vs FlagGems: **3.3-17.6x 加速**。vs 原生差距的根因分解见性能分�
 Sq==Skv 梯度门、reference 改 top-tril；p800/mlu590/ascend 保持显式拒绝
 （ascend 原为静默降级成不遮蔽，已补同款拒绝）。详见 PLATFORM.md §3c-3。
 
-## 7. 结论与路线
+### 7. 结论与路线
 
 Triton 级 SDPA 在 Ascend 910 上交付: 两层验证全绿、黄金 265/265、
 比生态现有 Triton 实现快一个数量级、A1 拦截机制查明了 torch_npu
@@ -240,12 +269,12 @@ Triton 级 SDPA 在 Ascend 910 上交付: 两层验证全绿、黄金 265/265、
 4. **真实 vLLM 补验**: 应用层已以 mini-decoder 双跑收口；待本栈
    有可用推理引擎后平移注入（A1 经 sitecustomize 进子进程）
 
-## 8. 生态位分析: FlagGems / 厂商原生 / KernelGen 的分工
+### 8. 生态位分析: FlagGems / 厂商原生 / KernelGen 的分工
 
 > 开发中反复遇到的"为什么 FlagGems 不直接包装 CANN 原生"之问，
 > 答案沉淀于此，供后来者选路线参考。
 
-### 8.1 "包装厂商原生"的角色已有人承担
+#### 8.1 "包装厂商原生"的角色已有人承担
 
 `F.scaled_dot_product_attention` 在 NPU 上调用的本来就是 CANN 闪电
 注意力——torch_npu 的 C++ aten 注册（PrivateUse1 +
@@ -253,7 +282,7 @@ AutogradPrivateUse1，不 redispatch）即 CANN 库的包装层，本报告性�
 对照中的"原生"就是它。用户侧已在享受厂商原生性能，FlagGems 再包
 一层无增量价值（除非其 Triton 版更快——本机实测反而慢 3.3-17.6x）。
 
-### 8.2 FlagGems 的定位: 跨平台长尾，不是峰值超越
+#### 8.2 FlagGems 的定位: 跨平台长尾，不是峰值超越
 
 FlagGems 是 **Triton 单源库**（`runtime/backend/_<vendor>/` 收源码
 差异，不收厂商二进制），赌的是三件事:
@@ -273,7 +302,7 @@ FlagGems 是 **Triton 单源库**（`runtime/backend/_<vendor>/` 收源码
 不开放处保证有能用的跨平台实现**"的库。峰值性能永远是硬件级/
 厂商库的地盘（本算子硬件级置空的依据，§3.7）。
 
-### 8.3 KernelGen: 把长尾的编写成本也打掉
+#### 8.3 KernelGen: 把长尾的编写成本也打掉
 
 KernelGen 2.0（生成→优化→测试→集成→自动 PR）目的是用 AI 把
 "写长尾 Triton kernel"的成本下降一个量级。效果（KernelGenBench，
@@ -294,7 +323,7 @@ arXiv:2607.27231，210 算子 × 6 芯片）:
 给"AI 生成 + 人工验证"补的闭环件。结论: KernelGen 把"从零写"
 变成"从 70-90% 起步 + 验证收敛"，**验证层短期内不可替代**。
 
-### 8.4.1 子图融合救不了融合算子；截流下发是标准答案（2026-09-22 实测）
+#### 8.4.1 子图融合救不了融合算子；截流下发是标准答案（2026-09-22 实测）
 
 [fusion_vs_dispatch.md](fusion_vs_dispatch.md) 两实验:
 ① torch.compile 子图融合对本 case 无效（SDPA 本身已是融合算子，
@@ -304,7 +333,7 @@ triton-ascend 3.5，compile 路径不可用）
 拿到 98-99% 最优——**"FlagGems 截流下发厂商算子"正是 B 路线 +
 PER_OP 钉选的设计意图**，生态分工见 §8.2。
 
-### 8.4 本地实证（intake_llm/，2026-09-17）
+#### 8.4 本地实证（intake_llm/，2026-09-17）
 
 用本算子做了三方对照实验（同四阶段验证协议）:
 
@@ -318,13 +347,13 @@ PER_OP 钉选的设计意图**，生态分工见 §8.2。
 - 详见 [intake_llm/REPORT.md](../intake_llm/REPORT.md)（本地模拟）与
   [REPORT_KG.md](../intake_llm/REPORT_KG.md)（官方 MCP，含调试方法论记录）
 
-## 9. thead-ppu 移植记录（2026-10-23）
+### 9. thead-ppu 移植记录（2026-10-23）
 
 第四个交付平台：平头哥 PPU-ZW810E（CUDA 兼容层，torch 2.10.0 /
 triton 3.6.0，profile `thead-ppu`）。完整证据链见
 [thead-ppu.md](thead-ppu.md)，绑定结论见 PLATFORM.md §3c。
 
-### 9.1 路线决策（七步执行摘要）
+#### 9.1 路线决策（七步执行摘要）
 
 | 步骤 | 结论 |
 |---|---|
@@ -337,7 +366,7 @@ triton 3.6.0，profile `thead-ppu`）。完整证据链见
 | g. 黄金 | 397/397（worst 7.812e-3 bf16） |
 | h. 性能 | 首版 4.07x 倒挂 → 定位两根因收口 → **1.10x 原生**，基线入库 |
 
-### 9.2 首版性能倒挂的两根因（方法论教训）
+#### 9.2 首版性能倒挂的两根因（方法论教训）
 
 1. **"照抄 p800 全走 efficient"在 PPU 不成立**。TorchDispatchMode 实证
    PPU 原生 `F.sdpa` 内部只调 `_scaled_dot_product_flash_attention`；
@@ -348,7 +377,7 @@ triton 3.6.0，profile `thead-ppu`）。完整证据链见
    面前就是 3-5x。收口：进程级 `_IMPL_CACHE`（栈身份进程内不变），
    对其他平台同样受益。
 
-### 9.3 移植方法论沉淀
+#### 9.3 移植方法论沉淀
 
 - **schema 逐参数实测**，不按别栈经验猜：PPU efficient 无 `enable_gqa`、
   flash 无 `attn_mask`、overrideable 是 privateuse1 专用——三条都与
@@ -359,3 +388,5 @@ triton 3.6.0，profile `thead-ppu`）。完整证据链见
   判 inf 位置一致 + 有限子集相对精度，而不是拿绝对容差判死自家实现。
 - 探针留档 `probes/thead_*.py` + `probes/out/*.json`，复现命令在
   thead-ppu.md §7。
+
+</details>

@@ -1,4 +1,33 @@
-# 算子开发报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
+# sdpa_math · 开发
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken…<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken… | [thead-ppu](thead/thead-ppu/README.md)<br>flash/efficient 分流 O/LSE 加 exact-P 重建<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>历史 C2 使用 torch_level ATen 组合（SDPA_MATH_IMPL=torch）；dev fast 路径独立记录 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800）<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800） | — | — | — |
+| dtype | [ascend910](ascend/ascend910/development.md)<br>fp32 / fp16 / bf16；按本 profile 实现选择原生或组合回退，边界见三方对照与52组直测<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>模型配置 bf16；另有主进程 fp16 math 探针，探针不能替代模型消费。 | [thead-ppu](thead/thead-ppu/development.md)<br>fp32 / fp16 / bf16；按本 profile 实现选择原生或组合回退，边界见三方对照与52组直测<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>历史测试表列出 bf16；具体方向、布局和容差见定位章节，不外推所有输入<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/development.md)<br>独立梯度复核记录为bf16，不外推其他dtype | — | — | — |
+| shape / 布局 | [ascend910](ascend/ascend910/development.md)<br>NPU 直测覆盖 16 种形状，每种 3 个 dtype，另测全遮蔽、哨兵、dropout 和错误路径<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/development.md)<br>尾部直测覆盖 3072、5000、5120、5000×5001 及长度 4096 的浮点掩码<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>C1消费者为4层D128、GQA8/2、FFN256、vocab1024；前向B1/S256、B2/S128，训练B1/S128，生成B1/S96<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/development.md)<br>真实prefill采样 qlen6、heads4、kv_heads2、head_size64、causal；概率形状&#91;1,4,6,6&#93; | — | — | — |
+| 注册与分发 | [ascend910](ascend/ascend910/development.md)<br>开发栈 A1 拦截键为 AutogradPrivateUse1，真实引擎的验证另归独立环境<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>FLAGOS_SDPA_MATH_ATTN=1 指定引擎 attention 补丁，inject显式FLAGOS_A1_IMPL=torch；FlagGe… | [thead-ppu](thead/thead-ppu/development.md)<br>历史首测 AutogradCUDA 命中 6/7，inference_mode 未命中，单 CUDA 键命中 7/7 但有反向警告<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>历史 C2 使用 CUDA 成对 key 和 SDPA_MATH_IMPL=torch；显式 MATH 路径消费。thead_fast_level 不在此… | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>2026-10-01 P800复验使用 AutogradCUDA+CUDA 成对注册，22/22 Op项通过<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/development.md)<br>gems5复测A1厂商O/LSE+exact-P路径，框架harness显式选择impl=p800 | — | — | — |
+| 前向 / 反向 | [ascend910](ascend/ascend910/development.md)<br>NPU 输出与概率消费者的梯度误差分别为 4.3e-7 和 7.5e-8<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/development.md)<br>Op 层含 6 组梯度检查，应用层梯度最大绝对差为 0<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/development.md)<br>P800 fp16 causal GQA 的 dO+dP fused backward 对 native 最大差3.91e-3，另含6组fp64 grad…<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/development.md)<br>bf16对CPU float64 native math，dQ/dK/dV最大绝对差0.007492/0.011343/0.016317；独立梯度样本 | — | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>最小消费者 NPU 双跑，概率图最大绝对差 2.98e-8，全权重梯度最大绝对差 1.75e-10<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；任务 38 已按单请… | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者 8/8，拦截 21 次，开发环境缺 FlagGems，跨层一致性单列缺证<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-10-28 tiny-Llama EngineCore 记录命中 20 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>FlagGems GELU+A1的4层mini-LLM，拦截936次，logits差0.015625，top1=0.99375，8步贪心一致；训练梯度对照通过<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8 | — | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C2 | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>安装候选 ascend910 的补充证据 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 算子开发报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
 
 | 项 | 值 |
 |---|---|
@@ -7,7 +36,7 @@
 | 目标设备 | `ascend910` · `p800-kunlunxin` · `thead-ppu` · `cpu`（参考与梯度兜底） |
 | 日期 / 状态 | 2026-09-30~10-01 / 定稿 / 2026-10-24 thead-ppu |
 
-## 1. 环境配置
+### 1. 环境配置
 
 | 项 | 值 |
 |---|---|
@@ -23,7 +52,7 @@
 不存在 → `scripts/check_env.py --device ascend910` 不可用，环境以本表为准 |
 | 消费方限制 | `F.sdpa` 在 NPU 上被 torch_npu 路由到融合注意力，**命中本算子 0 次**（[probes/native_semantics.py](../probes/native_semantics.py) §5）→ NPU 消费方直调 `torch.ops` |
 
-### 1.1 P800 环境（2026-10-01 复验）
+#### 1.1 P800 环境（2026-10-01 复验）
 
 | 项 | 值 |
 |---|---|
@@ -33,7 +62,7 @@
 | 设备 / A1 key | `cuda:1`（锁定镜像稳定卡）· `AutogradCUDA+CUDA` 成对注册 |
 | 消费方 | FlagOS/FlagGems 栈内，`flag_gems.only_enable(['gelu'])` 启动周边 GELU |
 
-### 1.2 thead-ppu 环境（2026-10-24）
+#### 1.2 thead-ppu 环境（2026-10-24）
 
 | 项 | 值 |
 |---|---|
@@ -44,7 +73,7 @@
 | 消费方 | `F.sdpa(MATH)` 经 composite 拦截到本算子（op 层 intercepts=3822）；无 FlagGems 栈 |
 | 跨层一致性 | `run.py --consistency` 锚定 `ops.sdpa_math` 的 thead 端到端已由 op/framework 层覆盖；全库 `--consistency` 因 A2 锚定依赖 flag_gems 缺证（T1/T2 同根因） |
 
-## 2. 算子定义
+### 2. 算子定义
 
 - **签名**（torch 2.10 实测）:
   `aten::_scaled_dot_product_attention_math(Tensor query, Tensor key, Tensor value, Tensor? attn_mask=None, float dropout_p=0., bool is_causal=False, Tensor? dropout_mask=None, *, float? scale=None, bool enable_gqa=False) -> (Tensor, Tensor)`
@@ -59,7 +88,7 @@
   `Hq/Hkv ∈ {4/4, 8/2, 16/16, 32/8}`，`Sq≠Skv`（6×4、4×6、1×7），
   掩码 `bool4d / float4d / bool2d / bool_b1`，`dropout_p ∈ {0,0.2,0.3,0.5}`。
 
-## 3. 实现说明
+### 3. 实现说明
 
 **路线选择 A1**（[集成指南](../../../docs/integration.md)）: 本算子是
 `CompositeImplicitAutograd`，任意 backend key 的 Python impl 都能覆盖它
@@ -98,7 +127,7 @@ dispatch dump），旧代码零改动。
 - 每次注册持一份 `_impl`（子类绑定），同进程可并存 npu=triton +
   CPU=torch 或 P800=p800 + CPU=torch（gradcheck/F.sdpa 消费方）。
 
-## 4. 验证结果
+### 4. 验证结果
 
 | 层级 | 结果 | 明细 |
 |---|---|---|
@@ -110,7 +139,7 @@ dispatch dump），旧代码零改动。
 | P800 | ☑ PASS | kernel 52/52；黄金 p800 @ cuda:1 175/175（worst 3.906e-3，bf16 容差内）；A1 22/22；FlagGems 应用层 9/9；P800 perf gate FAIL 0 |
 | FlagOS E2E | ☑ PASS | 4 层 mini-LLM + GELU/GQA/熵正则/训练/生成；profile `p800-kunlunxin`（device `cuda:1`，同 §1.1 与 `configs/devices/p800-kunlunxin.yaml`）；A1 拦截 936 次——计数来源 [e2e_flagos_p800-kunlunxin.json](e2e_flagos_p800-kunlunxin.json) 的 `plugin.interceptions`（与 [test-report.md](test-report.md)「A1 拦截 936 次」及 [flaggems5-p800-retest.md](../../../docs/flaggems5-p800-retest.md) 4.2 列一致；本行原记 856——早期实验 [`944b050`](https://github.com/FLAG-OP/FlagOS-OP/commit/944b0500d72ca0c6e73e05c98cdb3b955e3bd752) 的原始 JSON 记 856 次，P800 backward 优化后的复验 [`4671389`](https://github.com/FLAG-OP/FlagOS-OP/commit/4671389931185e247fd480004e5fafb13f9c8f70) 更新为 936 次；原汇总报告未同步，2026-11-11 按后续原始 JSON 将当前汇总改为 936 并保留两轮历史来源（2026-11-12 更正先前「全历史无 856 原始数据」的错误说明），原始测量值未改），logits L∞ 1.56e-2，贪心序列一致 |
 
-## 5. 性能
+### 5. 性能
 
 NPU fp16（`script/bench_perf.py`，speedup = 原生 math / ours，>1 更快）:
 
@@ -127,7 +156,7 @@ CPU fp32 同口径 1.05-1.40x（6 形状全过）。**精度代价**: 零——�
 同走黄金 175/175（自研 worst 3.9e-3 / 原生 1.95e-3，同为 bf16 量化级）。
 详细分析见 [reports/performance.md](performance.md)。
 
-### P800 / Kunlunxin
+#### P800 / Kunlunxin
 
 P800 生产实现为 `kernel/p800_fast_level.py`，A1 成对注册到
 `AutogradCUDA+CUDA`。实现路径：
@@ -166,7 +195,7 @@ GELU 负责周边 MLP，A1 负责目标 private math op，`P` 可选地被熵正
 off/on A/B 为 **1.50x / 1.45x**。详见
 [reports/e2e_flagos_p800-kunlunxin.json](e2e_flagos_p800-kunlunxin.json)。
 
-## 6. 已知问题与风险
+### 6. 已知问题与风险
 
 | # | 描述 | 影响 | 状态 |
 |---|---|---|---|
@@ -179,7 +208,7 @@ off/on A/B 为 **1.50x / 1.45x**。详见
 | 7 | P800 源码级 exact-P Triton 双 pass 会触发 XMLIR pointer-state rewrite 失败；已有 no-P custom schedule 也慢于 vendor efficient | 不能直接复用 Ascend Triton kernel | 生产改走 vendor `O/LSE` + exact-P 组合；后续需等/换 XMLIR lowering |
 | 8 | FlagOS E2E 多步生成 1.09x，低于单算子 1.46-2.21x | 小步长/host 发射占比高，模型 GEMM/MLP 稀释 attention 收益 | 后续可做 KV-cache 专用路径 |
 
-## 7. 结论与后续
+### 7. 结论与后续
 
 对照 [Must 清单](../../../docs/acceptance.md#levels)：必测矩阵 ☑（非整倍数
 shape + 三 dtype + 特殊用例）· 哨兵 ☑ · 黄金 100% ☑ · 三层全绿 ☑ ·
@@ -195,7 +224,7 @@ shape + 三 dtype + 特殊用例）· 哨兵 ☑ · 黄金 100% ☑ · 三层全
    `QK→exp(·-LSE)→P store` 合并为单 kernel，减少 ATen 中间写。
 5. 生成链：为 mini-decoder/KV-cache 场景减少 host 发射与小步长启动开销。
 
-## 附录: 复现命令
+### 附录: 复现命令
 
 ```bash
 cd ops/sdpa_math
@@ -215,3 +244,5 @@ python3 script/e2e_flagos.py --device cuda:1 --dtype bfloat16
 cd ../.. && python3 scripts/perf_run.py --device ascend910 --pattern sdpa_math
 python3 scripts/perf_compare.py --device ascend910
 ```
+
+</details>

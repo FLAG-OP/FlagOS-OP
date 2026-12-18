@@ -106,8 +106,7 @@ LLM 推理的主力 kernel（attention/GEMM）耗时 100µs~10ms，A2 的
 - [ ] 精度/性能 Must 项全部满足（[验收标准](acceptance.md#levels)）
 - [ ] 分发开销: 微算子按[验收定义](acceptance.md#performance)检查
 - [ ] 位置: 算子目录位于 [ops/](../ops/README.md) 并已登记索引
-- [ ] 报告: 交付报告四件套齐备（REPORT + development + test-report
-      + 分册，[样例](../examples/softmax-fullstack/REPORT.md)）
+- [ ] 提交算子公共报告与[分环境资料](../templates/operator/reports/_platform/README.md)，核对横表和来源链接
 - [ ] 交付: 按上表选路径；贡献 FlagGems 时把精度/性能数据附进 PR
 
 ---

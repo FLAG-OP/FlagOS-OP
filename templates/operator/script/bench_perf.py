@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""性能测试（单算子独立版）: 短采样 + 同步 + 带宽换算。
+"""reference 性能自检（单算子独立版）: 短采样 + 同步 + 带宽换算。
+
+本样板固定计时 reference。提交算子时应增加候选实现与 native 的同输入对照。
 
 注意: 多用例回归请挂 common/perf_registry.py 走 perf_run（每用例
 独立子进程，规避分配器污染 known-issues #10）。

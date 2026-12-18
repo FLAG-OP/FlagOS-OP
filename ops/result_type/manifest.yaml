@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: result_type
+directory: result_type
+group: allocation-metadata
+purpose: 计算两个输入的 PyTorch dtype 提升结果。
+route: experimental · torch
+key_result: 纯元数据函数；按设计不可 A1 注册。
+evidence: C0
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

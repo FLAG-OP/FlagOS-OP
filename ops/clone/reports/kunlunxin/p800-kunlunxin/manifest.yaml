@@ -1,0 +1,72 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: clone
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: Triton；bf16/fp16/fp32 同 dtype 拷贝正常；无额外兜底。
+evidence:
+  profile: p800-kunlunxin
+  level: C1
+  basis: framework_level 基线/注入双跑，应用式前向消费 clone 并对拍
+source_manifest: ops/clone/manifest.yaml
+summary:
+  dtype:
+    value: "当前kernel定义bf16/fp16/fp32；仅说明代码输入范围，逐dtype实测值仍按P800原始报告"
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/test/kernel_level.py
+      locator: "run(profile) 的 dtype 枚举；设备来自 profile.torch_device"
+  shape:
+    value: "当前测试定义(64,1024)、(1,14336)、(8,5000)、(128,5120)、(7,4097)，另有转置、切片、expand和channels_last；P800历史表仅记PASS"
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/test/kernel_level.py
+      locator: "run(profile) 的 shape/view/stride 用例定义"
+  registration:
+    value: '`AutogradCUDA`（兼容 `CUDA`；profile `dispatch_key=CUDA`）'
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/PLATFORM.md
+      locator: 3. p800-kunlunxin 绑定 / A1 拦截 key
+  kernel:
+    value: PASS
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / kernel 层
+  op:
+    value: PASS；拦截 6 次
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 框架层
+  framework:
+    value: PASS（等价 torch API 子进程）
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 应用层
+  golden:
+    value: 48/48，0 fail
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 黄金
+  e2e:
+    value: 最小消费者范围。PASS（等价 torch API 子进程）
+    source:
+      profile: p800-kunlunxin
+      path: ops/clone/reports/test-report.md
+      locator: 7. P800（p800-kunlunxin）复验（2026-10-26） / 应用层；非真实引擎
+  performance:
+    value: 历史基线；ops.clone.reference=0.245149 ms（2026-10-26T03:22:16.411811+00:00）；ops.clone.torch=0.245071
+      ms（2026-10-26T03:22:10.689038+00:00）；ops.clone.triton=0.478147 ms（2026-10-26T03:22:04.946941+00:00）；各
+      case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: p800-kunlunxin
+      path: perf/baselines/p800-kunlunxin.json
+      locator: cases.ops.clone.reference, cases.ops.clone.torch, cases.ops.clone.triton
+implementation_source:
+  profile: p800-kunlunxin
+  path: ops/clone/PLATFORM.md
+  locator: 3. p800-kunlunxin 绑定 / 实现路径与绑定结论

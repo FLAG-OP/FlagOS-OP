@@ -1,0 +1,83 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa_math
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800）
+implementation_source:
+  profile: p800-kunlunxin
+  path: ops/sdpa_math/reports/test-report.md
+  locator: 2026-10-01 P800 复验 / p800_fast_level direct 与 fused backward
+evidence:
+  profile: p800-kunlunxin
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + 输出对拍
+source_manifest: ops/sdpa_math/manifest.yaml
+summary:
+  registration:
+    value: "2026-10-01 P800复验使用 AutogradCUDA+CUDA 成对注册，22/22 Op项通过"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: "2026-10-01 P800复验 / A1"
+  backward:
+    value: "P800 fp16 causal GQA 的 dO+dP fused backward 对 native 最大差3.91e-3，另含6组fp64 gradcheck"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: "3.3 框架层与2026-10-01 P800复验"
+  shape:
+    value: "C1消费者为4层D128、GQA8/2、FFN256、vocab1024；前向B1/S256、B2/S128，训练B1/S128，生成B1/S96"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/e2e_flagos_p800-kunlunxin.json
+      locator: "native.model, performance"
+  e2e:
+    value: "FlagGems GELU+A1的4层mini-LLM，拦截936次，logits差0.015625，top1=0.99375，8步贪心一致；训练梯度对照通过"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: "2026-10-02 FlagOS 端到端复验（p800-kunlunxin · C1 mini consumer）"
+  dtype:
+    value: 历史测试表列出 bf16；具体方向、布局和容差见定位章节，不外推所有输入
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 2026-10-02 FlagOS 端到端复验（p800-kunlunxin · C1 mini consumer） / 精度结果
+  performance:
+    value: 历史基线；ops.sdpa_math.native=1.03468 ms（2026-10-01T13:19:04.750914+00:00）；ops.sdpa_math.p800=0.484812
+      ms（2026-10-01T13:18:55.320243+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: p800-kunlunxin
+      path: perf/baselines/p800-kunlunxin.json
+      locator: cases.ops.sdpa_math.native, cases.ops.sdpa_math.p800
+  kernel:
+    value: PASS：52 组（16 shape × 3 dtype + 全遮蔽/哨兵/dropout/错误路径）×4 profile
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 明确含 p800-kunlunxin 的 kernel 层 结果行
+  op:
+    value: PASS：22 项（四模式拦截 · 注册=直调逐位 · P800 fused backward · gradcheck · F.sdpa(MATH)）
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 明确含 p800-kunlunxin 的 框架层 结果行
+  framework:
+    value: PASS：8-9 项（mini-decoder + 概率图消费者双跑）
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 明确含 p800-kunlunxin 的 应用层 结果行
+  golden:
+    value: 175/175，worst abs=3.906e-3（bf16）；fp32/mask/dropout 回退
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 3.1 三方对照 / P800 fast（cuda:1）
+  accuracy:
+    value: 175/175，worst abs=3.906e-3（bf16）；fp32/mask/dropout 回退
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa_math/reports/test-report.md
+      locator: 3.1 三方对照 / P800 fast（cuda:1）

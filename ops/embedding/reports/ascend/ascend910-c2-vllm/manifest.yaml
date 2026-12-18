@@ -1,0 +1,54 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: ascend
+profile: ascend910-c2-vllm
+implementation: C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径
+evidence:
+  profile: ascend910-c2-vllm
+  level: C2
+  basis: vLLM-Ascend 真实 EngineCore 双跑 2026-10-31 @1dc1d8c，aten::embedding 前向命中 97
+    次、注入前后 token 逐位一致，已按任务 38 验收范围通过审阅
+  consumer: vllm-ascend
+  report: ops/embedding/reports/c2_ascend910.md
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
+  redecide: ops/embedding/reports/c2_ascend910/acceptance_redecide.json
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  dtype:
+    value: "真实引擎模型配置 bf16（SmolLM2-135M）；不扩展为全 dtype 算子覆盖。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "开头环境表中的模型"
+  registration:
+    value: "C2 采用 PrivateUse1 推理基键；AutogradPrivateUse1 被 vllm_ascend 预先注册而发生冲突，未用该键完成本引擎试验。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "第 1 节控制参数及第 4 节 dispatch key 选择"
+  framework:
+    value: "EngineCore总97次，init1 + correctness48 + warmup8 + measured40，主进程0，outside_windows=0；最小单请求范围。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "第 3 节调用计数与阶段归因"
+  accuracy:
+    value: "6条prompt各8生成token逐位一致；93个可比prompt token logprob最大差和均差均0。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "第 2 节双跑结果"
+  performance:
+    value: "生成墙钟中位数 baseline0.2271s/inject0.2143s，比0.9436；warmup1+repeats5。模型级同链门禁，不能视为算子加速比。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "第 5 节性能门禁"
+  e2e:
+    value: "2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；任务 38 已按单请求范围通过审阅。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/embedding/reports/c2_ascend910.md
+      locator: "第 2、3、9 节及已知边界"

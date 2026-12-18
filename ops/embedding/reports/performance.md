@@ -1,6 +1,32 @@
-# 性能报告: embedding
+# embedding · 性能
 
-## 1. 配置
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>CANN index_select 行采集委托；Triton gather 为开发探针路径<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>C2 引擎前向调用原生 index_select，独立于 Triton gather 探针路径 | [thead-ppu](thead/thead-ppu/README.md)<br>原生 index_select 与 embedding_backward 委托<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>原生 index_select 与 embedding_backward 委托 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>原生 row-gather 与反向补偿<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>原生 row-gather 与反向补偿 | [cambricon](cambricon/cambricon/README.md)<br>原生 index_select 与 embedding_backward 委托 | — | — |
+| 性能 | [ascend910](ascend/ascend910/performance.md)<br>fp16 small_1k_d128：ours 0.0813 ms，native 0.0805 ms；含完成守卫，非全形状提速声明<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/performance.md)<br>生成墙钟中位数 baseline0.2271s/inject0.2143s，比0.9436；warmup1+repeats5。模型级同链门禁，不能视为算子… | [thead-ppu](thead/thead-ppu/performance.md)<br>fp16 small_1k_d128：ours 0.0286 ms，native 0.0239 ms；含完成守卫，非全形状提速声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/performance.md)<br>历史双跑全流程 elapsed_s baseline 40.778 / injected 41.277；包括引擎初始化，缺重复采样，不作为算子延迟或加速比。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/performance.md)<br>fp16 small_1k_d128：ours 0.068 ms，native 0.0358 ms；含完成守卫，非全形状提速声明<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/performance.md)<br>共享vLLM双跑 baseline22.9891秒、注入26.5759秒；两算子联合注入，不能归因为embedding单算子性能 | [cambricon](cambricon/cambricon/performance.md)<br>fp16 small_1k_d128：ours 0.0681 ms，native 0.0445 ms；含完成守卫，非全形状提速声明 | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>2026-09-30 历史 nn.Embedding+TokenMLP 最小消费者，logits diff=0、top1=1.0、续写一致率1.0；无本环…<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-10-31真实引擎双跑，correctness48/measured40次消费，6/6 prompt token一致；任务 38 已按单请求范围… | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者范围。✅ 拦截 8 次；logits diff=0.000e+00；greedy 1.00；两级梯度 diff=0（flag_gems 缺证,…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-10-28 tiny-Llama EngineCore 记录命中 10 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>nn.Embedding+MLP 最小消费者基线/注入对照，logits与梯度差0，贪心一致率1.00；不含本栈真实引擎<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19 | [cambricon](cambricon/cambricon/e2e.md)<br>历史mini-decoder最小消费者，注入8次，logits与两级梯度diff=0，greedy=1.00；非真实引擎，未证明当前安装候选栈 | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C2 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>安装候选 ascend910 的补充证据 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | [cambricon](cambricon/cambricon/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 性能报告: embedding
+
+### 1. 配置
 
 | 项 | 值 |
 |---|---|
@@ -12,9 +38,9 @@
 | perf gate | `scripts/perf_run.py` / `scripts/perf_compare.py` |
 | dispatch benchmark | `script/bench_dispatch.py` |
 
-## 2. 结果
+### 2. 结果
 
-### Forward
+#### Forward
 
 | shape | ours | native embedding | Triton gather | ours/native |
 |---|---:|---:|---:|---:|
@@ -24,7 +50,7 @@
 | 16k×D512 | 0.0616ms | 0.0548ms | 8.7184ms | 0.889x |
 | vocab128k 16k×D128 | 0.0514ms | 0.0515ms | 2.2458ms | 1.001x |
 
-### Backward
+#### Backward
 
 16k indices × D128：
 
@@ -33,7 +59,7 @@
 | dense | 1.3306ms | 1.2993ms |
 | inverse-frequency | 1.9562ms | XPU native 不支持 |
 
-### 仓库 perf gate
+#### 仓库 perf gate
 
 注册用例：
 
@@ -55,7 +81,7 @@ ops.embedding.native.forward
 FAIL 0 · WARN 0 · NEW 0
 ```
 
-### A1 dispatch overhead（P800）
+#### A1 dispatch overhead（P800）
 
 `aten::embedding` native、direct backend、A1 注册路径分别在独立子进程测量，
 每次调用均读取一个输出元素强制完成。原始数据见
@@ -75,13 +101,13 @@ FAIL 0 · WARN 0 · NEW 0
 > `script/bench_dispatch.py`。修复与 MLU 实测见
 > [cambricon.md](cambricon.md) §7。
 
-## 3. cambricon（MLU590）
+### 3. cambricon（MLU590）
 
 数据：[perf_fp16_cambricon.json](perf_fp16_cambricon.json)、
 [dispatch_cambricon.json](dispatch_cambricon.json)（warmup=20，iters=100，
 每次读回一个输出元素强制完成；speedup = native/ours，**>1 表示 ours 更快**）。
 
-### Forward（fp16）
+#### Forward（fp16）
 
 | shape | ours | native | Triton gather | ours/native |
 |---|---:|---:|---:|---:|
@@ -91,14 +117,14 @@ FAIL 0 · WARN 0 · NEW 0
 | 16k×D512 | 0.0550ms | 0.0617ms | 10.5459ms | **1.123x** |
 | vocab128k 16k×D128 | 0.0525ms | 0.0404ms | 2.3306ms | 0.769x |
 
-### Backward（16k×D128，fp16）
+#### Backward（16k×D128，fp16）
 
 | mode | ours | native | ours/native |
 |---|---:|---:|---:|
 | dense | 0.2651ms | 0.2497ms | 0.942x |
 | scale_grad_by_freq | 0.2944ms | 0.2796ms | 0.950x |
 
-### 仓库 perf gate
+#### 仓库 perf gate
 
 ```text
 ops.embedding.cambricon.forward   0.060ms · 142.8 GB/s
@@ -108,7 +134,7 @@ FAIL 0 · WARN 0 · NEW 0
 
 `perf/baselines/cambricon.json` 共 33 条 case（新增本算子 2 条）。
 
-### A1 dispatch overhead（MLU，修复后）
+#### A1 dispatch overhead（MLU，修复后）
 
 | mode | median | p20 | p80 |
 |---|---:|---:|---:|
@@ -121,7 +147,7 @@ A1 − native = 0.059 / 0.060 / 0.061ms，结论稳定。MLU 上 A1 比 native �
 约 1.3 倍（0.045→0.104ms），主要来自 `F.embedding` 的 Python 归一化 +
 `autograd.Function` 往返；P800 侧同口径数字待复测。
 
-## 4. 分析
+### 4. 分析
 
 P800：
 
@@ -130,7 +156,7 @@ P800：
 3. Triton gather 正确但慢约 3.5-102x，不作为生产实现；
 4. inverse-frequency fallback 填补 XPU native 缺口，而不是更快路径。
 
-### FLAG-OP/gatherFIX 对照
+#### FLAG-OP/gatherFIX 对照
 
 [FLAG-OP/gatherFIX](https://github.com/FLAG-OP/gatherFIX) 修复的是
 Ascend `torch.gather` 非连续 index 的正确性。为确认它与 embedding
@@ -178,13 +204,13 @@ MLU_VISIBLE_DEVICES=7 python3 script/bench_dispatch.py --device mlu:0 \
   --json-out reports/dispatch_cambricon.json
 ```
 
-## 5. thead-ppu（PPU ZW810E）
+### 5. thead-ppu（PPU ZW810E）
 
 数据：[perf_fp16_thead-ppu.json](perf_fp16_thead-ppu.json)、
 [dispatch_thead-ppu.json](dispatch_thead-ppu.json)（warmup=5，iters=20，
 每次读回一个输出元素强制完成；speedup = native/ours，**>1 表示 ours 更快**）。
 
-### Forward（fp16）
+#### Forward（fp16）
 
 | shape | ours | native | ours/native |
 |---|---:|---:|---:|
@@ -194,14 +220,14 @@ MLU_VISIBLE_DEVICES=7 python3 script/bench_dispatch.py --device mlu:0 \
 | 16k×D512 | 0.0359ms | 0.0307ms | 0.855x |
 | vocab128k 16k×D128 | 0.0360ms | 0.0275ms | 0.764x |
 
-### Backward（16k×D128，fp16）
+#### Backward（16k×D128，fp16）
 
 | mode | ours | native | ours/native |
 |---|---:|---:|---:|
 | dense | 0.1669ms | 0.1597ms | 0.957x |
 | scale_grad_by_freq | 0.1842ms | 0.1771ms | 0.962x |
 
-### 仓库 perf gate
+#### 仓库 perf gate
 
 ```text
 ops.embedding.thead-ppu.forward   0.033ms · 254.97 GB/s
@@ -209,7 +235,7 @@ ops.embedding.native.forward      0.030ms · 286.90 GB/s
 perf_compare: FAIL 0 · WARN 0（基线 thead-ppu.json 共 6 条, 含 T1 sdpa 4 条）
 ```
 
-### A1 dispatch overhead（独立子进程）
+#### A1 dispatch overhead（独立子进程）
 
 | mode | median | p20 | p80 |
 |---|---:|---:|---:|
@@ -242,3 +268,5 @@ python3 scripts/perf_compare.py --device thead-ppu
 python3 script/bench_dispatch.py --device cuda:6 \
   --json-out reports/dispatch_thead-ppu.json
 ```
+
+</details>

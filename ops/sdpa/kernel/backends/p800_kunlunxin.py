@@ -159,6 +159,10 @@ def _mask_grad_path(query, key, value, attn_mask, dropout_p, is_causal,
     called from that Function itself, autograd is disabled and this path is
     not selected (so there is no recursion).
     """
+    if __package__ and __package__.startswith('flagos_op.'):
+        from ..autograd import apply
+        return apply(sdpa_triton, query, key, value, attn_mask, dropout_p,
+                     is_causal, scale, enable_gqa)
     try:  # Package-style import: ops.sdpa.kernel.backends.p800_kunlunxin
         from ...register import _SDPA_A1_Function
     except ImportError:  # Standalone import with OP_DIR on sys.path

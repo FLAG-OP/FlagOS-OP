@@ -1,0 +1,74 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: embedding
+family: kunlunxin
+profile: p800-kunlunxin-gems5
+implementation: 原生 row-gather 与反向补偿
+evidence:
+  profile: p800-kunlunxin-gems5
+  level: C2
+  basis: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19
+  consumer: vllm
+  report: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+source_manifest: ops/embedding/manifest.yaml
+summary:
+  dtype:
+    value: "本栈复测FP32/FP16/BF16前向20项、反向6项误差0"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  kernel:
+    value: "本栈20前向+6反向，误差0"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  op:
+    value: "本栈A1拦截5次，hooked=direct逐位，dense/scale_freq梯度差0"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  golden:
+    value: "本栈174/174，worst=0"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  accuracy:
+    value: "本栈三dtype前反向与黄金逐位对齐"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  registration:
+    value: "本栈A1 aten拦截AutogradCUDA+厂商index_select委托"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  backward:
+    value: "本栈6反向，dense/scale_freq梯度差0"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: docs/flaggems5-p800-retest.md
+      locator: "第1节生产路径、第2.1节三层测试及2.2节黄金精度的5.0结果"
+  framework:
+    value: "random-qwen3-tiny 真实vLLM双跑，embedding命中19，生成输出一致"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "counts.embedding, output_match, model"
+  performance:
+    value: "共享vLLM双跑 baseline22.9891秒、注入26.5759秒；两算子联合注入，不能归因为embedding单算子性能"
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "latency_s, counts"
+  e2e:
+    value: 真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，embedding 命中 19
+    source:
+      profile: p800-kunlunxin-gems5
+      path: tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+      locator: "engine, model, counts, sdpa.calls, output_match"

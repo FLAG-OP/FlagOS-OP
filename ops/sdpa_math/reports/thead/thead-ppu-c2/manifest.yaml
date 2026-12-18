@@ -1,0 +1,49 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa_math
+family: thead
+profile: thead-ppu-c2
+implementation: 历史 C2 使用 torch_level ATen 组合（SDPA_MATH_IMPL=torch）；dev fast 路径独立记录
+evidence:
+  profile: thead-ppu-c2
+  level: C2
+  basis: 真实 vLLM EngineCore 双跑 2026-10-28，token 与 MATH 基线一致（hits=20）
+  consumer: vllm-enginecore
+  status: PASS
+  report: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+source_manifest: ops/sdpa_math/manifest.yaml
+summary:
+  registration:
+    value: "历史 C2 使用 CUDA 成对 key 和 SDPA_MATH_IMPL=torch；显式 MATH 路径消费。thead_fast_level 不在此原件的后端验证范围。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/sdpa_math/reports/thead-ppu-c2.md
+      locator: "第 2 节路径判定和第 5 节备注，CUDA 成对 key / SDPA_MATH_IMPL=torch"
+  framework:
+    value: "真实 vLLM EngineCore 消费 aten::_scaled_dot_product_attention_math，记录 20 次；双方显式固定 MATH 路径，默认 flash 路由不涵盖。原件未拆分生成窗计数。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+  accuracy:
+    value: "固定 prompt_ids=[1,5,6,7]、seed=20260823，8个生成 token 逐位一致；局部浮点误差未记录。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+  performance:
+    value: "历史双跑全流程 elapsed_s baseline 54.506 / injected 53.405；包括引擎初始化，缺重复采样，不作为算子延迟或加速比。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline.elapsed_s, injected.elapsed_s"
+  e2e:
+    value: "2026-10-28 tiny-Llama EngineCore 记录命中 20 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/sdpa_math/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "baseline, injected.aten_hits, assertions, explicit_path"
+implementation_source:
+  profile: thead-ppu-c2
+  path: ops/sdpa_math/reports/thead-ppu-c2.md
+  locator: "第 5 节备注，SDPA_MATH_IMPL=torch"

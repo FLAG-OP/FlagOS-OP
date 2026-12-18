@@ -1,10 +1,39 @@
-# 开发报告: matmul（issue #55, 2026-11-25/26）
+# matmul · 开发
 
-## 1. 语义定义
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>分形态 dot/mv/mm/bmm 组合复用厂商 GEMM（双键注册） | [thead-ppu](thead/thead-ppu/README.md)<br>native 委托（分形态组合反向）<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>native 委托（分形态组合反向） | — | — | — | — |
+| dtype | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>A1 对原生实测样本 2d/fp16、2d/fp32、broadcast/fp16、broadcast/fp32；覆盖范围限原件列出的配置。 | [thead-ppu](thead/thead-ppu/development.md)<br>实测覆盖fp32 / fp16 / bf16；本记录仅为thead-ppu开发栈<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | — | — | — | — |
+| shape / 布局 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/development.md)<br>测试覆盖5000/5120/4097/1023/3072尾块尺寸及单行、空等边界用例；支持或报错语义按测试记录<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | — | — | — | — |
+| 注册与分发 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>AutogradPrivateUse1 + PrivateUse1 双键；grad/no_grad 经 Autograd 键，inference_mode… | [thead-ppu](thead/thead-ppu/development.md)<br>AutogradCUDA；op层命中7次，inference_mode命中0，本C1记录不借用C2基键路径<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>历史 A1 使用 CUDA 设备键直调，注册成功与生成阶段命中分别核对 | — | — | — | — |
+| 前向 / 反向 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/development.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/development.md)<br>前向及分形态组合反向通过；(2,3,4)@(4,)、(4,)@(2,4,5)、(3,4)@(2,4,5) 对照CPU autograd，梯度最大误差4.7…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/development.md)<br>暂无独立摘要 | — | — | — | — |
+| 端到端 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 10，GPT-2 生成 0 / engine总 10。生成… | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1最小消费者。bf16 mini-attention（QK^T/AV）基线/注入 out_diff=0，continuation_match=True；…<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-12-01 复测仅确认路由边界。两模型的 worker 和生成阶段均为零命中，独立定向探针逐位相等 | — | — | — | — |
+| 证据等级 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2-routing-boundary | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2-routing-boundary | — | — | — | — |
+| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | — | — | — | — |
+| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>候选实测环境 ascend910，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | — | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 开发报告: matmul（issue #55, 2026-11-25/26）
+
+### 1. 语义定义
 通用矩阵乘（台账 41,595 次/285 模型; 公共骨架, PPU 首交付）。参考实现 `reference.py`（fp32 内部精度 + cast 回,
 docs/acceptance.md 参考实现约定）; 判卷口径见 accuracy.md。
 
-## 2. 实现选型
+### 2. 实现选型
 原生委托（分形态组合反向: 2D/ND/广播/1D 全覆盖）。选型依据（真机探针 probes/thead_dense_p0_probe.py, 卡6）:
 - 原生可用性与精度取证 → 复用/自研裁定;
 - redispatch 键口径: **后端键 CUDA** 与直调逐位一致;
@@ -12,22 +41,24 @@ docs/acceptance.md 参考实现约定）; 判卷口径见 accuracy.md。
 - 注册键口径: **AutogradCUDA**（CUDA 基键注册会覆盖该栈 autocast 粘合并
   致同键 redispatch 重入——RecursionError 实证）。
 
-## 3. dispatch 证据链
+### 3. dispatch 证据链
 注册 `aten::matmul@AutogradCUDA`; op 层拦截/回退/反向三段验证全绿
 （intercepted_calls 见 test-report.md）。
 
-## 4. 测试设计
+### 4. 测试设计
 三层覆盖要点: 非 BLOCK 整倍数维度（3072/5000/5120/4097/1023, #15a 教训）、
 三 dtype、哨兵（确定性 + 输入敏感）、边界输入、反向对拍（vs fp32/CPU 参考）。
 
-## 5. 黄金与精度
+### 5. 黄金与精度
 CPU 权威黄金（seed 可复现 + sha256 索引）; 官方 CPU ATen 语义对拍内建于
 gen_golden; 真机校验结果见 accuracy.md。
 
-## 6. 性能
+### 6. 性能
 短采样 + synchronize 口径; native/direct/reference 三方对照,
 数字见 performance.md（可由 script/bench_perf.py 复现）。
 
-## 7. 交付物
+### 7. 交付物
 README / REPORT / PLATFORM / MERGE / reports 四件套 / goldendata（spec+README,
 data 不入库）/ script 三件套 / test 三层 / example 一键 / probes 取证。
+
+</details>

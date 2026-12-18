@@ -1,0 +1,45 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: linear
+family: thead
+profile: thead-ppu-c2
+implementation: native 委托（AutogradCUDA + CUDA redispatch）
+evidence:
+  profile: thead-ppu-c2
+  level: C2
+  basis: 真实 vLLM EngineCore 在 thead-ppu-c2 上经 CUDA 基键注入，2026-11-28 初测、2026-12-01 复测，双模型 token 逐位一致。tiny-Llama 生成阶段 153 次、worker 总计 171 次，tiny-GPT-2 生成阶段 153 次、worker 总计 171 次
+  consumer: vllm-enginecore
+  status: PASS
+  report: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+source_manifest: ops/linear/manifest.yaml
+summary:
+  registration:
+    value: "历史 C2 在 CUDA 基键注入 aten::linear；EngineCore 中实际命中。安装包注册键和计数另需回收实机报告。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, engine_worker_hits, output_match, tokens_*; hit_attribution.by_pid"
+  framework:
+    value: "真实 vLLM EngineCore 生成窗消费；tiny-Llama 153 次、tiny-GPT-2 153 次；零命中的模型仅提供路由边界。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, engine_worker_hits, output_match, tokens_*; hit_attribution.by_pid"
+  accuracy:
+    value: "tiny-Llama 和 tiny-GPT-2 双跑各两条、每条16个生成 token 逐位一致；未提供局部浮点最大误差。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, engine_worker_hits, output_match, tokens_*; hit_attribution.by_pid"
+  performance:
+    value: "引擎生成观测 tiny-Llama baseline 0.2717s / injected 0.3377s，tiny-GPT-2 0.2717s / 0.4448s；无重复采样统计，不能推断算子加速比。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.latency_s"
+  e2e:
+    value: "2026-12-01 双模型 token 逐位一致；tiny-Llama 生成窗 153 / worker总 171 次，tiny-GPT-2 生成窗 153 / worker总 171 次。"
+    source:
+      profile: thead-ppu-c2
+      path: ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+      locator: "models.*.generation_window_hits, engine_worker_hits, output_match, tokens_*; hit_attribution.by_pid"

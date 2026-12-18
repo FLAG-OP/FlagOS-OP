@@ -1,0 +1,86 @@
+schema: 1
+operator: native_layer_norm
+family: kunlunxin
+profile: p800-kunlunxin-gems5
+implementation: P800 native 委托与组合实现
+evidence:
+  profile: p800-kunlunxin-gems5
+  level: C1
+  status: PASS
+  basis: 'PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0
+    环境。安装候选另在 #88 验证。'
+  report: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/pull/68
+source_manifest: ops/native_layer_norm/manifest.yaml
+summary:
+  dtype:
+    value: FP16、BF16、FP32。来源日志使用 p800-kunlunxin 别名，环境锁对应 p800-kunlunxin-gems5。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'
+  shape:
+    value: 覆盖范围限已归档三层样例和黄金数据；维度、布局及边界见 P800 报告。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'
+  registration:
+    value: '源码样例使用 AutogradCUDA，实际拦截见日志；安装候选的注册与命中另由 #88 真机验证。'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'
+  backward:
+    value: 适用梯度和输出最大差异见 framework 原始记录；证据仅覆盖记录中的样例。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  kernel:
+    value: '{''ok'': True, ''max_err'': 0.0004882812, ''sentinel'': ''deterministic+sensitive'',
+      ''latency_ms'': 0.0568, ''native_latency_ms'': 0.0564, ''GBps'': 1181.67}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  op:
+    value: '{''ok'': True, ''registered'': ''aten::native_layer_norm@AutogradCUDA'',
+      ''intercepted_calls'': 4, ''public_layer_norm_hits'': 1, ''inference_mode_note'':
+      ''inference_mode 命中 0（known-issues #19.3 边界）''}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  framework:
+    value: '{''ok'': True, ''consumer'': ''pre-LN block (LN+Linear+GELU+Linear, bf16)'',
+      ''logits_diff'': 0.0, ''greedy_match'': True, ''grad_max_diff'': 0.0, ''native_layer_norm_calls'':
+      8}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  golden:
+    value: '[native_layer_norm:native@cuda:1] 24 / 24 PASS, worst=4.883e-04'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'
+  accuracy:
+    value: '[native_layer_norm:native@cuda:1] 24 / 24 PASS, worst=4.883e-04'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'
+  e2e:
+    value: C1 小模型样例，输出与适用梯度对照通过。未验证真实引擎 C2。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  performance:
+    value: 性能数据为已归档调用延迟，不外推全部形状；详见 P800 逐条记录。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/native_layer_norm/reports/test-report.md
+      locator: 'P800（PR #68）'

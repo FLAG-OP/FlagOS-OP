@@ -1,0 +1,83 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: _local_scalar_dense
+family: cambricon
+profile: cambricon
+implementation: A1 · torch
+evidence:
+  profile: cambricon
+  level: C1
+  basis: framework_level 基线/注入双跑，应用式前向消费 _local_scalar_dense 并对拍
+source_manifest: ops/_local_scalar_dense/manifest.yaml
+summary:
+  registration:
+    value: '`AutogradPrivateUse1`（兼容 `PrivateUse1`）'
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/PLATFORM.md
+      locator: 2. cambricon（MLU590）绑定 / A1 拦截 key
+  kernel:
+    value: PASS（12 项）
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / kernel 层
+  op:
+    value: aten::_local_scalar_dense@PrivateUse1（拦截 1 次）
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 框架层（注册/拦截）
+  framework:
+    value: PASS
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 应用层
+  golden:
+    value: 36/36
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 黄金
+  e2e:
+    value: 最小消费者范围。PASS
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 应用层；非真实引擎
+  accuracy:
+    value: 判定：标量值相等 + Python 类型 + 多元素报错。覆盖：6 dtype × {0-dim, 1 元素} + 多元素报错。
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reports/test-report.md
+      locator: 历史 cambricon 环境及测试范围（P800 复验之前） / 3. 精度、正确性或元数据结果
+  performance:
+    value: 历史基线；ops._local_scalar_dense.reference=0.00663 ms（2026-09-23T04:12:33.931693+00:00）；ops._local_scalar_dense.torch=0.038739
+      ms（2026-09-23T04:12:09.003898+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: cambricon
+      path: perf/baselines/cambricon.json
+      locator: cases.ops._local_scalar_dense.reference, cases.ops._local_scalar_dense.torch
+  shape:
+    value: "测试定义覆盖0维与shape=(1,)单元素张量，shape=(4,)应报错；host标量输出无tensor布局"
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/test/kernel_level.py
+      locator: "run(profile) 的输入构造与元数据断言（测试定义，非新增实测）"
+  dtype:
+    value: "测试定义为fp32/fp16/bf16/int32/int64/bool共6 dtype；检查host值与Python类型"
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/test/kernel_level.py
+      locator: "run(profile) 的dtype枚举；result_type还见_DTS（测试定义，非新增实测）"
+  backward:
+    value: "契约返回host标量，不建立张量反向边，梯度数值对照不适用"
+    source:
+      profile: cambricon
+      path: ops/_local_scalar_dense/reference.py
+      locator: "文件头语义契约与参考函数（契约判定，非新增实测）"
+implementation_source:
+  profile: cambricon
+  path: ops/_local_scalar_dense/PLATFORM.md
+  locator: 2. cambricon（MLU590）绑定 / 实现路径与绑定结论

@@ -21,12 +21,20 @@ from __future__ import annotations
 
 import torch
 
-from common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
-from common.ascend_dense import device_is_ascend, has_ascend_stack
-from common.ascend_dense import gelu as _common_gelu
-from common.ascend_dense import gelu_backward as _common_gelu_backward
-from common.ascend_dense import gelu_torch as _common_gelu_torch
-from common.ascend_dense import gelu_backward_torch as _common_gelu_bwd_torch
+if __package__ and __package__.startswith('flagos_op.'):
+    from flagos_op.common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
+    from flagos_op.common.ascend_dense import device_is_ascend, has_ascend_stack
+    from flagos_op.common.ascend_dense import gelu as _common_gelu
+    from flagos_op.common.ascend_dense import gelu_backward as _common_gelu_backward
+    from flagos_op.common.ascend_dense import gelu_torch as _common_gelu_torch
+    from flagos_op.common.ascend_dense import gelu_backward_torch as _common_gelu_bwd_torch
+else:
+    from common.ascend_dense import PLATFORM, SUPPORTED_DTYPES
+    from common.ascend_dense import device_is_ascend, has_ascend_stack
+    from common.ascend_dense import gelu as _common_gelu
+    from common.ascend_dense import gelu_backward as _common_gelu_backward
+    from common.ascend_dense import gelu_torch as _common_gelu_torch
+    from common.ascend_dense import gelu_backward_torch as _common_gelu_bwd_torch
 
 _OP = "gelu"
 

@@ -1,0 +1,80 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa
+family: thead
+profile: thead-ppu
+implementation: flash/efficient 分流委托
+evidence:
+  profile: thead-ppu
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
+source_manifest: ops/sdpa/manifest.yaml
+summary:
+  shape:
+    value: "非方阵 causal 的无掩码和带掩码路径均走 efficient，包含 GQA 和非对齐 bias"
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/PLATFORM.md
+      locator: "3c-3. 非方阵 causal 四平台现状 / thead-ppu"
+  registration:
+    value: "历史本地 A1 用 AutogradCUDA，探针命中 6/7，inference_mode 未命中"
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-10-23 thead-ppu 复验 / A1 op"
+  backward:
+    value: "非方阵 causal 对 CPU 参考的梯度差 dq 1.22e-4、dk 1.26e-4、dv 1.92e-3"
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-10-25 thead-ppu 非方阵 causal 复验 / A1 op"
+  kernel:
+    value: 37/37；fp32 ≤3.6e-6 / fp16 ≤9.8e-4 / bf16 3.91e-3；哨兵通过；1k D128 ~0.12ms
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-10-23 thead-ppu 复验 / kernel
+  golden:
+    value: 397/397；worst 7.812e-3（bf16 float-mask，容差内）；extreme fp32 rel 4.988e-3
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-10-23 thead-ppu 复验 / 黄金
+  framework:
+    value: mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实 vLLM）
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-10-23 thead-ppu 复验 / 应用
+  e2e:
+    value: 最小消费者范围。mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实
+      vLLM）
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-10-23 thead-ppu 复验 / 应用层；非真实引擎
+  dtype:
+    value: 历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-10-23 thead-ppu 复验 / 精度结果
+  performance:
+    value: 历史基线；ops.sdpa.native.forward=0.104098 ms（2026-10-24T09:27:28.947533+00:00）；ops.sdpa.thead-ppu.forward=0.113115
+      ms（2026-10-24T09:27:28.252568+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: thead-ppu
+      path: perf/baselines/thead-ppu.json
+      locator: cases.ops.sdpa.native.forward, cases.ops.sdpa.thead-ppu.forward
+  accuracy:
+    value: ✅ 397/397，worst 7.81e-3（bf16 float-mask，容差内）
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/REPORT.md
+      locator: thead-ppu 验证矩阵 / 黄金实测误差
+  op:
+    value: ✅ AutogradCUDA 拦截 3 次、注册=直调逐位、vs 原生 0.0、梯度过；非方阵 causal 梯度 1.22e-4/1.26e-4/1.92e-3
+    source:
+      profile: thead-ppu
+      path: ops/sdpa/REPORT.md
+      locator: thead-ppu 验证矩阵 / op

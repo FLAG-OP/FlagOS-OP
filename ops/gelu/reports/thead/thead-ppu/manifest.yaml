@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: gelu
+family: thead
+profile: thead-ppu
+implementation: Triton 自研（#11/#15 防护 + geluFIX 写法规约）
+evidence:
+  profile: thead-ppu
+  level: C1
+  basis: 真武 810E 开发栈卡 6 的三层与 BF16 小型 FFN 基线、注入对照，见 ops/gelu/reports/test-report.md 的平头哥范围矩阵。
+source_manifest: ops/gelu/manifest.yaml
+summary:
+  registration:
+    value: aten::gelu 注册 AutogradCUDA，Op 拦截 9 次，inference_mode 命中 0 次
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/test-report.md
+      locator: 平头哥范围矩阵与 Op 层拦截证据
+  backward:
+    value: none 与 tanh 前向及解析反向，含负尾回放与可表示区梯度检查
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/accuracy.md
+      locator: FlagFix 负尾重放及置零突变回归
+  e2e:
+    value: BF16 小型 FFN 基线与注入对照，logits 差为 0，Top-1 一致
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/test-report.md
+      locator: 平头哥范围矩阵 framework 行
+  performance:
+    value: tanh 下 FP16 的 8192×8192 为原生的 1.102 倍速度，4096×4096 为 0.458 倍
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/perf_gelu_thead-ppu.json
+  shape:
+    value: 测试含 5000、5120、4097 等尾块维度和空输入，另有 4096、8192 方阵性能样本
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/thead/thead-ppu/test-report.md
+      locator: 手写记录中的覆盖范围和性能原件
+  dtype:
+    value: 性能记录覆盖 bfloat16, float16, float32
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/perf_gelu_thead-ppu.json
+  kernel:
+    value: 最大误差 0.0009765625，确定性与输入敏感性检查通过
+    source:
+      profile: thead-ppu
+      path: ops/gelu/reports/test-report.md
+      locator: 平头哥范围矩阵 kernel 行
+  op:
+    value: 注册、拦截与反向检查通过
+    source:
+      profile: thead-ppu
+      path: ops/gelu/REPORT.md
+      locator: 明确含 thead-ppu 的 op 层 结果行
+  framework:
+    value: 小型 FFN 消费对照通过
+    source:
+      profile: thead-ppu
+      path: ops/gelu/REPORT.md
+      locator: 明确含 thead-ppu 的 应用层 结果行
+  golden:
+    value: 'triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:native@cuda:6]
+      150/150 PASS, worst=9.766e-04'
+    source:
+      profile: thead-ppu
+      path: ops/gelu/REPORT.md
+      locator: thead-ppu 三层命令对应的验证矩阵 / 黄金（Ascend 平台记录之前）
+  accuracy:
+    value: 'triton: [gelu:triton@cuda:6] 150/150 PASS, worst=9.766e-04；native: [gelu:native@cuda:6]
+      150/150 PASS, worst=9.766e-04'
+    source:
+      profile: thead-ppu
+      path: ops/gelu/REPORT.md
+      locator: thead-ppu 验证矩阵 / 黄金实测误差

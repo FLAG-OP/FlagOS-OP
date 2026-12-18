@@ -33,6 +33,7 @@ def main() -> None:
         sys.argv[1] if len(sys.argv) > 1 else None
     )
     print(f"[embedding] {profile.summary()}")
+    all_ok = True
     for title, name in [
         ("1/3 kernel", "kernel"),
         ("2/3 A1 op", "op"),
@@ -42,7 +43,12 @@ def main() -> None:
         print(title)
         print("-" * 64)
         result = _load_level(name).run(profile)
-        print(f"=> PASS {result}")
+        ok = bool(result.get("ok", False)) if isinstance(result, dict) else bool(result)
+        all_ok = all_ok and ok
+        print(f"=> {'PASS' if ok else 'FAIL'} {result}")
+
+    if not all_ok:
+        raise SystemExit("[embedding] 存在失败层级")
 
     print("\n[embedding] three levels passed. Goldens and performance:")
     print("  python3 script/gen_golden.py")

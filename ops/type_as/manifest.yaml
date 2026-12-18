@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: type_as
+directory: type_as
+group: layout-copy
+purpose: 把 tensor 转换到另一个 tensor 的 dtype，并留在原设备。
+route: A1 · Triton
+key_result: 黄金 111/111，结果逐位一致。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

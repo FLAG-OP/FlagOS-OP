@@ -1,8 +1,36 @@
-# 测试报告: spmm
+# spmm · 测试
 
-## 平台 1: thead-ppu（issue #57, 2026-11-25/27, 真机 卡 6）
+<!-- operator-reports:begin -->
+## 当前平台交付导航
 
-### 范围矩阵
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS; 原生 Spar… | [thead-ppu](thead/thead-ppu/README.md)<br>index_add 组合自建（COO gather + fp32 累加） | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>index_add 组合自建 + fp32 累加分块（SPMM_P800_CHUNK_ELEMS; 原生 cusparseCreate 全 dtype 失… | — | — | — |
+| Kernel | [ascend910](ascend/ascend910/test-report.md)<br>✅ max_err 1.95e-3; 分块 diff 2.38e-7; 8192×64×64 0.48ms / 1.42 GFLOPS | [thead-ppu](thead/thead-ppu/test-report.md)<br>三 dtype、精度及哨兵通过，max_err=0.0008873115；原报告该样本nnz=5330 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>✅ {'ok': True, 'max_err': 0.001953125, 'sentinel': 'deterministic+sensitive',… | — | — | — |
+| Op | [ascend910](ascend/ascend910/test-report.md)<br>反向 dB 对照及计数检查通过，拦截 5 次，稠密 mm 未受影响，保留原生推理异常 | [thead-ppu](thead/thead-ppu/test-report.md)<br>注册/精度/反向与回退验证通过；op层拦截5次，dense_mm_untouched=True | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>✅ 拦截 5 次; 稠密 mm 不受扰; inference_mode 边界如实记录（穿透调用抛 cusparseCreate 错） | — | — | — |
+| Framework | [ascend910](ascend/ascend910/test-report.md)<br>4096 节点 fp32 两层 GCN，注入 10 次，输出和传播差为 0，梯度差不超过 7.3e-12 | [thead-ppu](thead/thead-ppu/test-report.md)<br>fp32两层GCN（4k节点）独立子进程双跑，baseline命中0/injected命中10；输出diff=2.2352e-8，2步传播diff=5.8… | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/test-report.md)<br>✅ 2 层 GCN consumer: out/grad diff 0.0, 注入 10 次 | — | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12… | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1最小消费者。fp32两层GCN（4k节点）独立子进程双跑，baseline命中0/injected命中10；输出diff=2.2352e-8，2步传播… | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>最小消费者；✅ 2 层 GCN consumer: out/grad diff 0.0, 注入 10 次 | — | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C1 | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>候选实测环境 thead-ppu-c2，尚未批准 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 测试报告: spmm
+
+### 平台 1: thead-ppu（issue #57, 2026-11-25/27, 真机 卡 6）
+
+#### 范围矩阵
 
 | 层级 | 断言要点 | 结果 |
 |---|---|---|
@@ -11,13 +39,13 @@
 | framework | mini consumer 基线/注入双跑（恒等/梯度/调用计数） | ✅ {'ok': True, 'consumer': '2-layer GCN feature propagation (fp32, 4k nodes)', 'out_diff': 2.2351741790771484e-08, 'propag |
 | 黄金 | CPU 权威黄金真机校验 | ✅ native: spmm: native @ cuda:6 24 / 24 PASS, worst=9.533e-04 |
 
-### op 层拦截证据
+#### op 层拦截证据
 
 ```
 {'ok': True, 'registered': 'aten::_sparse_mm@AutogradCUDA', 'intercepted_calls': 5, 'dense_mm_untouched': True, 'inference_mode_note': 'inference_mode 命中 0（known-issues #19.3 边界）'}
 ```
 
-### 覆盖明细
+#### 覆盖明细
 
 - shape: 非 BLOCK 整倍数（5000/5120/4097/1023/3072）+ 边界（0 维/单行/空）
 - dtype: fp32 / fp16 / bf16
@@ -30,7 +58,7 @@
 - fp16 反向溢出反例（`2*60000 + 2*(-60000)`）升 fp32 归约后
   `d_vals=0`，无 NaN。
 
-## 平台 2: p800-kunlunxin-gems5（issue #66, 2026-11-30, 真机物理 XPU2）
+### 平台 2: p800-kunlunxin-gems5（issue #66, 2026-11-30, 真机物理 XPU2）
 
 > 环境: dev 容器 `flagos-p800-gems5-vllm0202-dev`
 > （`check_env.py --device p800-kunlunxin-gems5` 9/9）; profile `p800-kunlunxin-gems5`,
@@ -38,7 +66,7 @@
 > probes/p800_dense_sparse_probe.py（PR for issue #65 分支）的
 > `sparse_mm_native` / `sparse_upstream_triton` 两项。
 
-### 范围矩阵（profile `p800-kunlunxin-gems5`）
+#### 范围矩阵（profile `p800-kunlunxin-gems5`）
 
 | 层级 | 断言要点 | 结果 |
 |---|---|---|
@@ -47,7 +75,7 @@
 | framework | 2 层 GCN consumer 基线（index_add 回退）/注入（A1 + torch.sparse.mm）双跑 | ✅ {'ok': True, 'consumer': '2-layer GCN feature propagation (fp32, 4k nodes)', 'out_diff': 0.0, 'propagation_diff': 0.0, 'grad_diff': [0.0, 0.0], 'injected_calls': 10} |
 | 黄金 | CPU 权威黄金（24 例）真机校验 | ✅ `spmm: native @ cuda:1 24 / 24 PASS, worst=3.906e-03` |
 
-### op 层拦截证据（profile `p800-kunlunxin-gems5`）
+#### op 层拦截证据（profile `p800-kunlunxin-gems5`）
 
 ```
 {'ok': True, 'registered': 'aten::_sparse_mm@AutogradCUDA', 'intercepted_calls': 5,
@@ -58,7 +86,7 @@
 inference_mode 穿透调用在 p800 上抛错（无原生可回退）——平台边界如实记录,
 不算失败（known-issues #19.3）。
 
-### Gowalla 形态训练步 replica（profile `p800-kunlunxin-gems5`, 评审后重测 2026-12-01）
+#### Gowalla 形态训练步 replica（profile `p800-kunlunxin-gems5`, 评审后重测 2026-12-01）
 
 16384 节点 × 64 维、密度 0.004（nnz ≈ 107.4 万, nnz×dim ≈ 68.7M > 默认分块
 阈值 67.1M → **实际 2 块**; 评审要求的多块输入）、20 步 SGD、固定图/权重/
@@ -98,7 +126,7 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 代码, 本容器亦无 FlagScale 与 Gowalla 数据——入口与环境需由台账方提供,
 提供后可在同配置下补 baseline/injected 双跑（C2 加强归档, 非阻塞）。
 
-### 包化回归
+#### 包化回归
 
 `python3 ops/test_packaging.py`: 本容器因缺 `torch_npu` 在模块导入期失败
 （rc=1, ModuleNotFoundError）——与 main 完全相同（docs/operator-catalog.md
@@ -106,7 +134,7 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 `pytest tests/unit -q`（179 passed）。
 
 
-## 平台 3: ascend910（issue #74, 2026-12-08）
+### 平台 3: ascend910（issue #74, 2026-12-08）
 
 > 环境: Ascend910_9382 / CANN 9.0.0 / torch_npu 2.10.0 / FlagGems 5.3.5;
 > 物理 chip 2（`ASCEND_RT_VISIBLE_DEVICES=2`，profile 锁默认卡被租户占用）。
@@ -121,3 +149,5 @@ gowalla_replica_p800-kunlunxin_injected.json 为首轮存档, 保留对照）。
 | 训练步闭环 | 16384×64, 10 步, 同图/权重/优化器 | ✅ PASS; 75.2ms vs 693.1ms; 分块峰值 646.5MB（不分块 2756.0MB） |
 
 复现命令与原始 JSON: [ascend910.md](ascend910.md)。
+
+</details>

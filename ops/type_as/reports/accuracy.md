@@ -1,6 +1,33 @@
-# 精度分册: type_as
+# type_as · 精度
 
-## 1. 判卷标准
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>Triton；目标 bf16 在 P800 走原生 type_as 兜底：fp16→bf16 store 实测 misaligned，fp32→bf16… | [cambricon](cambricon/cambricon/README.md)<br>A1 · Triton | — | — |
+| 黄金 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/accuracy.md)<br>111/111，0 fail | [cambricon](cambricon/cambricon/accuracy.md)<br>111/111 | — | — |
+| 精度 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/accuracy.md)<br>暂无独立摘要 | [cambricon](cambricon/cambricon/accuracy.md)<br>FP32、FP16、BF16 对照原生和 FlagGems to_copy 的最大误差均为 0，111 组黄金通过。 | — | — |
+| 端到端 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。PASS（等价 torch API 子进程） | [cambricon](cambricon/cambricon/e2e.md)<br>最小消费者范围。PASS（vLLM 未安装） | — | — |
+| 证据等级 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准 | [cambricon](cambricon/cambricon/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 精度分册: type_as
+
+### 1. 判卷标准
 
 参考实现 [reference.py](../reference.py)：`self.to(other.dtype)`，在
 **CPU** 上计算（cast 无算术放大，CPU 即最可信）。容差按**输出 dtype**
@@ -12,7 +39,7 @@
 | float16 | 1e-2 |
 | bfloat16 | 1e-2 |
 
-## 2. 黄金数据
+### 2. 黄金数据
 
 - 规格: [goldendata/inputs_spec.yaml](../goldendata/inputs_spec.yaml)
 - 组数: **111**（3 个 case × 多 shape × self/target dtype 交叉 × 3 seed）
@@ -29,7 +56,7 @@ python3 script/check_accuracy.py --impl torch     --device mlu
 python3 script/check_accuracy.py --impl triton    --device mlu
 ```
 
-## 3. 结果
+### 3. 结果
 
 | 实现 | 通过 | 最差 abs err |
 |---|---|---|
@@ -40,7 +67,7 @@ python3 script/check_accuracy.py --impl triton    --device mlu
 
 cast 为确定性 round-to-nearest，三端实现位级一致。
 
-## 4. 结构性精度检查（kernel 层）
+### 4. 结构性精度检查（kernel 层）
 
 - 非 dense 视图（转置 / permute / 步长切片 / expand / channels_last）:
   err 0，且输出 stride 与 ATen `preserve_format` 一致。
@@ -48,11 +75,11 @@ cast 为确定性 round-to-nearest，三端实现位级一致。
 - 回退: int32 等不支持 dtype 走原生，结果与参考一致。
 - 哨兵: 同输入两次一致；输入变化输出变化（`x+1`）。
 
-## 5. 结论
+### 5. 结论
 
 精度全部位级一致，满足验收标准。
 
-## P800（p800-kunlunxin）复验（2026-10-26）
+### P800（p800-kunlunxin）复验（2026-10-26）
 
 ```bash
 python3 script/check_accuracy.py --impl triton --device cuda:1
@@ -63,3 +90,5 @@ python3 script/check_accuracy.py --impl triton --device cuda:1
 | triton | 111/111 | 0 |
 
 结论：P800 全用例 0 fail，黄金回归通过。
+
+</details>

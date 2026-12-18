@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa
+family: ascend
+profile: ascend910
+implementation: Triton
+evidence:
+  profile: ascend910
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
+source_manifest: ops/sdpa/manifest.yaml
+summary:
+  shape:
+    value: "当前实现显式拒绝非方阵 causal 输入，历史直测中的普通尾块不代表该组合受支持"
+    source:
+      profile: ascend910
+      path: ops/sdpa/PLATFORM.md
+      locator: "3c-3. 非方阵 causal 四平台现状 / ascend910"
+  registration:
+    value: "开发栈 A1 拦截 AutogradPrivateUse1，单独 PrivateUse1 无法覆盖该封装"
+    source:
+      profile: ascend910
+      path: ops/sdpa/PLATFORM.md
+      locator: "2. ascend910 绑定 / 注册 key"
+  backward:
+    value: "与独立进程原生对照，dq、dk 最大差均为 4.9e-4，dv 为 3.9e-3"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "3. 精度结果 / 框架层 A1 注册后"
+  op:
+    value: "注册后计数大于 0，与直调逐位一致，原生对照输出差 1.2e-4"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "3. 精度结果 / 框架层 A1 注册后"
+  framework:
+    value: "历史 mini-decoder 双跑拦截 28 次，logits 差 1.95e-3，续写一致率 1.00"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "1. 测试范围中的应用层与 2. Ascend 环境"
+  accuracy:
+    value: "36 组直测最大绝对误差 fp32 1.2e-7、fp16 9.8e-4、bf16 3.9e-3，三档均在容差内"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "3. 精度结果 / kernel 层直测"
+  performance:
+    value: "历史 S=2048、D=128、H=16、causal，自研 Triton 1.44 ms，原生 CANN 0.22 ms，FlagGems 直调 25.0 ms"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "4. 性能结果 / 三方历史对照"
+  e2e:
+    value: "轻量 mini-decoder 对照续写一致率 1.00，验证范围为最小消费者，未验证真实 vLLM"
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/test-report.md
+      locator: "1. 测试范围 / 应用层消费方双跑"
+  golden:
+    value: 历史 Ascend 黄金265/265；不是其他平台397组记录
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/accuracy.md
+      locator: 标题 Ascend 910，2026-09-16；1.用例覆盖与2.结果
+  kernel:
+    value: 历史 Ascend kernel 36组；后续其他平台37组不在此处合并
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/accuracy.md
+      locator: 1.kernel层直测36组
+  dtype:
+    value: 历史 kernel 12 shape × fp32/fp16/bf16；仅该历史测试范围
+    source:
+      profile: ascend910
+      path: ops/sdpa/reports/accuracy.md
+      locator: 1.用例覆盖 / kernel层直测36组

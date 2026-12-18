@@ -1,0 +1,30 @@
+name: native_layer_norm
+directory: native_layer_norm
+route: A1 · native 委托
+group: dense-compute
+purpose: aten::native_layer_norm 原语（台账 13,593 次; 与 layer_norm 配对验证）。
+key_result: 3 返回值对拍；mean/rstd keepdim 形状平台分化如实登记。
+evidence: C2
+evidence_basis: 开发栈 thead-ppu 的 C1 来自 2026-11-25 至 26 日三层与最小消费者对照。真实 vLLM EngineCore
+  在 thead-ppu-c2 上经 CUDA 基键注入，2026-11-28 初测、2026-12-01 复测，双模型 token 逐位一致。tiny-Llama
+  生成阶段 0 次、worker 总计 0 次，tiny-GPT-2 生成阶段 85 次、worker 总计 95 次。layer_norm 与 native_layer_norm.out
+  属同一调用链。
+evidence_paths:
+- ops/native_layer_norm/reports/e2e_vllm_c2_thead-ppu-c2.json
+- probes/ascend910_dense_p0_report.md
+- probes/out/ascend910_dense_p0_probe.json
+- probes/out/ascend910_dense_c2.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910-c2-vllm
+    implementation: 同式组合三元组（mean/rstd fp32）+ 原生反向（双键注册）
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: native 委托（native_layer_norm_backward 反向）
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin-gems5
+    implementation: P800 native 委托与组合实现

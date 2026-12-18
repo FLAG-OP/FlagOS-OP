@@ -1,0 +1,55 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa_math
+family: ascend
+profile: ascend910-c2-vllm
+implementation: Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBackend（aten
+  math，未启用 Triton/FlagGems）
+evidence:
+  profile: ascend910-c2-vllm
+  level: C2
+  basis: vLLM-Ascend 真实 EngineCore 三跑 2026-10-31 @1dc1d8c，同路径 baseline_math↔inject
+    token 6/6 位级一致、MATH 路径命中 2880，已按任务 38 验收范围通过审阅
+  consumer: vllm-ascend
+  report: ops/sdpa_math/reports/c2_ascend910.md
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/38#issuecomment-6598936875
+  redecide: ops/sdpa_math/reports/c2_ascend910/acceptance_redecide.json
+source_manifest: ops/sdpa_math/manifest.yaml
+summary:
+  dtype:
+    value: "模型配置 bf16；另有主进程 fp16 math 探针，探针不能替代模型消费。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "环境表及第 3 节主进程 probe"
+  registration:
+    value: "FLAGOS_SDPA_MATH_ATTN=1 指定引擎 attention 补丁，inject显式FLAGOS_A1_IMPL=torch；FlagGems与Triton未用于该引擎路径。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "第 1 节环境控制及第 7 节版本指纹"
+  framework:
+    value: "同MATH路径EngineCore 2880次=correctness1440+warmup240+measured1200；主进程probe1独立，不混入引擎命中。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "第 3 节调用计数与阶段归因"
+  accuracy:
+    value: "同MATH路径6/6 prompt生成token逐位一致；93个prompt token logprob最大差0.169592、均差0.021703 nats，阈值0.5。相对原生融合注意力仅5/6 prompt一致。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "第 2 节三跑结果"
+  performance:
+    value: "同MATH路径inject/baseline_math中位比1.0634；相对原生融合注意力inject/baseline=1.2876。warmup1+repeats5，均为模型墙钟，不能作为算子加速比。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "第 6 节性能门禁及I/O干扰"
+  e2e:
+    value: "2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；任务 38 已按单请求范围通过审阅。"
+    source:
+      profile: ascend910-c2-vllm
+      path: ops/sdpa_math/reports/c2_ascend910.md
+      locator: "第 2、3、10 节及已知边界"

@@ -1,0 +1,1 @@
+import os; os.environ.get("FLAGOS_OP_DISABLE") == "1" or __import__("flagos_op.bootstrap", fromlist=["install"]).install()

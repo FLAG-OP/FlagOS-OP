@@ -1,0 +1,27 @@
+name: spmm
+directory: spmm
+group: sparse
+route: A1 · index_add 组合
+purpose: 'CSR SpMM，aten::_sparse_mm 与 torch.sparse.mm 入口，对应 issue #57/#66。'
+key_result: 两平台原生均不可用（thead cusparse 缺口+abort; p800 cusparseCreate 全 dtype 失败）→ index_add
+  组合自建（p800 加累加分块）； fp64 独立判卷 3.9e-3；GCN 消费 10 次（p800）。
+evidence: C1
+evidence_paths:
+- ops/spmm/reports/ascend910.md
+- ops/spmm/reports/test-report.md
+- ops/spmm/reports/gowalla_ascend_closure_20261208.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910
+    implementation: index_add 组合自建（searchsorted 行展开 + fp32 累加分块; SPMM_ASCEND_CHUNK_ELEMS;
+      原生 SparseCsrnpu 无 addmm kernel）
+  thead:
+    profiles:
+    - thead-ppu
+    implementation: index_add 组合自建（COO gather + fp32 累加）
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin-gems5
+    implementation: index_add 组合自建 + fp32 累加分块（SPMM_P800_CHUNK_ELEMS; 原生 cusparseCreate
+      全 dtype 失败, 见 ops/spmm/PLATFORM.md §2）

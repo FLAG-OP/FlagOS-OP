@@ -1,0 +1,21 @@
+name: efficient_attention
+directory: efficient_attention
+group: core
+route: A1 · 六返回值组装
+purpose: '六返回值主入口 aten::_efficient_attention_forward，包含 issue #73 适配。'
+key_result: 双键注册 + FlagGems 四返回值组装；fp16/bf16/fp32/causal 数值通过（rel≤5e-2），六返回值契约齐全；原生缺口（CPU
+  fallback NotImplementedError）保留对照。
+evidence: C1
+evidence_basis: 'C1 口径: 三层测试（kernel/op/framework）全绿 + 探针 a1_registered 项直调六返回值入口（fp16/bf16/fp32/causal
+  fp16 数值通过，rel≤5e-2 判据；调度路径 A1→FlagGems 四返回值组装）。真实引擎 consumer 集成为后续可选加强项。'
+evidence_paths:
+- ops/efficient_attention/REPORT.md
+- ops/efficient_attention/reports/test-report.md
+- probes/out/ascend910_attention_probe.json
+- probes/ascend910_attention_report.md
+platforms:
+  ascend:
+    profiles:
+    - ascend910
+    implementation: A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems
+      _scaled_dot_product_efficient_attention（函数直调，BHSD）+ max_seqlen/philox 契约

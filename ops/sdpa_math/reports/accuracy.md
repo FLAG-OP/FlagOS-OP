@@ -1,10 +1,37 @@
-# 精度报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
+# sdpa_math · 精度
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken…<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>Triton exact-P kernel（黄金/直调路径）；C2 引擎路径 = torch 组合 + FlagOSMathAttentionBacken… | [thead-ppu](thead/thead-ppu/README.md)<br>flash/efficient 分流 O/LSE 加 exact-P 重建<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>历史 C2 使用 torch_level ATen 组合（SDPA_MATH_IMPL=torch）；dev fast 路径独立记录 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800）<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>kernel/p800_fast_level.py 的 vendor O/LSE 加 exact-P 重建（impl=p800） | — | — | — |
+| 黄金 | [ascend910](ascend/ascend910/accuracy.md)<br>175/175，worst abs=3.906e-3（bf16）<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/accuracy.md)<br>暂无独立摘要 | [thead-ppu](thead/thead-ppu/accuracy.md)<br>175/175，worst abs=1.050e-2（bf16）；fp32 回退 torch<br><br>[thead-ppu-c2](thead/thead-ppu-c2/accuracy.md)<br>暂无独立摘要 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/accuracy.md)<br>175/175，worst abs=3.906e-3（bf16）；fp32/mask/dropout 回退<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/accuracy.md)<br>本栈175/175，worst=3.906e-3 | — | — | — |
+| 精度 | [ascend910](ascend/ascend910/accuracy.md)<br>175/175，worst abs=3.906e-3（bf16）<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/accuracy.md)<br>同MATH路径6/6 prompt生成token逐位一致；93个prompt token logprob最大差0.169592、均差0.021703 na… | [thead-ppu](thead/thead-ppu/accuracy.md)<br>175/175，worst abs=1.050e-2（bf16）；fp32 回退 torch<br><br>[thead-ppu-c2](thead/thead-ppu-c2/accuracy.md)<br>固定 prompt_ids=&#91;1,5,6,7&#93;、seed=20260823，8个生成 token 逐位一致；局部浮点误差未记录。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/accuracy.md)<br>175/175，worst abs=3.906e-3（bf16）；fp32/mask/dropout 回退<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/accuracy.md)<br>独立bf16样本对CPU float64参考，O/P最大绝对差0.007622/0.009923；近零O相对差1.70466，不能只按最大相对差推断失败 | — | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>最小消费者 NPU 双跑，概率图最大绝对差 2.98e-8，全权重梯度最大绝对差 1.75e-10<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-10-31真实引擎三跑，同MATH路径token6/6一致；correctness1440/measured1200次消费；任务 38 已按单请… | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者 8/8，拦截 21 次，开发环境缺 FlagGems，跨层一致性单列缺证<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-10-28 tiny-Llama EngineCore 记录命中 20 次，8个生成 token 与同路径基线逐位一致；原件未拆分预热和生成窗计数。 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>FlagGems GELU+A1的4层mini-LLM，拦截936次，logits差0.015625，top1=0.99375，8步贪心一致；训练梯度对照通过<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>真实 vLLM 双跑 2026-10-29（random-qwen3-tiny），输出逐位一致，sdpa_math 真实 prefill 消费 8 | — | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C2 | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>未声明 | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准<br><br>[ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>安装候选 ascend910 的补充证据 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准<br><br>[p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 精度报告: sdpa_math（`aten::_scaled_dot_product_attention_math`）
 
 > 数据来源: `python3 script/check_accuracy.py --impl <名> --device <profile>`
 > （读 [goldendata](../goldendata/README.md)）。黄金在 **CPU fp32** 生成
 > （`script/gen_golden.py`），跨设备复用同一份 175 组。
 
-## 1. 用例覆盖
+### 1. 用例覆盖
 
 规格: [goldendata/inputs_spec.yaml](../goldendata/inputs_spec.yaml)。
 每 case 按 `B × Hq/Hkv × S × D × dtype × causal × mask × seeds` 展开，
@@ -28,7 +55,7 @@ fp16/bf16 `2e-2`（abs）；extreme 用 `relative 1e-3`。
 ① `F.sdpa(MATH)`（`sdpa_kernel` 包裹） ② 原生直调的 `(out, P)`
 ③ dropout 用例的自洽式 `out == (P/(1-p))@V` ④ 参考实现。
 
-## 2. 结果
+### 2. 结果
 
 | 实现 | 设备 | 结果 | 最差 abs（out） | 最差 abs（P） | 判定 |
 |---|---|---|---:|---:|---|
@@ -45,7 +72,7 @@ fp16/bf16 `2e-2`（abs）；extreme 用 `relative 1e-3`。
 `--impl native` 的 44 组跳过 = 本算子 **唯一有意分歧**（见 §3），
 逐 case 打印 `SKIP(bool 直调怪癖)`。
 
-## 3. 关键精度决策（均有实测依据）
+### 3. 关键精度决策（均有实测依据）
 
 | 决策 | 依据 |
 |---|---|
@@ -57,7 +84,7 @@ fp16/bf16 `2e-2`（abs）；extreme 用 `relative 1e-3`。
 | `causal + attn_mask` 报错（bool/float 皆然） | `probes` §4 两种 dtype 均抛 `Explicit attn_mask should not be set...` |
 | 黄金同时判 `out` 与 `attn_probs` | 第二输出是本算子的核心契约（`F.sdpa` 丢弃它），只判 out 会漏掉 dP 消费方的错误 |
 
-## 4. kernel 层直测（52 组/profile，与黄金互补）
+### 4. kernel 层直测（52 组/profile，与黄金互补）
 
 16 组 shape（含 S=100/197 非整倍数、D=80 非 2 幂、Sq1×Skv7、Sq6×Skv4、
 Sq4×Skv6、GQA 8/2、`Hkv=1`）× 3 dtype + 掩码四形态 + 全遮蔽 + 错误路径。
@@ -71,7 +98,7 @@ Sq4×Skv6、GQA 8/2、`Hkv=1`）× 3 dtype + 掩码四形态 + 全遮蔽 + 错�
 dropout 专项：显式掩码与参考逐位一致（fp32 1e-5 内）且满足
 `O=(P/(1-p))@V`；随机路径 keep 率 0.499、kept 上 ×2.000。
 
-## 5. 失败分析（本次开发中的真实踩坑）
+### 5. 失败分析（本次开发中的真实踩坑）
 
 | case | 现象 | 定位过程 | 根因 | 关联 known-issue |
 |---|---|---|---|---|
@@ -80,7 +107,7 @@ dropout 专项：显式掩码与参考逐位一致（fp32 1e-5 内）且满足
 | bool mask 直调对照 | 与 native 差 9.85e-1 | 分别用 0/1 加性与 `-inf` 遮蔽重算 | native **直调**按 0/1 加性；`F.sdpa` 到达时已是 `-inf` | —（有意分歧，见 §3） |
 | 掉注册 | 拦截 counter 恒为 0 | 保留 `register_a1` 返回值后恢复 | `torch.library` 对象被 GC → 注册回收 | —（register.py docstring 已标注，测试均持有引用） |
 
-## 6. 复现
+### 6. 复现
 
 ```bash
 python3 script/gen_golden.py                                  # 175 组（CPU，四重互验）
@@ -92,3 +119,5 @@ python3 script/check_accuracy.py --impl native    --device npu:0 # 131/131 + 44 
 python3 test/kernel_level.py ascend910                         # 52 组直测（精度表）
 python3 probes/native_semantics.py ascend910                   # native 语义证据 6 节
 ```
+
+</details>

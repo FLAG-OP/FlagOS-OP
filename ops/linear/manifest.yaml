@@ -1,0 +1,29 @@
+name: linear
+directory: linear
+route: A1 · native 委托
+group: dense-compute
+purpose: aten::linear（affine 变换, 台账调用 74,944 次/427 模型）。
+key_result: PPU 原生复用 err 0.0/1.5e-5；TFLOPS 133（4096³ fp16）。
+evidence: C2
+evidence_basis: 开发栈 thead-ppu 的 C1 来自 2026-11-25 至 26 日三层与最小消费者对照。真实 vLLM EngineCore
+  在 thead-ppu-c2 上经 CUDA 基键注入，2026-11-28 初测、2026-12-01 复测，双模型 token 逐位一致。tiny-Llama
+  生成阶段 153 次、worker 总计 171 次，tiny-GPT-2 生成阶段 153 次、worker 总计 171 次。
+evidence_paths:
+- ops/linear/reports/e2e_vllm_c2_thead-ppu-c2.json
+- probes/ascend910_dense_p0_report.md
+- probes/out/ascend910_dense_p0_probe.json
+- probes/out/ascend910_dense_c2.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910-c2-vllm
+    implementation: ATen 原生组合分解复用（addmm/mm; 双键 AutogradPrivateUse1+PrivateUse1）
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: native 委托（AutogradCUDA + CUDA redispatch）
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin-gems5
+    implementation: P800 native 委托与组合实现

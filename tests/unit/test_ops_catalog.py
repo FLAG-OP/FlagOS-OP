@@ -7,8 +7,10 @@ import yaml
 
 from scripts.build_ops_index import (
     OUTPUT_PATH,
+    inventory,
     load_catalog,
     render_index,
+    render_implementations,
     validate_catalog,
 )
 
@@ -40,10 +42,7 @@ def test_catalog_is_valid_and_covers_every_operator_directory():
     catalog = load_catalog()
     validate_catalog(catalog)
 
-    actual = {
-        path.name for path in (ROOT / "ops").iterdir()
-        if path.is_dir() and path.name != "__pycache__"
-    }
+    actual = inventory(ROOT)
     cataloged = {op["directory"] for op in catalog["operators"]}
     assert cataloged == actual
 
@@ -52,12 +51,13 @@ def test_generated_ops_index_is_current():
     catalog = load_catalog()
     validate_catalog(catalog)
     assert OUTPUT_PATH.read_text() == render_index(catalog)
+    assert OUTPUT_PATH.with_name("IMPLEMENTATIONS.md").read_text() == render_implementations(catalog)
 
 
 def test_generated_ops_index_shows_profile_scoped_evidence():
     """README 按 profile 展示证据等级，不显示无范围的全局 C2。"""
     catalog = load_catalog()
-    text = render_index(catalog)
+    text = render_implementations(catalog)
     # embedding：gems5/thead-ppu-c2 的 C2 与旧环境的 C1 分开标注
     assert "p800-kunlunxin-gems5 C2" in text
     assert "thead-ppu-c2 C2" in text
@@ -81,7 +81,7 @@ def test_foundation_route_may_come_from_every_platform_entry():
 
     validate_catalog(catalog)
     row = next(
-        row for row in render_index(catalog).splitlines()
+        row for row in render_implementations(catalog).splitlines()
         if f"({foundation['directory']}/)" in row
     )
     assert f"| {original_route} |" in row

@@ -1,0 +1,153 @@
+# Global metadata. Operator facts live in ops/<name>/manifest.yaml.
+schema: 1
+updated: 2026-12-10
+target_scope:
+  vendor_family_count: 6
+  interpretation: 目标范围是六个厂商平台家族；当前仓库是增量子集，不是完整矩阵。
+platform_families:
+  ascend:
+    display_name: 华为昇腾
+    status: partial
+    current_profiles:
+    - ascend910
+    - ascend910-c2-vllm
+    roadmap_note: 当前集中在注意力和 embedding 算子；ascend910-c2-vllm 承接 embedding/sdpa_math
+      C2 真实 vLLM-Ascend 证据（#38）。2026-12-08 新增 P0 稠密组七入口（#72：linear / layer_norm 家族
+      / gelu / matmul / softmax 家族）与稀疏组 CSR SpMM（#74）平台记录；attention 四入口（#73）为探针取证，原生/FlagGems
+      缺口见 probes/ascend910_attention_report.md。
+  cambricon:
+    display_name: 寒武纪
+    status: partial
+    current_profiles:
+    - cambricon
+    - mlu590
+    roadmap_note: 覆盖注意力、embedding 和基础 ATen 算子族。
+  kunlunxin:
+    display_name: 昆仑芯
+    status: partial
+    current_profiles:
+    - p800-kunlunxin
+    - p800-kunlunxin-gems5
+    roadmap_note: 覆盖当前 P800 XMLIR 栈；含 FlagGems 5.0 复测 profile。
+  thead:
+    display_name: 平头哥
+    status: partial
+    current_profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    roadmap_note: sdpa、embedding、sdpa_math 已交付（kernel/A1）；thead-ppu-c2 承接 embedding/sdpa_math
+      C2 真实 vLLM 证据（#37）。
+  enflame:
+    display_name: 燧原 GCU
+    status: planned
+    current_profiles: []
+    known_variants:
+    - GCU300
+    - GCU400
+    - GCU410
+    roadmap_note: 支持落地后记录型号差异。
+  biren:
+    display_name: 壁仞
+    status: planned
+    current_profiles: []
+    roadmap_note: 首个算子交付时补充 profile 与命名。
+operator_groups:
+  core:
+    title: 核心多平台算子
+    kind: core
+    rank: 1
+    description: 覆盖注意力、私有 math 后端和 embedding，具备跨平台交付证据。
+  layout-copy:
+    title: 布局、复制与类型转换
+    kind: foundation
+    rank: 2
+    description: 覆盖张量布局、存储、广播和类型转换语义，用于验证执行链路和注册链路。
+  random-autograd:
+    title: 随机与 autograd 语义
+    kind: foundation
+    rank: 3
+    description: 覆盖随机分支和 detach 语义，用于验证非纯逐元素行为和 autograd 层语义。
+  allocation-metadata:
+    title: 分配与元数据
+    kind: foundation
+    rank: 4
+    description: 覆盖分配、stride、未初始化内存和 dtype 提升语义；这类算子以元数据判卷。
+  host-scalar:
+    title: Host 标量
+    kind: foundation
+    rank: 5
+    description: 覆盖单元素 tensor 转 Python 标量的路径，包括公开 item API 底层的私有 ATen 原语。
+  dense-compute:
+    title: 稠密计算
+    kind: foundation
+    rank: 6
+    description: '台账「稠密计算与基础算子」组（issue #55, P0-1124）: linear / layer_norm 家族 / matmul
+      / softmax 家族 / gelu，平头哥真武 810E 适配与端到端交付。'
+  sparse:
+    title: 稀疏计算
+    kind: foundation
+    rank: 7
+    description: '台账「稀疏组」（issue #57, P1-1124）: CSR SpMM（aten::_sparse_mm）， Torch-FL
+      + FlagScale Gowalla 训练链路消费。'
+registration_contracts:
+  cambricon-foundation:
+    title: MLU 基础算子注册契约
+    scope: Cambricon MLU 上的基础 ATen 算子族。
+    signature:
+      dispatch_key: AutogradPrivateUse1
+      counter: dict | None
+      platform: 显式 platform 名称
+    canonical_key: AutogradPrivateUse1
+    compatibility_key: PrivateUse1
+    registerable_count: 10
+    non_registerable_operators:
+    - empty
+    - detach_
+    - result_type
+    notes:
+    - generic Autograd 不作为单平台默认映射。
+    - 可注册实现的导入顺序为包态优先、单算子脚本态 fallback。
+    - clone 在 op 层测试中保留包态实际执行代表用例。
+  kunlunxin-foundation:
+    title: P800 基础算子注册契约
+    scope: Kunlunxin P800（XMLIR）上的基础 ATen 算子族。
+    signature:
+      dispatch_key: AutogradCUDA
+      counter: dict | None
+      platform: 显式 platform 名称
+    canonical_key: AutogradCUDA
+    compatibility_key: CUDA
+    registerable_count: 10
+    non_registerable_operators:
+    - empty
+    - detach_
+    - result_type
+    notes:
+    - XPU 经 XMLIR 呈现为 cuda；设备探测用 torch_xmlir + torch.cuda.is_available()。
+    - P800 无 fp64；result_type 的 float64 黄金用例按设备能力 skip。
+operator_order:
+- efficient_attention
+- sdpa
+- sdpa_math
+- embedding
+- type_as
+- clone
+- contiguous
+- copy_
+- dropout
+- detach
+- detach_
+- empty_like
+- empty
+- empty_strided
+- result_type
+- item
+- _local_scalar_dense
+- linear
+- layer_norm
+- native_layer_norm
+- matmul
+- softmax
+- _softmax
+- gelu
+- spmm

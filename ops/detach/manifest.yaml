@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: detach
+directory: detach
+group: random-autograd
+purpose: 返回共享存储的非原地 detach 视图。
+route: A1 · torch
+key_result: 黄金 36/36。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

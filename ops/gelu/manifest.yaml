@@ -1,0 +1,29 @@
+name: gelu
+directory: gelu
+route: A1 · Triton
+group: dense-compute
+purpose: 'aten::gelu 的 none/tanh 前向与反向，包含 FlagFix #5867 修复迁移。'
+key_result: 自研 Triton 1.088x 原生（2.05 TB/s）；解析反向 err<1e-5；恒等消费 8 次。
+evidence: C2
+evidence_basis: 开发栈 thead-ppu 的 C1 来自 2026-11-25 至 26 日三层与最小消费者对照。真实 vLLM EngineCore
+  在 thead-ppu-c2 上经 CUDA 基键注入，2026-11-28 初测、2026-12-01 复测，双模型 token 逐位一致。tiny-Llama
+  生成阶段 0 次、worker 总计 0 次，tiny-GPT-2 生成阶段 34 次、worker 总计 38 次。
+evidence_paths:
+- ops/gelu/reports/e2e_vllm_c2_thead-ppu-c2.json
+- probes/ascend910_dense_p0_report.md
+- probes/out/ascend910_dense_p0_probe.json
+- probes/out/ascend910_dense_c2.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910-c2-vllm
+    implementation: FlagGems 5.3.5 CANN pow 修复实现复用（none/tanh 前反向; 双键注册）
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: Triton 自研（#11/#15 防护 + geluFIX 写法规约）
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin-gems5
+    implementation: P800 native 委托与组合实现，Triton 显式可选

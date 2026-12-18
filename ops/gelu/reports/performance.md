@@ -1,6 +1,30 @@
-# GELU 性能报告
+# gelu · 性能
 
-## 平头哥 PPU（2026-11-25/26，卡 6）
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>FlagGems 5.3.5 CANN pow 修复实现复用（none/tanh 前反向; 双键注册） | [thead-ppu](thead/thead-ppu/README.md)<br>Triton 自研（#11/#15 防护 + geluFIX 写法规约）<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>Triton 自研（#11/#15 防护 + geluFIX 写法规约） | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>P800 native 委托与组合实现，Triton 显式可选 | — | — | — |
+| 性能 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/performance.md)<br>fp16 A1 0.1243 / native 0.0222 ms；bf16 A1 0.1388 / native 0.0218 ms；fp32 A1 0… | [thead-ppu](thead/thead-ppu/performance.md)<br>tanh 下 FP16 的 8192×8192 为原生的 1.102 倍速度，4096×4096 为 0.458 倍<br><br>[thead-ppu-c2](thead/thead-ppu-c2/performance.md)<br>引擎生成观测 tiny-Llama baseline 0.2717s / injected 0.3377s，tiny-GPT-2 0.2717s / 0.… | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/performance.md)<br>当前实现 72 项计时。native / Triton / FlagGems 几何均值 0.0341 / 0.0818 / 0.0851 ms；nativ… | — | — | — |
+| 端到端 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>2026-12-09 双模型 token 一致；SmolLM2 生成 0 / engine总 0，GPT-2 生成 34 / engine总 36。生成窗… | [thead-ppu](thead/thead-ppu/e2e.md)<br>BF16 小型 FFN 基线与注入对照，logits 差为 0，Top-1 一致<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>2026-12-01 双模型 token 逐位一致；tiny-Llama 生成窗 0 / worker总 0 次，tiny-GPT-2 生成窗 34 /… | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C1 小模型样例，输出与适用梯度对照通过。未验证真实引擎 C2。 | — | — | — |
+| 证据等级 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/e2e.md)<br>C2 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1<br><br>[thead-ppu-c2](thead/thead-ppu-c2/e2e.md)<br>C2 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/e2e.md)<br>C1 | — | — | — |
+| 验收 / 审阅 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>PASS | [thead-ppu](thead/thead-ppu/README.md)<br>未声明<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>PASS | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>PASS | — | — | — |
+| 随包发布 | [ascend910-c2-vllm](ascend/ascend910-c2-vllm/README.md)<br>候选实测环境 ascend910，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>安装候选 thead-ppu-c2 的补充证据<br><br>[thead-ppu-c2](thead/thead-ppu-c2/README.md)<br>候选实测，尚未批准 | [p800-kunlunxin-gems5](kunlunxin/p800-kunlunxin-gems5/README.md)<br>候选实测，尚未批准 | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 性能分册: gelu（2026-11-25/26, 真机 卡 6）
 
 ### 测量口径
 
@@ -25,7 +49,7 @@ fp32 同形状为 0.993×。1×5000、128×5120 等小形状受 launch 开销主
 这些目标形状应走 native。
 
 
-## Ascend 910（2026-12-08, issue #72）
+### Ascend 910（2026-12-08, issue #72）
 
 - 1024×1024 fp16: A1 0.122ms vs 原生 fused 0.019ms（约 6.3x；FlagGems 点式 kernel）。
 - 口径: warmup 10 + iters 30 + `torch.npu.synchronize`（短采样; 共享卡绝对
@@ -34,9 +58,14 @@ fp32 同形状为 0.993×。1×5000、128×5120 等小形状受 launch 开销主
 - 说明: 归约族/gelu 的 A1 组合路径慢于厂商 fused kernel, 精度达标；
   后续优化方向为厂商 fused 或 FlagGems kernel 替换。
 
-## 昆仑芯 P800
+</details>
 
-### 复现方法
+<details>
+<summary>P800 交付记录（PR #68）</summary>
+
+### 昆仑芯 P800
+
+#### 复现方法
 
 沿用 [PR #77 的测试矩阵](kunlunxin-p800.md#pr77-history)，按 4 种形状、
 3 种数据类型和 2 种近似模式组成 24 组输入。每组分别测试 native、自研
@@ -55,7 +84,7 @@ python3 ops/gelu/script/bench_perf.py \
 
 <a id="p800-results"></a>
 
-### 当前实现的 72 项实测（2026-12-17，PR #68，`0604326`）
+#### 当前实现的 72 项实测（2026-12-17，PR #68，`0604326`）
 
 在 `p800-kunlunxin-gems5` 环境的单张 P800 OAM（逻辑 `cuda:0`）上，
 三条路径各通过 12 个前置小用例。正式运行退出码为 0，
@@ -82,3 +111,5 @@ FP16、BF16 和 FP32。其 `tanh` 路径在饱和值域可能产生 NaN，当前
 2026-11-30 的 native 约 2.54 ms 和 Triton 约 9.58 ms 未保留原始计时记录，
 仅作历史参考。旧文件 `perf_gelu_p800-kunlunxin.json` 的两行使用同一实现，
 缺少命中记录。两者均未计入本次汇总。
+
+</details>

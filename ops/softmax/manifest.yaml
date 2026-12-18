@@ -1,0 +1,31 @@
+name: softmax
+directory: softmax
+route: A1 · native 委托
+group: dense-compute
+purpose: aten::softmax 公开 API（台账 1,598 次/109 模型）。
+key_result: 公开 API err=0.0；重载集 int/Dimname/int_out（无 int_dtype）绑定结论。
+evidence: C2
+evidence_basis: 'C1 口径: 三层测试 + mini consumer 双跑（thead-ppu dev 栈, 2026-11-25/26）。C2
+  口径: 真实 vLLM EngineCore 双跑 2026-11-28 （thead-ppu-c2 锁定栈, A1 基键 CUDA 直调注入——inference_mode
+  下 AutogradCUDA 零命中（known-issues #19.3）, 基键直调机制见各 kernel <op>_ppu_direct docstring
+  与 ops/<op>/PLATFORM.md）; tiny-Llama + tiny-GPT-2 双 consumer 引擎前向消费, 注入前后 token 逐位一致;
+  逐算子命中与断言见路径。'
+evidence_paths:
+- ops/softmax/reports/e2e_vllm_c2_thead-ppu-c2.json
+- probes/ascend910_dense_p0_report.md
+- probes/out/ascend910_dense_p0_probe.json
+- probes/out/ascend910_dense_c2.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910-c2-vllm
+    implementation: fp32 域 max/exp/sum 组合 + dtype/h2f 语义（双键注册）
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: native 委托（softmax.int 重载 + 解析反向）
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin-gems5
+    implementation: P800 native 委托与组合实现

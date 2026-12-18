@@ -1,54 +1,48 @@
-# 算子总体报告: &lt;算子名&gt;
+# {{operator}} · 交付总结
 
-> 定位: 一页看全一个算子——实现矩阵、验证矩阵、关键数字，
-> 指向各详细报告。分册在 [reports/](reports/)。
+<!-- operator-reports:begin -->
+## 六平台交付范围
 
-| 项 | 值 |
+每个已实现 profile 独立登记证据，硬件与运行时以设备 profile 为准。公共契约与平台实验分别维护。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| dtype | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| shape / 布局 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 注册与分发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 前向 / 反向 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Kernel | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Op | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| Framework | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 黄金 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 精度 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 性能 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 端到端 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 证据等级 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 验收 / 审阅 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+| 随包发布 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 | 待开发 |
+
+资料组织见 [平台交付模板](reports/_platform/README.md)。未填实验结果不代表通过，随包发布另需安装验收。
+<!-- operator-reports:end -->
+
+## 交付范围
+
+用一段话概括本轮提供的公开接口、适用场景和明确未覆盖的范围。平台数字与证据由上表链接到对应环境。
+
+| 交付项目 | 说明或入口 |
 |---|---|
-| 算子名称 | `<op_name>` |
-| 语义 | `<一句话 + 指向 reference.py>` |
-| 目标设备 / 路线 | `<profile>` / A1 ☐ A2 ☐ B ☐ |
-| 日期 / 状态 | `<YYYY-MM-DD>` / 草稿·评审·定稿 |
-
-## 实现矩阵（三级）
-
-| 开发级别 | 文件 | 状态 | 备注 |
-|---|---|---|---|
-| torch 级 | [kernel/torch_level.py](kernel/torch_level.py) | ☐ | |
-| Triton 级 | [kernel/triton_level.py](kernel/triton_level.py) | ☐ | |
-| 硬件级 | [kernel/hardware_level/](kernel/hardware_level/BUILD.md) | ☐ | CUDA ✗#12 / 厂商绑定 / SDK |
-
-## 验证矩阵（三层）
-
-| 层级 | 入口 | 结果 | 详细报告 |
-|---|---|---|---|
-| 一键三层 | `python3 example.py <profile>` | | — |
-| kernel 层 | `python3 test/kernel_level.py <profile>`（位置参数） | | [reports/accuracy.md](reports/accuracy.md) |
-| 框架层 | `python3 example.py <profile>`（内部调用 `test/op_level.py`） | | |
-| 应用层 | `python3 example.py <profile>`（内部调用 `test/framework_level.py`） | | |
-| 黄金回归 | `script/gen_golden.py` + `check_accuracy.py` | | [goldendata/](goldendata/README.md) |
-| 性能 | `script/bench_perf.py` / perf 门禁 | | [reports/performance.md](reports/performance.md) |
-
-`run.py` 是中央路线教学矩阵入口，不会自动发现此目录；新算子要进入中央
-矩阵，需显式接入对应 dispatcher/registry。
-
-## 关键数字
-
-| 指标 | 值 | 对照 |
-|---|---|---|
-| 精度最差 rel err | | 自研/FlagGems/原生 |
-| 延迟 | | 三方 |
-| 哨兵 | 确定性 ☐ 敏感 ☐ | |
+| 接口与数学语义 | [公共契约](README.md) · [参考实现](reference.py) |
+| 实现与路由 | [开发对照](reports/development.md) · [平台绑定](PLATFORM.md) |
+| 正确性 | [精度与黄金](reports/accuracy.md) · [三层测试](reports/test-report.md) |
+| 性能与使用限制 | [性能对照](reports/performance.md) |
+| 实际消费 | [端到端对照](reports/e2e.md) |
+| 合入与兼容性 | [合入记录](MERGE.md) |
 
 ## 结论与遗留
 
-<可否合入 / 风险 / 后续优化>
+| 事项 | 影响范围 | 证据或任务 | 处理状态 |
+|---|---|---|---|
+| 待填写 | 待界定 | 待补链接 | 未核实 |
 
-## 交付物清单
-
-| 交付物 | 位置 |
-|---|---|
-| 开发报告（7 章） | [reports/development.md](reports/development.md) |
-| 测试报告（范围矩阵） | [reports/test-report.md](reports/test-report.md) |
-| 精度分册 | [reports/accuracy.md](reports/accuracy.md) |
-| 性能分册 | [reports/performance.md](reports/performance.md) |
+对未交付的方向、已知回退和待复测项分别说明。安装验收状态以生成横表为准。

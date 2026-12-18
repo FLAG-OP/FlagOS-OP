@@ -1,36 +1,29 @@
 # 算子目录维护指南
 
-这份指南说明 FlagOS-OP 如何维护持续增长的算子 / 平台矩阵，并避免把
-`ops/README.md` 变成难以维护的手工宽表。
+[六平台交付总表](../ops/README.md)按台账四组组织，[实现索引](../ops/IMPLEMENTATIONS.md)按开发用途组织，
+[跟踪页](../ops/TRACKING.md)保留每个平台的主要任务与关联工作。查看可安装范围请使用[候选清单](release.md)。
 
-## 事实来源
+## 数据维护
 
-事实来源：
+| 维护位置 | 责任范围 |
+|---|---|
+| [台账快照](../configs/delivery/README.md) | 需求编号、四组、优先级、固定版本上游实现和在研任务 |
+| [全库元数据](../configs/operator_catalog.yaml) | 平台家族、已登记环境、分组和算子顺序 |
+| `ops/<op>/manifest.yaml` | 公共契约、目录、用途、平台与环境清单、兼容汇总 |
+| `ops/<op>/reports/<family>/<profile>/manifest.yaml` | 单一环境实现、证据、审阅状态、各项摘要和路径 |
+| 对应环境五分册的自动块之外 | 复现命令、数值、限制、失败样例及优化过程 |
+| [安装验收清单](../configs/release/approved.json) | 经实机自测并审阅的安装组合 |
 
-```text
-ops/catalog.yaml
-```
-
-生成文件：
-
-```text
-ops/README.md
-```
-
-修改 catalog 后重新生成：
+下列命令生成聚合的 `ops/catalog.yaml`、主目录索引、[文档缺项](../ops/DOCUMENTATION.md)、算子内部横表和分环境报告导航。
+只更新自动标记内的内容，原始实验材料留在原位置。不要直接编辑聚合 catalog 或自动区。
 
 ```bash
 python3 scripts/build_ops_index.py
-```
-
-检查生成文件是否最新：
-
-```bash
 python3 scripts/build_ops_index.py --check
+python3 scripts/evidence_check.py
 ```
 
-不要手工编辑 `ops/README.md`。文件内包含 AUTO-GENERATED 标记；生成结果
-直接入库，是为了让 GitHub 页面保持可读。
+下文描述聚合 catalog 的兼容结构，填写时按上表选择维护位置。
 
 ## 目标范围
 
@@ -344,40 +337,18 @@ SDPA_DISPATCH_MODE=auto python3 ops/test_packaging.py
 - **复审确认（2026-11-12，[#41 复审意见](https://github.com/FLAG-OP/FlagOS-OP/issues/41#issuecomment-6820871863)）**
   本轮人工复核通过，自动判定结论时效性未列入本轮验收条件。
 
-## 新增算子
+## 新增算子与平台
 
-1. 从 `templates/operator/` 复制并完成算子目录。
-2. 通过 kernel、op、framework/application 三层测试。
-3. 补齐 golden 与性能证据。
-4. 在 `ops/catalog.yaml` 的 `operators` 中登记算子、按 profile 回填
-   `platforms.<family>.evidence[]`（顶层 `evidence` 汇总随记录
-   派生；C2 需 `evidence_basis` + `evidence_paths` + 记录 `report`）。
-5. 运行 `python3 scripts/build_ops_index.py`。
-6. 确认 `python3 scripts/build_ops_index.py --check` 通过。
-7. 确认 `python3 scripts/evidence_check.py` 通过。
+新建和扩展都在仓库根目录运行同一命令。以下示例以一个尚未登记的算子名为例。
 
-校验器要求 `ops/` 下每个目录都出现在 catalog 中，防止新算子合入后没有
-库存索引记录。
+```bash
+python3 scripts/new_operator.py --operator sample_mul --profile thead-ppu
+```
 
-## 新增平台实现
+1. 现有算子只新增该环境的资料目录。新增算子按[模板](../templates/operator/README.md)实现公共契约、注册、参考和测试。
+2. 在对应环境目录维护开发、精度、性能、测试和消费者报告。原始记录放到同级 `evidence/`，已发布的历史材料保留原路径。
+3. 按[验收要求](acceptance.md)完成验证，填写环境 manifest 的 evidence 及有来源的 summary，去掉该环境的 `delivery_status: in-development`。
+4. 在算子 manifest 登记平台、实现和 profile。首次交付还需去掉算子级开发中标记，在全库元数据中选择分组并加入 `operator_order`。
+5. 运行上方的生成与检查命令。新增硬件先登记设备 profile 和环境锁，首次交付时将家族改为 `partial`。
 
-1. 新增 `configs/devices/<profile>.yaml`。
-2. 把 profile 加入厂商家族的 `current_profiles`。
-3. 只有当首个算子的实现和验证合入后，才把家族从 `planned` 改为 `partial`。
-4. 在对应算子的 `platforms` 中登记该家族。
-5. 更新算子的 `PLATFORM.md`；第二个及后续平台还需维护 `MERGE.md`。
-6. 重新生成 `ops/README.md`。
-
-新增厂商家族时，先登记 `planned` 家族和不承诺支持的 roadmap 说明；算子
-条目等到实现和验证落地后再添加。
-
-## 文档边界
-
-生成页只回答：
-
-- 当前有哪些算子；
-- 哪些平台家族已有交付证据；
-- 详细信息在哪里。
-
-它不替代算子内文档。详细契约、fallback 边界、数值容差、性能协议和已知
-限制仍维护在各算子的 README、REPORT、PLATFORM 和报告分册中。
+不同软件栈的证据与审阅状态独立记录。安装包还需完成[离线验收](release.md)，源码合入后不会自动标注为随包发布。

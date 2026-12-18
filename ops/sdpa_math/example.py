@@ -31,6 +31,7 @@ def main() -> None:
         spec.loader.exec_module(mod)
         return mod
 
+    all_ok = True
     for name, mod in [("1/3 算子库层(kernel 直测)", _load("kernel")),
                       ("2/3 框架层(A1 注册/拦截)", _load("op")),
                       ("3/3 应用层(mini-decoder 消费)", _load("framework"))]:
@@ -38,7 +39,12 @@ def main() -> None:
         print(f"Stage {name}")
         print("-" * 60)
         r = mod.run(profile)
-        print(f"  => PASS  {r}")
+        ok = bool(r.get("ok", False)) if isinstance(r, dict) else bool(r)
+        all_ok = all_ok and ok
+        print(f"  => {'PASS' if ok else 'FAIL'}  {r}")
+
+    if not all_ok:
+        raise SystemExit("[sdpa_math] 存在失败层级")
 
     print("\n[sdpa_math] 三层全绿。黄金精度与性能:")
     print("  python3 script/gen_golden.py            # CPU 生成（175 组）")

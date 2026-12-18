@@ -1,6 +1,32 @@
-# 性能报告: sdpa（Ascend 910，2026-09-16 实测）
+# sdpa · 性能
 
-## 1. 方法
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>Triton | [thead-ppu](thead/thead-ppu/README.md)<br>flash/efficient 分流委托 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>厂商 efficient attention 委托 | [mlu590](cambricon/mlu590/README.md)<br>TMO / fused overrideable 委托 | — | — |
+| 性能 | [ascend910](ascend/ascend910/performance.md)<br>历史 S=2048、D=128、H=16、causal，自研 Triton 1.44 ms，原生 CANN 0.22 ms，FlagGems 直调 25.… | [thead-ppu](thead/thead-ppu/performance.md)<br>历史基线；ops.sdpa.native.forward=0.104098 ms（2026-10-24T09:27:28.947533+00:00）；op… | [p800-kunlunxin](kunlunxin/p800-kunlunxin/performance.md)<br>历史基线；ops.sdpa.native.forward=0.167775 ms（2026-09-23T16:32:53.144575+00:00）；op… | [mlu590](cambricon/mlu590/performance.md)<br>历史 fp16 相对原生为 1.00 至 1.33 倍，限 TMO 转 fused overrideable 的复验样例 | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>轻量 mini-decoder 对照续写一致率 1.00，验证范围为最小消费者，未验证真实 vLLM | [thead-ppu](thead/thead-ppu/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0.0；top1/贪心续写一致率 1.00（非真实 vLLM） | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM） | [mlu590](cambricon/mlu590/e2e.md)<br>最小消费者范围。mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM） | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | [thead-ppu](thead/thead-ppu/e2e.md)<br>C1 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C1 | [mlu590](cambricon/mlu590/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>未声明 | [thead-ppu](thead/thead-ppu/README.md)<br>未声明 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [mlu590](cambricon/mlu590/README.md)<br>未声明 | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | [thead-ppu](thead/thead-ppu/README.md)<br>候选实测环境 thead-ppu-c2，尚未批准 | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准 | [mlu590](cambricon/mlu590/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 性能报告: sdpa（Ascend 910，2026-09-16 实测）
+
+### 1. 方法
 
 > 图表: `script/make_figs.py` 从实测 JSON 自动生成（`reports/figs/`，
 > PDF+PNG），数据口径与本表一致。
@@ -27,7 +53,7 @@ FlagGems（灰，斜纹）在所有 prefill 形状慢一个数量级，decode �
 `perf_bf16.json`。根因专项实验: `script/perf_explore*.py` /
 `perf_variants.py`。
 
-## 2. 三方对照（fp16，causal）
+### 2. 三方对照（fp16，causal）
 
 | shape | 自研 | 原生 CANN | FlagGems 直调 | 自研/原生 | 自研/gems |
 |---|---|---|---|---|---|
@@ -45,7 +71,7 @@ bf16 与 fp16 逐 shape 基本同速（3.28-10.49x vs 原生）；fp32 差距
 与原生逐位相同，diff=0.0——torch_npu 在 PrivateUse1 有 C++ 注册，
 Python 侧 enable 不覆盖），故以其直调口径对照。
 
-## 2.5 多尺度扫描（S×D 网格，18 点，fp16 causal H=16）
+### 2.5 多尺度扫描（S×D 网格，18 点，fp16 causal H=16）
 
 数据: `reports/perf_sweep.json` · 图: `script/make_sweep_figs.py`
 
@@ -67,12 +93,12 @@ Python 侧 enable 不覆盖），故以其直调口径对照。
 右上角（大 S 大 D）>20x——**差距是二维放大的**，单一 shape 的结论
 不可外推，这正是多尺度扫描的必要性。*
 
-## 2.7 A100 对标（FA2 论文协议，详见 [perf_a100.md](perf_a100.md)）
+### 2.7 A100 对标（FA2 论文协议，详见 [perf_a100.md](perf_a100.md)）
 
 CANN 原生 157 TFLOPS = A100·FA2 的 67%，利用率 61% vs 75%——硬件同档；
 本实现 12.8 TFLOPS 的差距全部在 Triton 栈层。
 
-## 3. 差距根因（vs 原生 CANN）
+### 3. 差距根因（vs 原生 CANN）
 
 详见 [perf_analysis.md](perf_analysis.md)。三层证据:
 
@@ -89,7 +115,7 @@ Triton 级在该栈的合理水位 ≈ 纯 GEMM 推算下限 1.8ms（S=2k），�
 1.44ms（截断后）已达该水位以下——进一步收敛需 multi-buffer/流水
 控制，超出 Triton 表达层（PyPTO/AscendC 范畴）。
 
-## 4. 优化历程
+### 4. 优化历程
 
 | 版本 | S=2k 延迟 | vs 原生 | 改动 |
 |---|---|---|---|
@@ -100,7 +126,7 @@ Triton 级在该栈的合理水位 ≈ 纯 GEMM 推算下限 1.8ms（S=2k），�
 并已合入；V2 exp2 该栈负优化、V3/V1 无差异、V5 语法不可用——结论
 固化于[开发报告](development.md) §3.6 与 [../PLATFORM.md](../PLATFORM.md) §2。
 
-## 5. Ascend 复现
+### 5. Ascend 复现
 
 ```bash
 python3 script/bench_perf.py --json-out reports/perf_fp16.json      # fp16
@@ -110,7 +136,7 @@ python3 script/perf_explore2.py       # UB 绕过尝试 + dtype + 带宽核算
 python3 script/perf_variants.py       # 写法变体单项 A/B（V1-V5 + 组合）
 ```
 
-## 6. p800-kunlunxin（2026-09-22）
+### 6. p800-kunlunxin（2026-09-22）
 
 P800 不复用 Ascend Triton 结论，采用厂商 efficient-attention 委托；
 fp16 采样（warmup=20，iters=100）见
@@ -134,7 +160,7 @@ python3 script/bench_perf.py --device cuda:1 --dtype float16 \
   --json-out reports/perf_fp16_p800-kunlunxin.json
 ```
 
-### 6.1 仓库 perf gate（2026-09-24）
+#### 6.1 仓库 perf gate（2026-09-24）
 
 注册用例：
 
@@ -157,7 +183,7 @@ python3 scripts/perf_run.py --device p800-kunlunxin --pattern ops.sdpa
 python3 scripts/perf_compare.py --device p800-kunlunxin
 ```
 
-## 7. thead-ppu（2026-10-23）
+### 7. thead-ppu（2026-10-23）
 
 PPU-ZW810E（`cuda:6`，torch 2.10.0 CUDA 兼容层）。fp16 采样
 （warmup=20，iters=100，每次迭代读取一个输出元素强制完成）见
@@ -175,7 +201,7 @@ PPU-ZW810E（`cuda:6`，torch 2.10.0 CUDA 兼容层）。fp16 采样
 FlagGems 列缺证原因：dev 容器无 flag_gems（任务书口径"缺一写原因"），
 三方对比留给 thead-ci 第二 profile（P3）。
 
-### 7.1 首版 4.07x 倒挂与收口
+#### 7.1 首版 4.07x 倒挂与收口
 
 | 阶段 | ops.sdpa.thead-ppu.forward | 原生 | 比值 |
 |---|---:|---:|---:|
@@ -191,7 +217,7 @@ FlagGems 列缺证原因：dev 容器无 flag_gems（任务书口径"缺一写�
 2. `kernel/backends.get_impl()` 每调用 `find_spec`/`importlib` 解析
    三候选（cProfile ~80-100 µs/调用），加进程级缓存后消除。
 
-### 7.2 仓库 perf gate（2026-10-23）
+#### 7.2 仓库 perf gate（2026-10-23）
 
 注册用例：`ops.sdpa.thead-ppu.forward` / `ops.sdpa.native.forward`
 （与 sdpa_math 组的 `ops.sdpa_math.torch/reference` 同批入库；
@@ -211,3 +237,5 @@ ppu-smi   # 确认 6/7 空闲
 python3 scripts/perf_run.py --device thead-ppu --pattern ops.sdpa --update-baseline
 python3 scripts/perf_compare.py --device thead-ppu
 ```
+
+</details>

@@ -50,12 +50,12 @@ def _bump() -> None:
 
 
 try:  # 包态: ops.spmm.kernel.*
-    from .kernel import platform as _platform_mod
+    from .kernel import autograd as _autograd
     from .kernel import ascend910 as _ascend
     from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
-    from kernel import platform as _platform_mod
+    from kernel import autograd as _autograd
     from kernel import ascend910 as _ascend
     from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
@@ -119,37 +119,6 @@ def _probe_ok(backend) -> bool:
     return False
 
 
-class _SparseMmFn(torch.autograd.Function):
-    """index_add 组合 forward + COO 组合反向（稀疏结构视为常量）。"""
-
-    @staticmethod
-    def forward(ctx, csr, dense):
-        ctx.save_for_backward(csr, dense)
-        if _KERNEL is not None:
-            return _platform_mod.spmm(_KERNEL, csr, dense)
-        # 未注册: thead 交付实现（内部平台守卫显式报错, 经模块属性
-        # 解析以便测试 stub）
-        return _thead.spmm_ppu(csr, dense)
-
-    @staticmethod
-    def backward(ctx, grad_out):
-        csr, dense = ctx.saved_tensors
-        grad_out = grad_out.contiguous()
-        if _KERNEL is not None:
-            d_vals, dB = _platform_mod.spmm_backward(
-                _KERNEL, csr, dense, grad_out,
-                need_vals=ctx.needs_input_grad[0],
-                need_dense=ctx.needs_input_grad[1])
-        else:
-            d_vals, dB = _thead.spmm_backward_ppu(csr, dense, grad_out)
-        # dA: CSR values 张量（稀疏结构常量, autograd 语义）
-        dA = torch.sparse_csr_tensor(
-            csr.crow_indices(), csr.col_indices(), d_vals, csr.shape,
-            device=csr.device) if (ctx.needs_input_grad[0]
-                                   and d_vals is not None) else None
-        return dA, (dB if ctx.needs_input_grad[1] else None)
-
-
 def _native_fallback_keyset(t: torch.Tensor | None = None):
     """非 CSR 输入的原生回退键集（复审 #74 第 1 点修订）。
 
@@ -186,23 +155,12 @@ def _sparse_mm_aten(self, dense, counter=None):
     # 计数语义（评审 2026-11-30 第三轮第 1 点）: **成功返回**的 CSR 调用
     # 才计入交付命中（守卫后、平台/形状校验失败与异常路径均不计数;
     # 尝试数排查可用 hit_times 之外的独立通道另行扩展）
-    if torch.is_grad_enabled() and isinstance(self, torch.Tensor) \
-            and (dense.requires_grad or self.values().requires_grad):
-        out = _SparseMmFn.apply(self, dense)
-        _bump()
-        if counter is not None:
-            counter["n"] = counter.get("n", 0) + 1
-        return out
     if _KERNEL is not None:
-        out = _platform_mod.spmm(_KERNEL, self, dense)
-        _bump()
-        if counter is not None:
-            counter["n"] = counter.get("n", 0) + 1
-        return out
-    # 未注册（无平台栈绑定）: 走 thead 交付实现——其内部平台守卫在
-    # 非 PPU 环境显式报错（含平台标识, 不劫持原生、不静默; 评审 CPU
-    # 等价注册复现回归）。经模块属性解析以便测试 stub。
-    out = _thead.spmm_ppu(self, dense)
+        out = _autograd.apply(self, dense, _KERNEL)
+    elif torch.is_grad_enabled() and (self.requires_grad or dense.requires_grad):
+        out = _autograd.apply(self, dense, _thead)
+    else:
+        out = _thead.spmm_ppu(self, dense)
     _bump()
     if counter is not None:
         counter["n"] = counter.get("n", 0) + 1

@@ -1,6 +1,32 @@
-# 性能分册: contiguous
+# contiguous · 性能
 
-## 1. 口径
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>Triton；转置路径在 P800 较慢（约 60.2 ms / 8.9 GB/s），正确性无损；后续可针对 XMLIR 重调 2D swizzle。 | [cambricon](cambricon/cambricon/README.md)<br>A1 · Triton | — | — |
+| 性能 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/performance.md)<br>历史基线；ops.contiguous.reference=0.366729 ms（2026-10-26T03:22:47.156801+00:00）；o… | [cambricon](cambricon/cambricon/performance.md)<br>历史基线；ops.contiguous.reference=0.251726 ms（2026-09-23T04:04:12.307525+00:00）；o… | — | — |
+| 端到端 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>P800 4.2 真实 vLLM 基线/注入双跑 2026-10-26，输出 token 逐位一致（框架级 README §P800） | [cambricon](cambricon/cambricon/e2e.md)<br>最小消费者范围。PASS | — | — |
+| 证据等级 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/e2e.md)<br>C2 | [cambricon](cambricon/cambricon/e2e.md)<br>C1 | — | — |
+| 验收 / 审阅 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>未声明 | [cambricon](cambricon/cambricon/README.md)<br>未声明 | — | — |
+| 随包发布 | — | — | [p800-kunlunxin](kunlunxin/p800-kunlunxin/README.md)<br>候选实测，尚未批准 | [cambricon](cambricon/cambricon/README.md)<br>候选实测，尚未批准 | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 性能分册: contiguous
+
+### 1. 口径
 
 非连续输入（8192×8192 fp32 转置）→ 连续输出；warmup 20 + iters 100 +
 `torch.mlu.synchronize`。用例登记 `common/perf_registry.py`（`ops.contiguous`）。
@@ -10,7 +36,7 @@ python3 script/bench_perf.py --device mlu --impl triton
 python3 scripts/perf_run.py --device cambricon --pattern ops.contiguous
 ```
 
-## 2. 结果（MLU590-M9）
+### 2. 结果（MLU590-M9）
 
 | 实现 | 延迟 | 有效带宽 | 相对自研 |
 |---|---|---|---|
@@ -18,24 +44,24 @@ python3 scripts/perf_run.py --device cambricon --pattern ops.contiguous
 | torch 级 | 0.254 ms | 2112 GB/s | 1.20x |
 | reference（原生） | **0.254 ms** | 2116 GB/s | 1.20x |
 
-## 3. 关键优化
+### 3. 关键优化
 
 初版 rank-2 strided kernel 逐元素 `i%N`/`i//N` + gather，8192² 转置仅
 **21 GB/s（24.7ms）**。端口 `copy_r3` 的 `_contig_2d_swiz` 分块 kernel
 （src/dst 最内维都连续 → burst 访存）后 **1762 GB/s（0.305ms）**，
 提升 **~80x**，与原生差距从 100x 缩到 1.2x。
 
-## 4. 局限
+### 4. 局限
 
 - rank≥3 非连续仍走逐元素路径，未分块。
 - channels_last 等 memory_format 走原生回退（无自研覆盖）。
 
-## 5. 基线
+### 5. 基线
 
 入库基线 `ops.contiguous.triton` 写入
 [perf/baselines/cambricon.json](../../../perf/baselines/cambricon.json)。
 
-## P800（p800-kunlunxin）复验（2026-10-26）
+### P800（p800-kunlunxin）复验（2026-10-26）
 
 环境：torch 2.9.0+cu129 / torch_xmlir 1.0.0.1 / Triton 3.6.0 / FlagGems 4.2.1rc0；benchmark 使用空闲物理 P800（逻辑 `cuda:1`），run C 建基线、run D 复核，所有用例偏差 ≤5.9%（0.005 ms 级分配/元数据用例绝对差 <2 µs）。口径与 MLU 相同（warmup 20 + iters 100 + 设备同步）。
 
@@ -48,3 +74,5 @@ python3 scripts/perf_run.py --device cambricon --pattern ops.contiguous
 连续性用例 0.367 ms 与原生持平；转置路径 59.24 ms（约 9.1 GB/s），正确性无损，后续可按 XMLIR 重调 2D swizzle。
 
 基线已写入 `perf/baselines/p800-kunlunxin.json`；`python3 scripts/perf_compare.py --device p800-kunlunxin` → **OK**（FAIL 0 / WARN 0 / NEW 0）。
+
+</details>

@@ -1,0 +1,40 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: embedding
+directory: embedding
+group: core
+purpose: 稠密 embedding 前向和 dense backward。
+key_result: 已在四个厂商平台登记交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎单请求验证已按任务 38 通过审阅（profile
+  ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
+evidence: C2
+evidence_basis: '三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding
+  命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM
+  EngineCore 消费 aten::embedding 双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend
+  真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，任务 38 已按单请求范围验收。其余
+  profile 停在 C1'
+evidence_paths:
+- tests/framework_level/README.md
+- tests/framework_level/evidence/p800-kunlunxin-gems5-2026-10-29.json
+- ops/embedding/reports/e2e_vllm_c2_thead-ppu-c2.json
+- ops/embedding/reports/c2_ascend910.md
+- ops/embedding/reports/c2_ascend910/acceptance_redecide.json
+platforms:
+  ascend:
+    profiles:
+    - ascend910
+    - ascend910-c2-vllm
+    implementation: CANN index_select 行采集委托（Triton gather 仅探针）；C2 引擎路径 = 原生 index_select
+      被 vLLM-Ascend 前向消费
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin
+    - p800-kunlunxin-gems5
+    implementation: 原生 row-gather 与反向补偿
+  cambricon:
+    profiles:
+    - cambricon
+    implementation: 原生 index_select 与 embedding_backward 委托
+  thead:
+    profiles:
+    - thead-ppu
+    - thead-ppu-c2
+    implementation: 原生 index_select 与 embedding_backward 委托

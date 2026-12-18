@@ -1,0 +1,87 @@
+schema: 1
+operator: gelu
+family: kunlunxin
+profile: p800-kunlunxin-gems5
+implementation: P800 native 委托与组合实现，Triton 显式可选
+evidence:
+  profile: p800-kunlunxin-gems5
+  level: C1
+  status: PASS
+  basis: 'PR #68 已验收的 P800 六入口小模型样例。历史脚本 profile p800-kunlunxin 对应 FlagGems 5.0.0
+    环境。安装候选另在 #88 验证。'
+  report: ops/gelu/reports/example_p800-kunlunxin.log
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/pull/68
+source_manifest: ops/gelu/manifest.yaml
+summary:
+  dtype:
+    value: FP16、BF16、FP32。来源日志使用 p800-kunlunxin 别名，环境锁对应 p800-kunlunxin-gems5。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/test-report.md
+      locator: 'P800（PR #68）'
+  shape:
+    value: 覆盖范围限已归档三层样例和黄金数据；维度、布局及边界见 P800 报告。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/test-report.md
+      locator: 'P800（PR #68）'
+  registration:
+    value: '源码样例使用 AutogradCUDA，实际拦截见日志；安装候选的注册与命中另由 #88 真机验证。'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/test-report.md
+      locator: 'P800（PR #68）'
+  backward:
+    value: 适用梯度和输出最大差异见 framework 原始记录；证据仅覆盖记录中的样例。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  kernel:
+    value: '{''ok'': True, ''max_err'': 0.001953125, ''sentinel'': ''deterministic+sensitive'',
+      ''latency_ms'': 2.5396, ''native_latency_ms'': 2.5395, ''reference_latency_ms'':
+      3.8379, ''triton_vs_native'': 1.0, ''GBps'': 105.7}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  op:
+    value: '{''ok'': True, ''registered'': ''aten::gelu@AutogradCUDA'', ''intercepted_calls'':
+      9, ''inference_mode_note'': ''inference_mode 命中 0（known-issues #19.3 边界）''}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  framework:
+    value: '{''ok'': True, ''consumer'': ''mini FFN (Linear+GELU+Linear, bf16, 6-step
+      autoreg)'', ''logits_diff'': 0.0, ''top1_match'': True, ''continuation_match'':
+      True, ''grad_max_diff'': 0.0, ''gelu_calls'': 8}'
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  golden:
+    value: native 公共判据 143/144，BF16 tanh 反向保留 1 ULP 特例；Triton 144/144，ULP 对照 92/92。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/test-report.md
+      locator: 'P800（PR #68）'
+  accuracy:
+    value: native 公共判据 143/144，BF16 tanh 反向保留 1 ULP 特例；Triton 144/144，ULP 对照 92/92。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/test-report.md
+      locator: 'P800（PR #68）'
+  e2e:
+    value: C1 小模型样例，输出与适用梯度对照通过。未验证真实引擎 C2。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/example_p800-kunlunxin.log
+      locator: 'P800（PR #68）'
+  performance:
+    value: 当前实现 72 项计时。native / Triton / FlagGems 几何均值 0.0341 / 0.0818 / 0.0851 ms；native
+      快于 Triton 24/24，三路最快 21/24。
+    source:
+      profile: p800-kunlunxin-gems5
+      path: ops/gelu/reports/performance.md
+      locator: 'P800（PR #68）'

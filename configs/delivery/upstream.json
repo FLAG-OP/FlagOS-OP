@@ -1,0 +1,2610 @@
+{
+  "schema": 1,
+  "version": "v5.4.0",
+  "commit": "6ed2f39071ef85db26b7e64f0652a162f434959c",
+  "source_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py",
+  "rule": "准确 ATen 基名注册 + 显式函数导出 + 固定树中实现文件存在；通用源码用于六平台的已有支持，不代表设备验证或本包注入。未找到不推定不存在。",
+  "operators": {
+    "aten._has_compatible_shallow_copy_type": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_has_compatible_shallow_copy_type.py#L88",
+      "overloads": [
+        {
+          "schema": "aten::_has_compatible_shallow_copy_type",
+          "function": "_has_compatible_shallow_copy_type",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_has_compatible_shallow_copy_type.py#L88",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L174",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L88"
+        }
+      ]
+    },
+    "aten.linear": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/linear.py#L125",
+      "overloads": [
+        {
+          "schema": "aten::linear",
+          "function": "linear",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/linear.py#L125",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L826",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L598"
+        }
+      ]
+    },
+    "aten.copy_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/copy.py#L74",
+      "overloads": [
+        {
+          "schema": "aten::copy_",
+          "function": "copy_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/copy.py#L74",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L487",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L333"
+        }
+      ]
+    },
+    "aten.add": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/add.py#L58",
+      "overloads": [
+        {
+          "schema": "aten::add.Tensor",
+          "function": "add",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/add.py#L58",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L318",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L189"
+        }
+      ]
+    },
+    "aten.native_layer_norm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/native_layer_norm.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::native_layer_norm",
+          "function": "native_layer_norm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/native_layer_norm.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L941",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L695"
+        }
+      ]
+    },
+    "aten.transpose": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/transpose.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::transpose.int",
+          "function": "transpose",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/transpose.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1232",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L962"
+        }
+      ]
+    },
+    "aten.expand": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/expand.py#L24",
+      "overloads": [
+        {
+          "schema": "aten::expand",
+          "function": "expand",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/expand.py#L24",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L576",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L387"
+        }
+      ]
+    },
+    "aten.gelu": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gelu.py#L75",
+      "overloads": [
+        {
+          "schema": "aten::gelu",
+          "function": "gelu",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gelu.py#L75",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L662",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L469"
+        }
+      ]
+    },
+    "aten._unsafe_view": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_unsafe_view.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::_unsafe_view",
+          "function": "_unsafe_view",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_unsafe_view.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L275",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L155"
+        }
+      ]
+    },
+    "aten._to_copy": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/to.py#L76",
+      "overloads": [
+        {
+          "schema": "aten::_to_copy",
+          "function": "to_copy",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/to.py#L76",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L266",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L958"
+        }
+      ]
+    },
+    "aten._scaled_dot_product_attention_math": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_attention_math.py#L181",
+      "overloads": [
+        {
+          "schema": "aten::_scaled_dot_product_attention_math",
+          "function": "_scaled_dot_product_attention_math",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_attention_math.py#L181",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L220",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L127"
+        }
+      ]
+    },
+    "aten.lift_fresh": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/lift_fresh.py#L37",
+      "overloads": [
+        {
+          "schema": "aten::lift_fresh",
+          "function": "lift_fresh",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/lift_fresh.py#L37",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L772",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L556"
+        }
+      ]
+    },
+    "aten.embedding": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/embedding.py#L127",
+      "overloads": [
+        {
+          "schema": "aten::embedding",
+          "function": "embedding",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/embedding.py#L127",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L555",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L376"
+        }
+      ]
+    },
+    "aten.unsqueeze": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unsqueeze.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::unsqueeze",
+          "function": "unsqueeze",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unsqueeze.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1257",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L981"
+        }
+      ]
+    },
+    "aten.expand_as": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/expand_as.py#L9",
+      "overloads": [
+        {
+          "schema": "aten::expand_as",
+          "function": "expand_as",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/expand_as.py#L9",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L577",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L388"
+        }
+      ]
+    },
+    "aten.div": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L101",
+      "overloads": [
+        {
+          "schema": "aten::div.out",
+          "function": "true_divide_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L101",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L532",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        },
+        {
+          "schema": "aten::div.Scalar_mode",
+          "function": "div_mode",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L304",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L534",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        },
+        {
+          "schema": "aten::div.Tensor_mode",
+          "function": "div_mode",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L304",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L536",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        }
+      ]
+    },
+    "aten.eq": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eq.py#L51",
+      "overloads": [
+        {
+          "schema": "aten::eq.Scalar",
+          "function": "eq_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eq.py#L51",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L560",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L381"
+        },
+        {
+          "schema": "aten::eq.Tensor",
+          "function": "eq",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eq.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L561",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L381"
+        }
+      ]
+    },
+    "aten.masked_fill": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L33",
+      "overloads": [
+        {
+          "schema": "aten::masked_fill.Scalar",
+          "function": "masked_fill",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L33",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L873",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L639"
+        },
+        {
+          "schema": "aten::masked_fill.Tensor",
+          "function": "masked_fill",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L33",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L874",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L639"
+        }
+      ]
+    },
+    "aten.sum": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sum.py#L76",
+      "overloads": [
+        {
+          "schema": "aten::sum",
+          "function": "sum",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sum.py#L76",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1206",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L942"
+        },
+        {
+          "schema": "aten::sum.dim_IntList",
+          "function": "sum_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sum.py#L350",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1207",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L942"
+        },
+        {
+          "schema": "aten::sum.IntList_out",
+          "function": "sum_dim_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sum.py#L388",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1208",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L942"
+        },
+        {
+          "schema": "aten::sum.out",
+          "function": "sum_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sum.py#L105",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1209",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L942"
+        }
+      ]
+    },
+    "aten.slice": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/slice.py#L194",
+      "overloads": [
+        {
+          "schema": "aten::slice.Tensor",
+          "function": "slice",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/slice.py#L194",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1110",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L838"
+        }
+      ]
+    },
+    "aten._softmax": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/softmax.py#L345",
+      "overloads": [
+        {
+          "schema": "aten::_softmax",
+          "function": "softmax",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/softmax.py#L345",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L254",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L848"
+        },
+        {
+          "schema": "aten::_softmax.out",
+          "function": "softmax_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/softmax.py#L300",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L255",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L848"
+        }
+      ]
+    },
+    "aten.unbind": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unbind.py#L24",
+      "overloads": [
+        {
+          "schema": "aten::unbind.int",
+          "function": "unbind",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unbind.py#L24",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1245",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L968"
+        }
+      ]
+    },
+    "aten.mul": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mul.py#L761",
+      "overloads": [
+        {
+          "schema": "aten::mul.Tensor",
+          "function": "mul",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mul.py#L761",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L913",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L674"
+        }
+      ]
+    },
+    "aten.tanh": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/tanh.py#L40",
+      "overloads": [
+        {
+          "schema": "aten::tanh",
+          "function": "tanh",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/tanh.py#L40",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1222",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L952"
+        }
+      ]
+    },
+    "aten.clamp": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L101",
+      "overloads": [
+        {
+          "schema": "aten::clamp",
+          "function": "clamp",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L101",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L457",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        },
+        {
+          "schema": "aten::clamp.Tensor",
+          "function": "clamp_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L43",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L458",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        }
+      ]
+    },
+    "aten.cat": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cat.py#L319",
+      "overloads": [
+        {
+          "schema": "aten::cat",
+          "function": "cat",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cat.py#L319",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L440",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L293"
+        },
+        {
+          "schema": "aten::cat.out",
+          "function": "cat_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cat.py#L260",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L441",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L293"
+        }
+      ]
+    },
+    "aten.stack": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/stack.py#L87",
+      "overloads": [
+        {
+          "schema": "aten::stack",
+          "function": "stack",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/stack.py#L87",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1200",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L938"
+        }
+      ]
+    },
+    "aten.add_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/add.py#L116",
+      "overloads": [
+        {
+          "schema": "aten::add_.Tensor",
+          "function": "add_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/add.py#L116",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L319",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L189"
+        }
+      ]
+    },
+    "aten.all": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/all.py#L102",
+      "overloads": [
+        {
+          "schema": "aten::all",
+          "function": "all",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/all.py#L102",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L341",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L202"
+        },
+        {
+          "schema": "aten::all.dim",
+          "function": "all_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/all.py#L123",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L342",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L202"
+        },
+        {
+          "schema": "aten::all.dims",
+          "function": "all_dims",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/all.py#L152",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L343",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L202"
+        }
+      ]
+    },
+    "aten.is_nonzero": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/is_nonzero.py#L33",
+      "overloads": [
+        {
+          "schema": "aten::is_nonzero",
+          "function": "is_nonzero",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/is_nonzero.py#L33",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L733",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L529"
+        }
+      ]
+    },
+    "aten.rsub": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rsub.py#L43",
+      "overloads": [
+        {
+          "schema": "aten::rsub.Scalar",
+          "function": "rsub_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rsub.py#L43",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1069",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L801"
+        },
+        {
+          "schema": "aten::rsub.Tensor",
+          "function": "rsub_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rsub.py#L38",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1070",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L801"
+        }
+      ]
+    },
+    "aten.linalg_vector_norm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/vector_norm.py#L346",
+      "overloads": [
+        {
+          "schema": "aten::linalg_vector_norm",
+          "function": "vector_norm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/vector_norm.py#L346",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L825",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1003"
+        }
+      ]
+    },
+    "aten.clamp_min": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L87",
+      "overloads": [
+        {
+          "schema": "aten::clamp_min",
+          "function": "clamp_min",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L87",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L463",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        }
+      ]
+    },
+    "aten.resolve_conj": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resolve_conj.py#L262",
+      "overloads": [
+        {
+          "schema": "aten::resolve_conj",
+          "function": "resolve_conj",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resolve_conj.py#L262",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1056",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L790"
+        }
+      ]
+    },
+    "aten.resolve_neg": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resolve_neg.py#L24",
+      "overloads": [
+        {
+          "schema": "aten::resolve_neg",
+          "function": "resolve_neg",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resolve_neg.py#L24",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1057",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L791"
+        }
+      ]
+    },
+    "aten.sigmoid": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sigmoid.py#L44",
+      "overloads": [
+        {
+          "schema": "aten::sigmoid",
+          "function": "sigmoid",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sigmoid.py#L44",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1094",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L831"
+        }
+      ]
+    },
+    "aten.ne": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ne.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::ne.Scalar",
+          "function": "ne_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ne.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L943",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L696"
+        },
+        {
+          "schema": "aten::ne.Tensor",
+          "function": "ne",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ne.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L944",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L696"
+        }
+      ]
+    },
+    "aten.cumsum": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cumsum.py#L384",
+      "overloads": [
+        {
+          "schema": "aten::cumsum",
+          "function": "cumsum",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cumsum.py#L384",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L514",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L351"
+        },
+        {
+          "schema": "aten::cumsum.out",
+          "function": "cumsum_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cumsum.py#L389",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L515",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L351"
+        }
+      ]
+    },
+    "aten.mm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mm.py#L572",
+      "overloads": [
+        {
+          "schema": "aten::mm",
+          "function": "mm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mm.py#L572",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L908",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L670"
+        },
+        {
+          "schema": "aten::mm.out",
+          "function": "mm_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mm.py#L601",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L909",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L670"
+        }
+      ]
+    },
+    "aten.broadcast_to": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/broadcast_to.py#L63",
+      "overloads": [
+        {
+          "schema": "aten::broadcast_to",
+          "function": "broadcast_to",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/broadcast_to.py#L63",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L438",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L291"
+        }
+      ]
+    },
+    "aten.addmm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/addmm.py#L196",
+      "overloads": [
+        {
+          "schema": "aten::addmm",
+          "function": "addmm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/addmm.py#L196",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L328",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L193"
+        },
+        {
+          "schema": "aten::addmm.dtype",
+          "function": "addmm_dtype",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/addmm.py#L224",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L329",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L193"
+        },
+        {
+          "schema": "aten::addmm.dtype_out",
+          "function": "addmm_dtype_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/addmm.py#L234",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L330",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L193"
+        },
+        {
+          "schema": "aten::addmm.out",
+          "function": "addmm_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/addmm.py#L210",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L331",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L193"
+        }
+      ]
+    },
+    "aten.zero_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros.py#L57",
+      "overloads": [
+        {
+          "schema": "aten::zero_",
+          "function": "zero_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros.py#L57",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1288",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1029"
+        }
+      ]
+    },
+    "aten.rsqrt": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rsqrt.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::rsqrt",
+          "function": "rsqrt",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rsqrt.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1067",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L800"
+        }
+      ]
+    },
+    "aten.pow": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pow.py#L64",
+      "overloads": [
+        {
+          "schema": "aten::pow.Scalar",
+          "function": "pow_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pow.py#L64",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L998",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L742"
+        },
+        {
+          "schema": "aten::pow.Tensor_Scalar",
+          "function": "pow_tensor_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pow.py#L48",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L999",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L742"
+        },
+        {
+          "schema": "aten::pow.Tensor_Tensor",
+          "function": "pow_tensor_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pow.py#L32",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1000",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L742"
+        }
+      ]
+    },
+    "aten.mean": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mean.py#L79",
+      "overloads": [
+        {
+          "schema": "aten::mean",
+          "function": "mean",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mean.py#L79",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L893",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L661"
+        },
+        {
+          "schema": "aten::mean.dim",
+          "function": "mean_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mean.py#L400",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L894",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L661"
+        }
+      ]
+    },
+    "aten.neg": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/neg.py#L30",
+      "overloads": [
+        {
+          "schema": "aten::neg",
+          "function": "neg",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/neg.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L949",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L698"
+        }
+      ]
+    },
+    "aten.sub": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sub.py#L58",
+      "overloads": [
+        {
+          "schema": "aten::sub.Tensor",
+          "function": "sub",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sub.py#L58",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1202",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L940"
+        }
+      ]
+    },
+    "aten.pad": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pad.py#L477",
+      "overloads": [
+        {
+          "schema": "aten::pad",
+          "function": "pad",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pad.py#L477",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L986",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L729"
+        }
+      ]
+    },
+    "aten._scaled_dot_product_efficient_attention": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_efficient_attention.py#L40",
+      "overloads": [
+        {
+          "schema": "aten::_scaled_dot_product_efficient_attention",
+          "function": "_scaled_dot_product_efficient_attention",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_efficient_attention.py#L40",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L229",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L133"
+        }
+      ]
+    },
+    "aten.fill_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/fill.py#L100",
+      "overloads": [
+        {
+          "schema": "aten::fill_.Scalar",
+          "function": "fill_scalar_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/fill.py#L100",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L615",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L414"
+        },
+        {
+          "schema": "aten::fill_.Tensor",
+          "function": "fill_tensor_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/fill.py#L87",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L616",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L414"
+        }
+      ]
+    },
+    "aten.bmm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bmm.py#L157",
+      "overloads": [
+        {
+          "schema": "aten::bmm",
+          "function": "bmm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bmm.py#L157",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L435",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L288"
+        },
+        {
+          "schema": "aten::bmm.out",
+          "function": "bmm_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bmm.py#L192",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L436",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L288"
+        }
+      ]
+    },
+    "aten.where": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/where.py#L85",
+      "overloads": [
+        {
+          "schema": "aten::where.self",
+          "function": "where_self",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/where.py#L85",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1276",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1013"
+        },
+        {
+          "schema": "aten::where.self_out",
+          "function": "where_self_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/where.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1277",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1013"
+        }
+      ]
+    },
+    "aten.scalar_tensor": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/scalar_tensor.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::scalar_tensor",
+          "function": "scalar_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/scalar_tensor.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1071",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L802"
+        }
+      ]
+    },
+    "aten.silu": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/silu.py#L44",
+      "overloads": [
+        {
+          "schema": "aten::silu",
+          "function": "silu",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/silu.py#L44",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1101",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L834"
+        }
+      ]
+    },
+    "aten._flash_attention_forward": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_flash_attention_forward.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::_flash_attention_forward",
+          "function": "_flash_attention_forward",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_flash_attention_forward.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L158",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L72"
+        }
+      ]
+    },
+    "aten._scaled_dot_product_flash_attention": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_flash_attention.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::_scaled_dot_product_flash_attention",
+          "function": "_scaled_dot_product_flash_attention",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_scaled_dot_product_flash_attention.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L237",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L136"
+        }
+      ]
+    },
+    "aten.split_with_sizes": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/split_with_sizes.py#L48",
+      "overloads": [
+        {
+          "schema": "aten::split_with_sizes",
+          "function": "split_with_sizes",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/split_with_sizes.py#L48",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1192",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L933"
+        }
+      ]
+    },
+    "aten.narrow": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/narrow.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::narrow",
+          "function": "narrow",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/narrow.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L933",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L690"
+        }
+      ]
+    },
+    "aten.index": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index.py#L690",
+      "overloads": [
+        {
+          "schema": "aten::index.Tensor",
+          "function": "index",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index.py#L690",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L719",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L521"
+        }
+      ]
+    },
+    "aten.arange": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/arange.py#L85",
+      "overloads": [
+        {
+          "schema": "aten::arange",
+          "function": "arange",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/arange.py#L85",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L354",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L210"
+        },
+        {
+          "schema": "aten::arange.start",
+          "function": "arange_start",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/arange.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L355",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L210"
+        },
+        {
+          "schema": "aten::arange.start_step",
+          "function": "arange_start",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/arange.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L356",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L210"
+        }
+      ]
+    },
+    "aten._reshape_alias": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_reshape_alias.py#L22",
+      "overloads": [
+        {
+          "schema": "aten::_reshape_alias",
+          "function": "_reshape_alias",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_reshape_alias.py#L22",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L216",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L123"
+        }
+      ]
+    },
+    "aten.zeros": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::zeros",
+          "function": "zeros",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1289",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1029"
+        }
+      ]
+    },
+    "aten.cos": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cos.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::cos",
+          "function": "cos",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cos.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L496",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L337"
+        }
+      ]
+    },
+    "aten.sin": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sin.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::sin",
+          "function": "sin",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sin.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1104",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L835"
+        }
+      ]
+    },
+    "aten.flatten": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/flatten.py#L11",
+      "overloads": [
+        {
+          "schema": "aten::flatten.using_ints",
+          "function": "flatten",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/flatten.py#L11",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L620",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L432"
+        }
+      ]
+    },
+    "aten.broadcast_tensors": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/broadcast_tensors.py#L54",
+      "overloads": [
+        {
+          "schema": "aten::broadcast_tensors",
+          "function": "broadcast_tensors",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/broadcast_tensors.py#L54",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L437",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L290"
+        }
+      ]
+    },
+    "aten.bitwise_and": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L46",
+      "overloads": [
+        {
+          "schema": "aten::bitwise_and.Scalar",
+          "function": "bitwise_and_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L46",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L411",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L262"
+        },
+        {
+          "schema": "aten::bitwise_and.Scalar_Tensor",
+          "function": "bitwise_and_scalar_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L56",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L412",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L262"
+        },
+        {
+          "schema": "aten::bitwise_and.Tensor",
+          "function": "bitwise_and_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L413",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L262"
+        }
+      ]
+    },
+    "aten.gather": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gather.py#L199",
+      "overloads": [
+        {
+          "schema": "aten::gather",
+          "function": "gather",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gather.py#L199",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L655",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L464"
+        }
+      ]
+    },
+    "aten.__and__": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L46",
+      "overloads": [
+        {
+          "schema": "aten::__and__.Scalar",
+          "function": "bitwise_and_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L46",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L81",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L262"
+        },
+        {
+          "schema": "aten::__and__.Tensor",
+          "function": "bitwise_and_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_and.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L82",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L262"
+        }
+      ]
+    },
+    "aten.conv2d": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv2d.py#L666",
+      "overloads": [
+        {
+          "schema": "aten::conv2d",
+          "function": "conv2d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv2d.py#L666",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L477",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L322"
+        },
+        {
+          "schema": "aten::conv2d.padding",
+          "function": "conv2d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv2d.py#L666",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L478",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L322"
+        }
+      ]
+    },
+    "aten.full": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/full.py#L66",
+      "overloads": [
+        {
+          "schema": "aten::full",
+          "function": "full",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/full.py#L66",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L653",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L461"
+        }
+      ]
+    },
+    "aten.bitwise_not": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_not.py#L30",
+      "overloads": [
+        {
+          "schema": "aten::bitwise_not",
+          "function": "bitwise_not",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_not.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L418",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L270"
+        }
+      ]
+    },
+    "aten.lt": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/lt.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::lt.Scalar",
+          "function": "lt_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/lt.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L866",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L635"
+        },
+        {
+          "schema": "aten::lt.Tensor",
+          "function": "lt",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/lt.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L867",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L635"
+        }
+      ]
+    },
+    "aten.le": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/le.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::le.Scalar",
+          "function": "le_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/le.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L748",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L542"
+        },
+        {
+          "schema": "aten::le.Tensor",
+          "function": "le",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/le.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L749",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L542"
+        }
+      ]
+    },
+    "aten.gt": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gt.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::gt.Scalar",
+          "function": "gt_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gt.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L681",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L487"
+        },
+        {
+          "schema": "aten::gt.Tensor",
+          "function": "gt",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/gt.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L682",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L487"
+        }
+      ]
+    },
+    "aten.new_ones": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/new_ones.py#L27",
+      "overloads": [
+        {
+          "schema": "aten::new_ones",
+          "function": "new_ones",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/new_ones.py#L27",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L954",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L702"
+        }
+      ]
+    },
+    "aten.abs": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/abs.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::abs",
+          "function": "abs",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/abs.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L300",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L174"
+        }
+      ]
+    },
+    "aten.argmax": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/argmax.py#L195",
+      "overloads": [
+        {
+          "schema": "aten::argmax",
+          "function": "argmax",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/argmax.py#L195",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L375",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L221"
+        }
+      ]
+    },
+    "aten.alias": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/alias.py#L9",
+      "overloads": [
+        {
+          "schema": "aten::alias",
+          "function": "alias",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/alias.py#L9",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L339",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L200"
+        }
+      ]
+    },
+    "aten.any": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/any.py#L106",
+      "overloads": [
+        {
+          "schema": "aten::any",
+          "function": "any",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/any.py#L106",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L351",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L209"
+        },
+        {
+          "schema": "aten::any.dim",
+          "function": "any_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/any.py#L127",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L352",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L209"
+        },
+        {
+          "schema": "aten::any.dims",
+          "function": "any_dims",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/any.py#L372",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L353",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L209"
+        }
+      ]
+    },
+    "aten.nonzero": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/nonzero.py#L59",
+      "overloads": [
+        {
+          "schema": "aten::nonzero",
+          "function": "nonzero",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/nonzero.py#L59",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L963",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L712"
+        }
+      ]
+    },
+    "aten.unflatten": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unflatten.py#L10",
+      "overloads": [
+        {
+          "schema": "aten::unflatten",
+          "function": "unflatten",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unflatten.py#L10",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1248",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L970"
+        }
+      ]
+    },
+    "aten.chunk": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/chunk.py#L10",
+      "overloads": [
+        {
+          "schema": "aten::chunk",
+          "function": "chunk",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/chunk.py#L10",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L456",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L303"
+        }
+      ]
+    },
+    "aten.empty_permuted": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/empty_permuted.py#L63",
+      "overloads": [
+        {
+          "schema": "aten::empty_permuted",
+          "function": "empty_permuted",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/empty_permuted.py#L63",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L559",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L380"
+        }
+      ]
+    },
+    "aten.repeat": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat.py#L453",
+      "overloads": [
+        {
+          "schema": "aten::repeat",
+          "function": "repeat",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat.py#L453",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1040",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L774"
+        }
+      ]
+    },
+    "aten.isinf": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isinf.py#L33",
+      "overloads": [
+        {
+          "schema": "aten::isinf",
+          "function": "isinf",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isinf.py#L33",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L739",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L533"
+        }
+      ]
+    },
+    "aten.floor_divide": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L283",
+      "overloads": [
+        {
+          "schema": "aten::floor_divide",
+          "function": "floor_divide",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L283",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L635",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        },
+        {
+          "schema": "aten::floor_divide.Scalar",
+          "function": "floor_divide",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L283",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L636",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        }
+      ]
+    },
+    "aten.div_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L317",
+      "overloads": [
+        {
+          "schema": "aten::div_.Scalar_mode",
+          "function": "div_mode_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L317",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L538",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        },
+        {
+          "schema": "aten::div_.Tensor_mode",
+          "function": "div_mode_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L317",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L540",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        }
+      ]
+    },
+    "aten.sub_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sub.py#L109",
+      "overloads": [
+        {
+          "schema": "aten::sub_.Tensor",
+          "function": "sub_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sub.py#L109",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1203",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L940"
+        }
+      ]
+    },
+    "aten.sqrt": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sqrt.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::sqrt",
+          "function": "sqrt",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sqrt.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1194",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L935"
+        }
+      ]
+    },
+    "aten.nonzero_numpy": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/nonzero_numpy.py#L22",
+      "overloads": [
+        {
+          "schema": "aten::nonzero_numpy",
+          "function": "nonzero_numpy",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/nonzero_numpy.py#L22",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L964",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L713"
+        }
+      ]
+    },
+    "aten.relu": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/relu.py#L37",
+      "overloads": [
+        {
+          "schema": "aten::relu",
+          "function": "relu",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/relu.py#L37",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1029",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L769"
+        }
+      ]
+    },
+    "aten.masked_fill_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L59",
+      "overloads": [
+        {
+          "schema": "aten::masked_fill_.Scalar",
+          "function": "masked_fill_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L59",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L875",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L639"
+        },
+        {
+          "schema": "aten::masked_fill_.Tensor",
+          "function": "masked_fill_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_fill.py#L59",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L876",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L639"
+        }
+      ]
+    },
+    "aten.sort": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sort.py#L377",
+      "overloads": [
+        {
+          "schema": "aten::sort",
+          "function": "sort",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sort.py#L377",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1122",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L856"
+        },
+        {
+          "schema": "aten::sort.stable",
+          "function": "sort_stable",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sort.py#L383",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1123",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L856"
+        }
+      ]
+    },
+    "aten.index_put_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_put.py#L287",
+      "overloads": [
+        {
+          "schema": "aten::index_put_",
+          "function": "index_put_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_put.py#L287",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L729",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L525"
+        }
+      ]
+    },
+    "aten.repeat_interleave": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat_interleave.py#L35",
+      "overloads": [
+        {
+          "schema": "aten::repeat_interleave.self_int",
+          "function": "repeat_interleave_self_int",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat_interleave.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1041",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L775"
+        },
+        {
+          "schema": "aten::repeat_interleave.self_Tensor",
+          "function": "repeat_interleave_self_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat_interleave.py#L124",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1042",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L775"
+        },
+        {
+          "schema": "aten::repeat_interleave.Tensor",
+          "function": "repeat_interleave_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/repeat_interleave.py#L98",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1043",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L775"
+        }
+      ]
+    },
+    "aten.var_mean": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/var_mean.py#L139",
+      "overloads": [
+        {
+          "schema": "aten::var_mean.correction",
+          "function": "var_mean",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/var_mean.py#L139",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1271",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1001"
+        }
+      ]
+    },
+    "aten.exp": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/exp.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::exp",
+          "function": "exp",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/exp.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L571",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L385"
+        },
+        {
+          "schema": "aten::exp.out",
+          "function": "exp_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/exp.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L572",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L385"
+        }
+      ]
+    },
+    "aten.round_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/round.py#L189",
+      "overloads": [
+        {
+          "schema": "aten::round_",
+          "function": "round_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/round.py#L189",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1064",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L797"
+        }
+      ]
+    },
+    "aten.isnan": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isnan.py#L33",
+      "overloads": [
+        {
+          "schema": "aten::isnan",
+          "function": "isnan",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isnan.py#L33",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L740",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L534"
+        }
+      ]
+    },
+    "aten.median": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/median.py#L1233",
+      "overloads": [
+        {
+          "schema": "aten::median",
+          "function": "median",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/median.py#L1233",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L895",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L662"
+        },
+        {
+          "schema": "aten::median.dim",
+          "function": "median_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/median.py#L1275",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L896",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L662"
+        },
+        {
+          "schema": "aten::median.dim_values",
+          "function": "median_dim_values",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/median.py#L1380",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L897",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L662"
+        },
+        {
+          "schema": "aten::median.out",
+          "function": "median_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/median.py#L1270",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L898",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L662"
+        }
+      ]
+    },
+    "aten.max": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/max.py#L111",
+      "overloads": [
+        {
+          "schema": "aten::max",
+          "function": "max",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/max.py#L111",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L882",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L644"
+        },
+        {
+          "schema": "aten::max.dim",
+          "function": "max_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/max.py#L129",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L883",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L644"
+        }
+      ]
+    },
+    "aten._upsample_bicubic2d_aa": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/upsample_bicubic2d_aa.py#L493",
+      "overloads": [
+        {
+          "schema": "aten::_upsample_bicubic2d_aa",
+          "function": "_upsample_bicubic2d_aa",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/upsample_bicubic2d_aa.py#L493",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L276",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L983"
+        }
+      ]
+    },
+    "aten.clamp_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L113",
+      "overloads": [
+        {
+          "schema": "aten::clamp_",
+          "function": "clamp_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L113",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L459",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        },
+        {
+          "schema": "aten::clamp_.Tensor",
+          "function": "clamp_tensor_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L55",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L460",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        }
+      ]
+    },
+    "aten.ones": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ones.py#L44",
+      "overloads": [
+        {
+          "schema": "aten::ones",
+          "function": "ones",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ones.py#L44",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L982",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L726"
+        }
+      ]
+    },
+    "aten._unique2": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unique.py#L787",
+      "overloads": [
+        {
+          "schema": "aten::_unique2",
+          "function": "_unique2",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unique.py#L787",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L271",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L975"
+        }
+      ]
+    },
+    "aten.erf": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/erf.py#L32",
+      "overloads": [
+        {
+          "schema": "aten::erf",
+          "function": "erf",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/erf.py#L32",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L565",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L383"
+        }
+      ]
+    },
+    "aten.log": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/log.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::log",
+          "function": "log",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/log.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L829",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L601"
+        }
+      ]
+    },
+    "aten.tril": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/tril.py#L829",
+      "overloads": [
+        {
+          "schema": "aten::tril",
+          "function": "tril",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/tril.py#L829",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1233",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L963"
+        },
+        {
+          "schema": "aten::tril.out",
+          "function": "tril_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/tril.py#L857",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1234",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L963"
+        }
+      ]
+    },
+    "aten.prod": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/prod.py#L65",
+      "overloads": [
+        {
+          "schema": "aten::prod",
+          "function": "prod",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/prod.py#L65",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1004",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L750"
+        },
+        {
+          "schema": "aten::prod.dim_int",
+          "function": "prod_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/prod.py#L193",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1005",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L750"
+        }
+      ]
+    },
+    "aten.ge": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ge.py#L42",
+      "overloads": [
+        {
+          "schema": "aten::ge.Scalar",
+          "function": "ge_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ge.py#L42",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L660",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L468"
+        },
+        {
+          "schema": "aten::ge.Tensor",
+          "function": "ge",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ge.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L661",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L468"
+        }
+      ]
+    },
+    "aten.remainder": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/remainder.py#L53",
+      "overloads": [
+        {
+          "schema": "aten::remainder",
+          "function": "remainder",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/remainder.py#L53",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1032",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L771"
+        },
+        {
+          "schema": "aten::remainder.Scalar",
+          "function": "remainder",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/remainder.py#L53",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1033",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L771"
+        },
+        {
+          "schema": "aten::remainder.Scalar_Tensor",
+          "function": "remainder",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/remainder.py#L53",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1034",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L771"
+        },
+        {
+          "schema": "aten::remainder.Tensor",
+          "function": "remainder",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/remainder.py#L53",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1035",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L771"
+        }
+      ]
+    },
+    "aten.triu": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/triu.py#L123",
+      "overloads": [
+        {
+          "schema": "aten::triu",
+          "function": "triu",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/triu.py#L123",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1236",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L964"
+        }
+      ]
+    },
+    "aten.bitwise_or": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L46",
+      "overloads": [
+        {
+          "schema": "aten::bitwise_or.Scalar",
+          "function": "bitwise_or_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L46",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L420",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        },
+        {
+          "schema": "aten::bitwise_or.Scalar_Tensor",
+          "function": "bitwise_or_scalar_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L56",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L421",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        },
+        {
+          "schema": "aten::bitwise_or.Tensor",
+          "function": "bitwise_or_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L422",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        }
+      ]
+    },
+    "aten.conv1d": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv1d.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::conv1d",
+          "function": "conv1d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv1d.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L475",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L321"
+        },
+        {
+          "schema": "aten::conv1d.padding",
+          "function": "conv1d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv1d.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L476",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L321"
+        }
+      ]
+    },
+    "aten._safe_softmax": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_safe_softmax.py#L52",
+      "overloads": [
+        {
+          "schema": "aten::_safe_softmax",
+          "function": "_safe_softmax",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_safe_softmax.py#L52",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L219",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L126"
+        }
+      ]
+    },
+    "aten.floor": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/floor.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::floor",
+          "function": "floor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/floor.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L632",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L446"
+        },
+        {
+          "schema": "aten::floor.out",
+          "function": "floor_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/floor.py#L36",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L633",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L446"
+        }
+      ]
+    },
+    "aten.equal": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eq.py#L56",
+      "overloads": [
+        {
+          "schema": "aten::equal",
+          "function": "equal",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eq.py#L56",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L564",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L381"
+        }
+      ]
+    },
+    "aten.index_add_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_add.py#L285",
+      "overloads": [
+        {
+          "schema": "aten::index_add_",
+          "function": "index_add_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_add.py#L285",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L721",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L522"
+        }
+      ]
+    },
+    "aten.clip": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clip.py#L45",
+      "overloads": [
+        {
+          "schema": "aten::clip",
+          "function": "clip",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clip.py#L45",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L465",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L313"
+        }
+      ]
+    },
+    "aten.linspace": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/linspace.py#L50",
+      "overloads": [
+        {
+          "schema": "aten::linspace",
+          "function": "linspace",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/linspace.py#L50",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L828",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L600"
+        }
+      ]
+    },
+    "aten.zeros_like": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros_like.py#L26",
+      "overloads": [
+        {
+          "schema": "aten::zeros_like",
+          "function": "zeros_like",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/zeros_like.py#L26",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1290",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L1030"
+        }
+      ]
+    },
+    "aten.ones_like": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ones_like.py#L26",
+      "overloads": [
+        {
+          "schema": "aten::ones_like",
+          "function": "ones_like",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ones_like.py#L26",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L983",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L727"
+        }
+      ]
+    },
+    "aten.masked_scatter": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_scatter.py#L197",
+      "overloads": [
+        {
+          "schema": "aten::masked_scatter",
+          "function": "masked_scatter",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_scatter.py#L197",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L877",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L640"
+        }
+      ]
+    },
+    "aten.flip": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/flip.py#L32",
+      "overloads": [
+        {
+          "schema": "aten::flip",
+          "function": "flip",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/flip.py#L32",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L621",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L433"
+        }
+      ]
+    },
+    "aten.baddbmm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/baddbmm.py#L274",
+      "overloads": [
+        {
+          "schema": "aten::baddbmm",
+          "function": "baddbmm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/baddbmm.py#L274",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L398",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L246"
+        },
+        {
+          "schema": "aten::baddbmm.out",
+          "function": "baddbmm_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/baddbmm.py#L256",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L399",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L246"
+        }
+      ]
+    },
+    "aten.conv3d": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv3d.py#L237",
+      "overloads": [
+        {
+          "schema": "aten::conv3d",
+          "function": "conv3d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv3d.py#L237",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L479",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L323"
+        },
+        {
+          "schema": "aten::conv3d.padding",
+          "function": "conv3d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv3d.py#L237",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L480",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L323"
+        }
+      ]
+    },
+    "aten.__or__": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L46",
+      "overloads": [
+        {
+          "schema": "aten::__or__.Scalar",
+          "function": "bitwise_or_scalar",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L46",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L90",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        },
+        {
+          "schema": "aten::__or__.Tensor",
+          "function": "bitwise_or_tensor",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L91",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        }
+      ]
+    },
+    "aten.mul_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mul.py#L775",
+      "overloads": [
+        {
+          "schema": "aten::mul_.Tensor",
+          "function": "mul_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/mul.py#L775",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L914",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L674"
+        }
+      ]
+    },
+    "aten.outer": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/fused/outer.py#L50",
+      "overloads": [
+        {
+          "schema": "aten::outer",
+          "function": "outer",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/fused/outer.py#L50",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L985",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/fused/__init__.py#L91"
+        }
+      ]
+    },
+    "aten.eye": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eye.py#L27",
+      "overloads": [
+        {
+          "schema": "aten::eye",
+          "function": "eye",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eye.py#L27",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L584",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L393"
+        },
+        {
+          "schema": "aten::eye.m",
+          "function": "eye_m",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/eye_m.py#L52",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L585",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L394"
+        }
+      ]
+    },
+    "aten.full_like": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/full_like.py#L24",
+      "overloads": [
+        {
+          "schema": "aten::full_like",
+          "function": "full_like",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/full_like.py#L24",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L654",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L462"
+        }
+      ]
+    },
+    "aten.logical_not": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/logical_not.py#L32",
+      "overloads": [
+        {
+          "schema": "aten::logical_not",
+          "function": "logical_not",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/logical_not.py#L32",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L853",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L625"
+        }
+      ]
+    },
+    "aten.softplus": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/softplus.py#L48",
+      "overloads": [
+        {
+          "schema": "aten::softplus",
+          "function": "softplus",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/softplus.py#L48",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1118",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L854"
+        }
+      ]
+    },
+    "aten.min": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/min.py#L113",
+      "overloads": [
+        {
+          "schema": "aten::min",
+          "function": "min",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/min.py#L113",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L899",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L663"
+        },
+        {
+          "schema": "aten::min.dim",
+          "function": "min_dim",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/min.py#L130",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L900",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L663"
+        }
+      ]
+    },
+    "aten.minimum": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/minimum.py#L36",
+      "overloads": [
+        {
+          "schema": "aten::minimum",
+          "function": "minimum",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/minimum.py#L36",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L901",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L664"
+        }
+      ]
+    },
+    "aten.unique_consecutive": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unique_consecutive.py#L466",
+      "overloads": [
+        {
+          "schema": "aten::unique_consecutive",
+          "function": "unique_consecutive",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unique_consecutive.py#L466",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1253",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L976"
+        }
+      ]
+    },
+    "aten.isin": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isin.py#L264",
+      "overloads": [
+        {
+          "schema": "aten::isin.Scalar_Tensor",
+          "function": "isin",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isin.py#L264",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L736",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L532"
+        },
+        {
+          "schema": "aten::isin.Tensor_Scalar",
+          "function": "isin",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isin.py#L264",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L737",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L532"
+        },
+        {
+          "schema": "aten::isin.Tensor_Tensor",
+          "function": "isin",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isin.py#L264",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L738",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L532"
+        }
+      ]
+    },
+    "aten._upsample_bilinear2d_aa": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_upsample_bilinear2d_aa.py#L166",
+      "overloads": [
+        {
+          "schema": "aten::_upsample_bilinear2d_aa",
+          "function": "_upsample_bilinear2d_aa",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_upsample_bilinear2d_aa.py#L166",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L278",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L156"
+        }
+      ]
+    },
+    "aten.unfold": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unfold.py#L9",
+      "overloads": [
+        {
+          "schema": "aten::unfold",
+          "function": "unfold",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/unfold.py#L9",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1249",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L971"
+        }
+      ]
+    },
+    "aten.bitwise_or_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L51",
+      "overloads": [
+        {
+          "schema": "aten::bitwise_or_.Scalar",
+          "function": "bitwise_or_scalar_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L51",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L423",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        },
+        {
+          "schema": "aten::bitwise_or_.Tensor",
+          "function": "bitwise_or_tensor_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L424",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        }
+      ]
+    },
+    "aten.bucketize": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bucketize.py#L92",
+      "overloads": [
+        {
+          "schema": "aten::bucketize.Tensor",
+          "function": "bucketize",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bucketize.py#L92",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L439",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L292"
+        }
+      ]
+    },
+    "aten.one_hot": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/one_hot.py#L50",
+      "overloads": [
+        {
+          "schema": "aten::one_hot",
+          "function": "one_hot",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/one_hot.py#L50",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L981",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L725"
+        }
+      ]
+    },
+    "aten.reciprocal": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/reciprocal.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::reciprocal",
+          "function": "reciprocal",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/reciprocal.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1018",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L762"
+        }
+      ]
+    },
+    "aten.resize_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resize.py#L66",
+      "overloads": [
+        {
+          "schema": "aten::resize_",
+          "function": "resize_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/resize.py#L66",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1053",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L788"
+        }
+      ]
+    },
+    "aten.topk": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/topk.py#L559",
+      "overloads": [
+        {
+          "schema": "aten::topk",
+          "function": "topk",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/topk.py#L559",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1230",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L959"
+        }
+      ]
+    },
+    "aten.ceil": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ceil.py#L31",
+      "overloads": [
+        {
+          "schema": "aten::ceil",
+          "function": "ceil",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ceil.py#L31",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L445",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L296"
+        },
+        {
+          "schema": "aten::ceil.out",
+          "function": "ceil_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/ceil.py#L36",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L446",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L296"
+        }
+      ]
+    },
+    "aten.sign": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sign.py#L91",
+      "overloads": [
+        {
+          "schema": "aten::sign",
+          "function": "sign",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sign.py#L91",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1097",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L832"
+        },
+        {
+          "schema": "aten::sign.out",
+          "function": "sign_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/sign.py#L97",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1098",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L832"
+        }
+      ]
+    },
+    "aten.clamp_min_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L94",
+      "overloads": [
+        {
+          "schema": "aten::clamp_min_",
+          "function": "clamp_min_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/clamp.py#L94",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L464",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L304"
+        }
+      ]
+    },
+    "aten.index_select": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_select.py#L55",
+      "overloads": [
+        {
+          "schema": "aten::index_select",
+          "function": "index_select",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_select.py#L55",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L731",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L527"
+        }
+      ]
+    },
+    "aten._is_all_true": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_is_all_true.py#L68",
+      "overloads": [
+        {
+          "schema": "aten::_is_all_true",
+          "function": "_is_all_true",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_is_all_true.py#L68",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L181",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L91"
+        }
+      ]
+    },
+    "aten.argsort": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/argsort.py#L22",
+      "overloads": [
+        {
+          "schema": "aten::argsort",
+          "function": "argsort",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/argsort.py#L22",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L377",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L223"
+        }
+      ]
+    },
+    "aten.divide": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L304",
+      "overloads": [
+        {
+          "schema": "aten::divide.Scalar_mode",
+          "function": "div_mode",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L304",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L542",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        },
+        {
+          "schema": "aten::divide.Tensor",
+          "function": "divide",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/divide.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L543",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L371"
+        },
+        {
+          "schema": "aten::divide.Tensor_mode",
+          "function": "div_mode",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/div.py#L304",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L544",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L364"
+        }
+      ]
+    },
+    "aten.maximum": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/maximum.py#L37",
+      "overloads": [
+        {
+          "schema": "aten::maximum",
+          "function": "maximum",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/maximum.py#L37",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L892",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L660"
+        }
+      ]
+    },
+    "aten.__ior__": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L51",
+      "overloads": [
+        {
+          "schema": "aten::__ior__.Scalar",
+          "function": "bitwise_or_scalar_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L51",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L84",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        },
+        {
+          "schema": "aten::__ior__.Tensor",
+          "function": "bitwise_or_tensor_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/bitwise_or.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L85",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L271"
+        }
+      ]
+    },
+    "aten.round": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/round.py#L137",
+      "overloads": [
+        {
+          "schema": "aten::round",
+          "function": "round",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/round.py#L137",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1062",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L797"
+        },
+        {
+          "schema": "aten::round.out",
+          "function": "round_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/round.py#L142",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1063",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L797"
+        }
+      ]
+    },
+    "aten.avg_pool2d": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/avg_pool2d.py#L302",
+      "overloads": [
+        {
+          "schema": "aten::avg_pool2d",
+          "function": "avg_pool2d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/avg_pool2d.py#L302",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L394",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L244"
+        }
+      ]
+    },
+    "aten.concat": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/concat.py#L26",
+      "overloads": [
+        {
+          "schema": "aten::concat",
+          "function": "concat",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/concat.py#L26",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L470",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L316"
+        }
+      ]
+    },
+    "aten.constant_pad_nd": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pad.py#L508",
+      "overloads": [
+        {
+          "schema": "aten::constant_pad_nd",
+          "function": "constant_pad_nd",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/pad.py#L508",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L474",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L729"
+        }
+      ]
+    },
+    "aten.cudnn_convolution": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cudnn_convolution.py#L24",
+      "overloads": [
+        {
+          "schema": "aten::cudnn_convolution",
+          "function": "cudnn_convolution",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/cudnn_convolution.py#L24",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L507",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L345"
+        }
+      ]
+    },
+    "aten._batch_norm_impl_index": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_batch_norm_impl_index.py#L193",
+      "overloads": [
+        {
+          "schema": "aten::_batch_norm_impl_index",
+          "function": "batch_norm_impl_index",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_batch_norm_impl_index.py#L193",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L109",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L28"
+        }
+      ]
+    },
+    "aten.native_batch_norm": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/native_batch_norm.py#L23",
+      "overloads": [
+        {
+          "schema": "aten::native_batch_norm",
+          "function": "native_batch_norm",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/native_batch_norm.py#L23",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L935",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L692"
+        }
+      ]
+    },
+    "aten._index_put_impl_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_put.py#L383",
+      "overloads": [
+        {
+          "schema": "aten::_index_put_impl_",
+          "function": "_index_put_impl_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_put.py#L383",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L180",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L525"
+        }
+      ]
+    },
+    "aten._convolution_mode": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_convolution_mode.py#L46",
+      "overloads": [
+        {
+          "schema": "aten::_convolution_mode",
+          "function": "_convolution_mode",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/_convolution_mode.py#L46",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L126",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L49"
+        }
+      ]
+    },
+    "aten.isneginf": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isneginf.py#L32",
+      "overloads": [
+        {
+          "schema": "aten::isneginf",
+          "function": "isneginf",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isneginf.py#L32",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L741",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L535"
+        },
+        {
+          "schema": "aten::isneginf.out",
+          "function": "isneginf_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/isneginf.py#L37",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L742",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L535"
+        }
+      ]
+    },
+    "aten.scatter_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/scatter.py#L379",
+      "overloads": [
+        {
+          "schema": "aten::scatter_.reduce",
+          "function": "scatter_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/scatter.py#L379",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1074",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L806"
+        },
+        {
+          "schema": "aten::scatter_.src",
+          "function": "scatter_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/scatter.py#L379",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1075",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L806"
+        }
+      ]
+    },
+    "aten._conv_depthwise2d": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv_depthwise2d.py#L22",
+      "overloads": [
+        {
+          "schema": "aten::_conv_depthwise2d",
+          "function": "_conv_depthwise2d",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/conv_depthwise2d.py#L22",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L123",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L324"
+        }
+      ]
+    },
+    "aten.masked_scatter_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_scatter.py#L221",
+      "overloads": [
+        {
+          "schema": "aten::masked_scatter_",
+          "function": "masked_scatter_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/masked_scatter.py#L221",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L878",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L640"
+        }
+      ]
+    },
+    "aten.rand": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rand.py#L67",
+      "overloads": [
+        {
+          "schema": "aten::rand",
+          "function": "rand",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/rand.py#L67",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1010",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L754"
+        }
+      ]
+    },
+    "aten.square": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/square.py#L30",
+      "overloads": [
+        {
+          "schema": "aten::square",
+          "function": "square",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/square.py#L30",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1196",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L936"
+        },
+        {
+          "schema": "aten::square.out",
+          "function": "square_out",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/square.py#L35",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1197",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L936"
+        }
+      ]
+    },
+    "aten.uniform_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/uniform.py#L67",
+      "overloads": [
+        {
+          "schema": "aten::uniform_",
+          "function": "uniform_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/uniform.py#L67",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1252",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L974"
+        }
+      ]
+    },
+    "aten.index_copy_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_copy_.py#L330",
+      "overloads": [
+        {
+          "schema": "aten::index_copy_",
+          "function": "index_copy_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/index_copy_.py#L330",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L723",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L523"
+        }
+      ]
+    },
+    "aten.relu_": {
+      "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/relu.py#L43",
+      "overloads": [
+        {
+          "schema": "aten::relu_",
+          "function": "relu_",
+          "implementation_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/relu.py#L43",
+          "registration_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/__init__.py#L1031",
+          "export_url": "https://github.com/flagos-ai/FlagGems/blob/6ed2f39071ef85db26b7e64f0652a162f434959c/src/flag_gems/ops/__init__.py#L769"
+        }
+      ]
+    }
+  }
+}

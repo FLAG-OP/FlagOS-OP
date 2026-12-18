@@ -1,10 +1,39 @@
-# 开发报告: efficient_attention（aten::_efficient_attention_forward 六返回值）
+# efficient_attention · 开发
+
+<!-- operator-reports:begin -->
+## 当前平台交付导航
+
+本表由算子 manifest 生成。证据等级、审阅状态与随包发布资格分别列出，未登记平台保留扩展位置。硬件型号以对应 profile 的环境锁为准。
+
+| 验收项目 | 昇腾 910C | 真武 810E | 昆仑芯 P800 | 寒武纪 MLU590 | 壁仞 166M | 燧原 GCU |
+|---|---|---|---|---|---|---|
+| 环境与实现 | [ascend910](ascend/ascend910/README.md)<br>A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_pro… | — | — | — | — | — |
+| dtype | [ascend910](ascend/ascend910/development.md)<br>历史注册探针覆盖 fp16、bf16、fp32，含 causal 用例 | — | — | — | — | — |
+| shape / 布局 | [ascend910](ascend/ascend910/development.md)<br>稠密 BSHD 入口。历史测例明确检查 packed、window 和非等长反向等拒绝边界 | — | — | — | — | — |
+| 注册与分发 | [ascend910](ascend/ascend910/development.md)<br>AutogradPrivateUse1 与 PrivateUse1 双键，验证 grad、no_grad 和 inference_mode 三种模式 | — | — | — | — | — |
+| 前向 / 反向 | [ascend910](ascend/ascend910/development.md)<br>与 fp64 参考比较 dq、dk、dv，fp16 误差在 1e-2 档、fp32 在 1e-5 档，bf16 反向表格未列数值 | — | — | — | — | — |
+| 端到端 | [ascend910](ascend/ascend910/e2e.md)<br>kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp… | — | — | — | — | — |
+| 证据等级 | [ascend910](ascend/ascend910/e2e.md)<br>C1 | — | — | — | — | — |
+| 验收 / 审阅 | [ascend910](ascend/ascend910/README.md)<br>PASS | — | — | — | — | — |
+| 随包发布 | [ascend910](ascend/ascend910/README.md)<br>候选实测，尚未批准 | — | — | — | — | — |
+
+[开发对照](development.md) · [精度对照](accuracy.md) · [性能对照](performance.md) · [测试对照](test-report.md) · [端到端对照](e2e.md)
+
+点击环境名查阅对应分册。历史实验保留原适用范围，安装资格与审阅状态分别核对。
+
+<a id="original-report"></a>
+<!-- operator-reports:end -->
+
+<details>
+<summary>历史开发与验证记录（原有日期和平台范围）</summary>
+
+## 开发报告: efficient_attention（aten::_efficient_attention_forward 六返回值）
 
 > 交付批次: issue #73 收尾适配（PR #81 合入；模板补齐见后续小 PR）
 > 设备: Ascend910_9382（物理 chip 2 / `ASCEND_RT_VISIBLE_DEVICES=2`）
 > 环境: torch 2.10.0+cpu / torch_npu 2.10.0 / FlagGems 5.3.5 / CANN 9.0.0 / triton-ascend 3.5.1
 
-## 1. 采用四返回值组装的原因
+### 1. 采用四返回值组装的原因
 
 台账序号 75 的主入口 `aten::_efficient_attention_forward`（六返回值）在
 torch_npu 2.10 / CANN 9.0 无 NPU kernel（CPU fallback →
@@ -20,7 +49,7 @@ flag_gems.enable()）→ 组装 `max_seqlen_batch_q/k`（稠密即 Sq/Sk）与
 dropout>0、SQ≠SK bottom-right、attn_bias 均显式 `NotImplementedError`
 （范围登记，见 PLATFORM.md）。
 
-## 2. 训练与推理下的 LSE 契约
+### 2. 训练与推理下的 LSE 契约
 
 - **开启** `compute_log_sumexp=True`：LSE 返回 `(B,H,Sq)` fp32，
   `mark_non_differentiable`（上游梯度契约：仅 output 可微）；数值为
@@ -33,7 +62,7 @@ dropout>0、SQ≠SK bottom-right、attn_bias 均显式 `NotImplementedError`
 - 输出 layout 为 BSHD（与低层入口契约一致）；FlagGems backward 的
   BHSD 契约（全 BHSD + LSE (B,H,Sq)）在 `_EffAttnFn.backward` 对齐。
 
-## 3. 支持边界
+### 3. 支持边界
 
 | 项 | 支持 | 说明 |
 |---|---|---|
@@ -46,7 +75,7 @@ dropout>0、SQ≠SK bottom-right、attn_bias 均显式 `NotImplementedError`
 | SQ≠SK bottom-right | ❌ | NotImplementedError |
 | attn_bias | ❌ | 显式拒绝（bias 布局/对齐语义未验收） |
 
-## 4. 验证与证据
+### 4. 验证与证据
 
 | 层级 | 入口 | 结果 |
 |---|---|---|
@@ -62,9 +91,11 @@ dropout>0、SQ≠SK bottom-right、attn_bias 均显式 `NotImplementedError`
 （基线 0.294ms → 复跑 0.257ms，OK）、
 `probes/ascend910_attention_report.md` §7.1–7.6。
 
-## 5. 遗留与方向
+### 5. 遗留与方向
 
 - 真实引擎 consumer 集成（C2 加强项）。
 - packed/varlen、window、dropout、bias 路径按代表模型依赖再评估。
 - FlagGems backward 的 LSE 布局不对称（forward (B,H,S) vs backward 内部
   期望）已在调用侧对齐；上游修复后可简化。
+
+</details>

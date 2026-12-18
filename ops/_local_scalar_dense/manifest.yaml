@@ -1,0 +1,15 @@
+# Operator metadata. Profile evidence is maintained in reports/<family>/<profile>/manifest.yaml.
+name: _local_scalar_dense
+directory: _local_scalar_dense
+group: host-scalar
+purpose: 覆盖 item 底层的稠密标量私有原语。
+route: A1 · torch
+key_result: 黄金 36/36。
+evidence: C1
+platforms:
+  cambricon:
+    profiles:
+    - cambricon
+  kunlunxin:
+    profiles:
+    - p800-kunlunxin

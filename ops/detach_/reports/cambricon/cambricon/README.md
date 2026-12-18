@@ -1,0 +1,24 @@
+# detach_ · cambricon
+
+<!-- profile-report:begin -->
+在基础算子族中保留原地 detach 语义。
+
+- 实现路径为 experimental · torch。
+- 证据等级为 **C0**，审阅状态为 **未声明**。
+- 发布状态为 **未列入候选包**。
+- 已验证范围为 仅契约/直调范围——framework 脚本只跑原生 torch 前向，未消费仓库目标实现、无基线/实现对拍（output_match 固定返回），按 docs/testing.md 停在 C0。
+
+环境入口为 [设备 profile](../../../../../configs/devices/cambricon.yaml)、[环境锁](../../../../../configs/env/cambricon.lock.yaml)。
+
+实现依据为 [来源](../../../PLATFORM.md#original-report)，定位 2. cambricon（MLU590）绑定 / 实现路径与绑定结论。
+
+[开发](development.md) | [精度](accuracy.md) | [性能](performance.md) | [测试](test-report.md) | [端到端](e2e.md)
+
+公共契约和使用方式见 [算子说明](../../../README.md)。
+
+本 profile 的维护入口为 [manifest.yaml](manifest.yaml)，填写带来源的 summary 后重新生成导航，正文可独立维护。
+<!-- profile-report:end -->
+
+## 实验记录与说明
+
+本 profile 暂无新增手写记录，可在此补充复现过程、限制与原始数据说明。

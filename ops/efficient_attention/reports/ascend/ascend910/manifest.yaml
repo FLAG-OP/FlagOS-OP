@@ -1,0 +1,87 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: efficient_attention
+family: ascend
+profile: ascend910
+implementation: A1 双键（AutogradPrivateUse1+PrivateUse1）→ 稠密 BSHD 组装 → FlagGems _scaled_dot_product_efficient_attention（函数直调，BHSD）+
+  max_seqlen/philox 契约
+evidence:
+  profile: ascend910
+  level: C1
+  basis: kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal
+    fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK
+    bottom-right 显式拒绝（范围登记）
+  report: ops/efficient_attention/REPORT.md
+  status: PASS
+  review_url: https://github.com/FLAG-OP/FlagOS-OP/issues/73#issuecomment-7609625831
+source_manifest: ops/efficient_attention/manifest.yaml
+summary:
+  dtype:
+    value: "历史注册探针覆盖 fp16、bf16、fp32，含 causal 用例"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/reports/test-report.md
+      locator: "测试报告 / 探针 a1_registered"
+  shape:
+    value: "稠密 BSHD 入口。历史测例明确检查 packed、window 和非等长反向等拒绝边界"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/reports/test-report.md
+      locator: "测试报告 / kernel 边界拒绝"
+  registration:
+    value: "AutogradPrivateUse1 与 PrivateUse1 双键，验证 grad、no_grad 和 inference_mode 三种模式"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/README.md
+      locator: "算子交付说明中的双键注册及三层入口"
+  backward:
+    value: "与 fp64 参考比较 dq、dk、dv，fp16 误差在 1e-2 档、fp32 在 1e-5 档，bf16 反向表格未列数值"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/reports/accuracy.md
+      locator: "精度分册 / 反向 dq/dk/dv"
+  golden:
+    value: "算子历史使用说明记录 NPU 黄金校验 162/162，未据此推断其他环境覆盖"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/README.md
+      locator: "script/check_accuracy.py --device npu:0 的历史记录"
+  accuracy:
+    value: "CPU fp64 参考，输出相对误差 fp16 无掩码 3.3e-4、因果 3.2e-4，bf16 3.2e-3，fp32 3.7e-7"
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/reports/accuracy.md
+      locator: "精度分册 / output rel 与 LSE rel"
+  e2e:
+    value: kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal
+      fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK
+      bottom-right 显式拒绝（范围登记）
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/REPORT.md
+  performance:
+    value: 历史基线；ops.efficient_attention.a1=0.29437 ms（2026-12-10T06:31:31.649752+00:00）；各
+      case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: ascend910
+      path: perf/baselines/ascend910.json
+      locator: cases.ops.efficient_attention.a1
+  kernel:
+    value: ✅ 六返回值契约 / fp64 判卷（fp16 out 3.3e-4、bf16 3.2e-3、fp32 3.7e-7；反向 dq/dk/dv
+      fp64 对拍）/ 哨兵 / 边界拒绝
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/REPORT.md
+      locator: 明确含 ascend910 的 kernel 层 结果行
+  op:
+    value: ✅ 双键三口径拦截（grad/no_grad/inference 各命中）、调度路径记录
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/REPORT.md
+      locator: 明确含 ascend910 的 op 层 结果行
+  framework:
+    value: ✅ mini self-attention 直接消费六返回值入口；out_rel 4.3e-4；梯度链路有限
+    source:
+      profile: ascend910
+      path: ops/efficient_attention/REPORT.md
+      locator: 明确含 ascend910 的 应用层 结果行

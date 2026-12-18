@@ -1,0 +1,78 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa
+family: cambricon
+profile: mlu590
+implementation: TMO / fused overrideable 委托
+evidence:
+  profile: mlu590
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
+source_manifest: ops/sdpa/manifest.yaml
+summary:
+  shape:
+    value: "当前实现拒绝非方阵 causal，未把其他设备的非方阵测例计入本环境"
+    source:
+      profile: mlu590
+      path: ops/sdpa/PLATFORM.md
+      locator: "3c-3. 非方阵 causal 四平台现状 / mlu590"
+  registration:
+    value: "A1 注册 AutogradPrivateUse1，拦截后输出与直调逐位一致"
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-09-23 mlu590 复验 / A1 op"
+  backward:
+    value: "历史 A1 梯度误差不超过 6.1e-5"
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-09-23 mlu590 复验 / A1 op"
+  performance:
+    value: "历史 fp16 相对原生为 1.00 至 1.33 倍，限 TMO 转 fused overrideable 的复验样例"
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-09-23 mlu590 复验 / 性能"
+  kernel:
+    value: 37/37；fp32 1.79e-7 / fp16 4.88e-4 / bf16 3.91e-3；哨兵通过；1k D128 0.25ms
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-23 mlu590 复验 / kernel
+  golden:
+    value: 397/397；worst 7.81e-3（bf16 bool，容差内）
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-23 mlu590 复验 / 黄金
+  framework:
+    value: mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM）
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-23 mlu590 复验 / 应用
+  e2e:
+    value: 最小消费者范围。mini-decoder harness 拦截 28；logits 1.95e-3；贪心续写一致率 1.00（非真实 vLLM）
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-23 mlu590 复验 / 应用层；非真实引擎
+  dtype:
+    value: 历史测试表列出 fp32, fp16, bf16；具体方向、布局和容差见定位章节，不外推所有输入
+    source:
+      profile: mlu590
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-23 mlu590 复验 / 精度结果
+  accuracy:
+    value: ✅ 397/397，worst 7.81e-3（bf16 bool，容差内）
+    source:
+      profile: mlu590
+      path: ops/sdpa/REPORT.md
+      locator: mlu590 验证矩阵 / 黄金实测误差
+  op:
+    value: ✅ AutogradPrivateUse1 拦截、注册=直调(逐位)、vs 原生 4.88e-4、梯度通过
+    source:
+      profile: mlu590
+      path: ops/sdpa/REPORT.md
+      locator: mlu590 验证矩阵 / op

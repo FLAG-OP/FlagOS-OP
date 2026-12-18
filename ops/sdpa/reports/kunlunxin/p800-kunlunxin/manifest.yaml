@@ -1,0 +1,79 @@
+# Profile evidence source. Maintain summaries and evidence here.
+schema: 1
+operator: sdpa
+family: kunlunxin
+profile: p800-kunlunxin
+implementation: 厂商 efficient attention 委托
+evidence:
+  profile: p800-kunlunxin
+  level: C1
+  basis: framework_level 基线/注入双跑，mini-decoder 消费 + logits 容差对拍
+source_manifest: ops/sdpa/manifest.yaml
+summary:
+  shape:
+    value: "当前实现拒绝非方阵 causal，历史复验不据此扩展至该输入"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/PLATFORM.md
+      locator: "3c-3. 非方阵 causal 四平台现状 / p800-kunlunxin"
+  registration:
+    value: "A1 注册 AutogradCUDA，历史检查已拦截，注册输出与直调一致"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-09-22 p800-kunlunxin 复验 / A1 op"
+  backward:
+    value: "直调 q/k/v 与可微掩码反向通过，dq、dk、dv 完成梯度对照"
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: "2026-09-22 p800-kunlunxin 复验 / A1 op"
+  kernel:
+    value: 37/37；普通 fp32 ≤5e-7，bf16 最大 3.906e-3；哨兵通过
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-22 p800-kunlunxin 复验 / kernel
+  golden:
+    value: 397/397；extreme 相对误差 4.25e-3
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-22 p800-kunlunxin 复验 / 黄金
+  framework:
+    value: mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM）
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-22 p800-kunlunxin 复验 / 应用
+  e2e:
+    value: 最小消费者范围。mini-decoder harness 拦截 28；logits diff=0；贪心续写一致率 1.00（非真实 vLLM）
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-22 p800-kunlunxin 复验 / 应用层；非真实引擎
+  dtype:
+    value: 历史测试表列出 fp32, bf16；具体方向、布局和容差见定位章节，不外推所有输入
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/reports/test-report.md
+      locator: 2026-09-22 p800-kunlunxin 复验 / 精度结果
+  performance:
+    value: 历史基线；ops.sdpa.native.forward=0.167775 ms（2026-09-23T16:32:53.144575+00:00）；ops.sdpa.p800.forward=0.149464
+      ms（2026-09-23T16:32:43.696603+00:00）；各 case 的环境指纹独立，不作为当前实现统一加速比
+    source:
+      profile: p800-kunlunxin
+      path: perf/baselines/p800-kunlunxin.json
+      locator: cases.ops.sdpa.native.forward, cases.ops.sdpa.p800.forward
+  accuracy:
+    value: ✅ 397/397，extreme 相对误差 4.25e-3
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/REPORT.md
+      locator: p800-kunlunxin 验证矩阵 / 黄金实测误差
+  op:
+    value: ✅ AutogradCUDA 拦截、注册=直调、direct 与 A1 梯度通过
+    source:
+      profile: p800-kunlunxin
+      path: ops/sdpa/REPORT.md
+      locator: p800-kunlunxin 验证矩阵 / op
