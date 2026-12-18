@@ -66,6 +66,24 @@ FF=.venv/bin/flag-fixes
 
 **阻塞项。** 本机 FlagGems 是镜像构建时从 `file:///workspace/FlagGems` 安装的，该目录在本机不存在，所以没有“与设备实际加载版本一致、含 `src/flag_gems/` 的独立源码副本”可用。已回传版本（5.3.5）和这个阻塞，没有去改共享 site-packages。
 
+为确认公开源码能否替代，把上游 `flagos-ai/FlagGems` 的 `v5.3.5` 标签（`a7620cc191a0b42e040194622c5758b22a7a25dc`）取到独立目录，逐文件比对 SHA256，记录在 `flagfix/source-copy-check.json`：
+
+| 比对 | 数量 |
+|---|---|
+| 标签内文件 | 2609 |
+| 与本机安装一致 | 2559 |
+| 内容不同 | 40 |
+| 本机缺失 | 10 |
+
+上游标签不能当作匹配的源码副本。40 个不同的文件里包含与 #86 有关的几个：
+
+- `ops/gelu.py`、`fused/geglu.py`、`fused/gelu_and_mul.py`：本机带 `wt-2026-09-10-fix`（#5867）本地补丁，与 FlagFix `gelu-5867` 的 after 快照一致。
+- `_ascend/ops/pow.py`：本机带 `wt-2026-09-15-fix`（#5732 及后续）本地补丁，与 `pow-square-ascend` 的 before、after 都不同。
+- `utils/libentry.py`：本机缺少标签里新增的“配置编译失败按非候选处理”的兜底，比标签旧。
+- `ops/__init__.py`：本机缺少标签里的若干注册项。
+
+`ops/flash_attention_backward.py` 与 `ops/attention.py` 和标签完全一致，短序列 dQ NaN 出的是未改动的上游代码。
+
 ## 3. `check-env` 对 Triton 的误报
 
 `flagfix/` 旁边的 `triton-check-env/` 是四条命令的原样输出：
