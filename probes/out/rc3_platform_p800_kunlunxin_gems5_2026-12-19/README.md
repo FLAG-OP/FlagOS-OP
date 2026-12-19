@@ -32,6 +32,8 @@ issue #88 的完整运行证据，环境 `p800-kunlunxin-gems5`（FlagGems 5.0�
 | `installed/` | `run.py installed p800-kunlunxin-gems5 --disposable` | 1 | **未通过**：未注入基线失败，正向 37 条 0 条执行；`cleanup = restored` |
 | `retest-source-spmm-device/` | 同 `source`，仅改一个因素 `SPMM_TEST_DEVICE=cuda:0` | 1 | 诊断复测，非正式：25 passed、2 failed |
 | `retest-installed-patched-verifier/` | 同 `installed` 的 verify，仅给 `verify_installed.py` 打一个补丁 | 1 | 诊断复测，非正式：基线通过；only 7/9，all 0/9，context 0/9，spawn 0/9 |
+| `fix-verification/spmm-fix-only/` | 同 `source`，源码叠加 #96 | 1 | 修复验证，非正式：25 passed、2 failed |
+| `fix-verification/both-fixes/` | 同 `source`，源码叠加 #96 与 #97 | 0 | 修复验证，非正式：27 passed |
 
 ## 目录说明
 
@@ -43,6 +45,7 @@ issue #88 的完整运行证据，环境 `p800-kunlunxin-gems5`（FlagGems 5.0�
 - `run-console/`：五步与两次复测的控制台输出及退出码记录。
 - `kit-download/`：交接包下载与两级校验的原始输出。
 - `retest-*` 与 `diagnostics/`：**不属于交接包步骤**，不影响上表正式结论，说明见 [diagnostics/README.md](diagnostics/README.md)。
+- `fix-verification/`：两项平台侧修复（#96、#97）叠加后的同款源码回归，说明见 [fix-verification/README.md](fix-verification/README.md)。
 
 ## 复现
 
