@@ -1,4 +1,4 @@
-# 2026-12-19T23:47:53+08:00 | check_env.py --device p800-kunlunxin inside the FlagGems 5.0 container (candidate source at 58a5d02)
+# 2026-12-20T00:02:16+08:00 | check_env.py --device p800-kunlunxin inside the FlagGems 5.0 container (candidate source at 58a5d02)
 [check-env] Kunlunxin P800 FlagGems 4.2 基线共享镜像实测版本 (python 3.10.18)
 包          锁定                       当前                       结果
 ------------------------------------------------------------------

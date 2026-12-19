@@ -16,13 +16,16 @@ hdr() {
   echo "# $(date -Iseconds) | CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES | interpreter: $PY (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run"
 }
 run() { timeout -s KILL 300 "$PY" -I "$@" 2>&1 | grep -v -E "SYMBOL_REWRITE|XCCL "; }
+# git diff --check rejects a blank line at EOF: drop trailing blank lines from every output.
+finish() { "$PY" -I -c 'import sys,pathlib; p=pathlib.Path(sys.argv[1]); p.write_bytes(p.read_bytes().rstrip(b"\n")+b"\n")' "$1"; }
 
-echo "== embedding-native"; { hdr; echo "# candidate source root: $SRC"; run "$A/embedding-native/native_embedding_scale_grad_by_freq.py" cuda:0; } > "$A/embedding-native/native_embedding_scale_grad_by_freq.txt"
-echo "== layernorm-negative"; { hdr; echo "# candidate source root: $SRC"; run "$A/layernorm-negative/layernorm_negative_exception_type.py" "$SRC" cuda:0; } > "$A/layernorm-negative/layernorm_negative_exception_type.txt"
-echo "== spmm-backward"; { hdr; echo "# candidate source root: $SRC"; run "$A/spmm-backward/spmm_consumer_repro.py" "$SRC" cuda:0; } > "$A/spmm-backward/spmm_consumer_repro.txt"
-{ hdr; echo "# candidate source root: $SRC"; run "$A/spmm-backward/spmm_autograd_engine_trace.py" "$SRC" cuda:0; } > "$A/spmm-backward/spmm_autograd_engine_trace.txt"
+
+echo "== embedding-native"; { hdr; echo "# candidate source root: $SRC"; run "$A/embedding-native/native_embedding_scale_grad_by_freq.py" cuda:0; } > "$A/embedding-native/native_embedding_scale_grad_by_freq.txt"; finish "$A/embedding-native/native_embedding_scale_grad_by_freq.txt"
+echo "== layernorm-negative"; { hdr; echo "# candidate source root: $SRC"; run "$A/layernorm-negative/layernorm_negative_exception_type.py" "$SRC" cuda:0; } > "$A/layernorm-negative/layernorm_negative_exception_type.txt"; finish "$A/layernorm-negative/layernorm_negative_exception_type.txt"
+echo "== spmm-backward"; { hdr; echo "# candidate source root: $SRC"; run "$A/spmm-backward/spmm_consumer_repro.py" "$SRC" cuda:0; } > "$A/spmm-backward/spmm_consumer_repro.txt"; finish "$A/spmm-backward/spmm_consumer_repro.txt"
+{ hdr; echo "# candidate source root: $SRC"; run "$A/spmm-backward/spmm_autograd_engine_trace.py" "$SRC" cuda:0; } > "$A/spmm-backward/spmm_autograd_engine_trace.txt"; finish "$A/spmm-backward/spmm_autograd_engine_trace.txt"
 echo "== pure-stack"
-{ hdr; for c in contiguous_copy transpose2d copy_into_transposed_view permute3d index_select index_add_small index_add_small_alpha index_add_func index_add_large index_add_col; do run "$A/pure-stack/native_copy_probe.py" "$c" cuda:0 | tail -1; done; } > "$A/pure-stack/native_copy_and_index_add_probes.txt"
-{ hdr; echo "# CUDA_LAUNCH_BLOCKING=1"; for c in sparse_mask index_select_plain index_select_gems permute_contiguous copy_t_gems; do CUDA_LAUNCH_BLOCKING=1 run "$A/pure-stack/pure_stack_probe.py" "$c" cuda:0 | grep -E "^\[|^case=|^grad_fn|UNIMPLEMENTED|kbool" | cut -c1-330; echo; done; } > "$A/pure-stack/pure_stack_probes.txt"
-{ echo "# $(date -Iseconds) | check_env.py --device p800-kunlunxin inside the FlagGems 5.0 container (candidate source at 58a5d02)"; run "$SRC/scripts/check_env.py" --device p800-kunlunxin; echo "rc=${PIPESTATUS[0]}"; } > "$A/p800-kunlunxin_lock_vs_gems5_container.txt"
+{ hdr; for c in contiguous_copy transpose2d copy_into_transposed_view permute3d index_select index_add_small index_add_small_alpha index_add_func index_add_large index_add_col; do run "$A/pure-stack/native_copy_probe.py" "$c" cuda:0 | tail -1; done; } > "$A/pure-stack/native_copy_and_index_add_probes.txt"; finish "$A/pure-stack/native_copy_and_index_add_probes.txt"
+{ hdr; echo "# CUDA_LAUNCH_BLOCKING=1"; for c in sparse_mask index_select_plain index_select_gems permute_contiguous copy_t_gems; do CUDA_LAUNCH_BLOCKING=1 run "$A/pure-stack/pure_stack_probe.py" "$c" cuda:0 | grep -E "^\[|^case=|^grad_fn|UNIMPLEMENTED|kbool" | cut -c1-330; echo; done; } > "$A/pure-stack/pure_stack_probes.txt"; finish "$A/pure-stack/pure_stack_probes.txt"
+{ echo "# $(date -Iseconds) | check_env.py --device p800-kunlunxin inside the FlagGems 5.0 container (candidate source at 58a5d02)"; run "$SRC/scripts/check_env.py" --device p800-kunlunxin; echo "rc=${PIPESTATUS[0]}"; } > "$A/p800-kunlunxin_lock_vs_gems5_container.txt"; finish "$A/p800-kunlunxin_lock_vs_gems5_container.txt"
 wc -l "$A"/*/*.txt

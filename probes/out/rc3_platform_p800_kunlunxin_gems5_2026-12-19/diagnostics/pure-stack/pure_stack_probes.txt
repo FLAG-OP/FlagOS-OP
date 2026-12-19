@@ -1,4 +1,4 @@
-# 2026-12-19T23:47:27+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: /tmp/opencode/rc3-work/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# 2026-12-20T00:01:50+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: /tmp/opencode/rc3-work/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
 # CUDA_LAUNCH_BLOCKING=1
 [[31mERROR[0m][XDNN_PYTORCH][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
 [XDNN_UNIMPLEMENTED][/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
@@ -21,4 +21,3 @@ case=permute_contiguous device=cuda:0 CUDA_LAUNCH_BLOCKING=1
 
 case=copy_t_gems device=cuda:0 CUDA_LAUNCH_BLOCKING=1
 [FAIL ] flag_gems.enable(); empty(16,32).copy_(w.t()): AcceleratorError: CUDA error: invalid device function
-
