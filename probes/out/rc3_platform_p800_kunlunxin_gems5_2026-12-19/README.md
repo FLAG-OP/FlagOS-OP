@@ -1,6 +1,6 @@
 # FlagOS-OP 0.17.0rc3 平台验收证据（p800-kunlunxin-gems5）
 
-issue #88 的完整运行证据，环境 `p800-kunlunxin-gems5`（FlagGems 5.0）。结论与逐项分析见[回传评论](https://github.com/FLAG-OP/FlagOS-OP/issues/88)。
+issue #88 的完整运行证据，环境 `p800-kunlunxin-gems5`（FlagGems 5.0）。结论与逐项分析见[回传评论](https://github.com/FLAG-OP/FlagOS-OP/issues/88#issuecomment-7870113745)。
 
 **本环境未达到本单范围。** 管理者、开发者草稿演练通过；源码回归 27 条中 24 条通过；使用者安装检查在未注入基线即失败，正向 37 条一条未能执行。候选源码与 wheel 未做任何改动。`p800-kunlunxin`（FlagGems 4.2）环境本节点没有可用容器，**阻塞未测**，见下文。
 
