@@ -62,5 +62,5 @@
 - 应用层: C2：tiny GPT-2 生成命中 34；SmolLM2 用 SiLU 未消费（baseline/injected token 逐位一致；两模型
   SmolLM2-135M + tiny GPT-2）。
 - 性能: 1024×1024 fp16: A1 0.122ms vs 原生 fused 0.019ms（约 6.3x；FlagGems 点式 kernel）（短采样 + 同步；明细 `reports/perf_gelu_ascend910.json`）。
-- 证据等级: 见 `ops/catalog.yaml` 的 ascend 记录（complete-pending-review）；
+- 证据等级: 见 `ops/catalog.yaml` 的 ascend 记录（PASS，已按 [#72](https://github.com/FLAG-OP/FlagOS-OP/issues/72) 的逐入口范围验收）；
   原始证据与边界: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)。

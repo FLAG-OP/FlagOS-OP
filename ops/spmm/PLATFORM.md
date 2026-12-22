@@ -1,7 +1,7 @@
 # 平台绑定清单（Platform Binding）— spmm
 
-> 两平台交付: **thead-ppu**（issue #57, 首平台）与 **p800-kunlunxin**
-> （issue #66, 本轮新增）。各节记录不可凭直觉搬运的绑定结论; 跨平台移植时
+> 已交付 **thead-ppu**（issue #57）、**p800-kunlunxin**（issue #66）与
+> **ascend910**（issue #74）。各节记录平台绑定结论，跨平台移植时
 > 逐项重验, 不要把单平台实验结果当成普适行为。可复用（平台无关）:
 > `reference.py`（fp64 独立参考）、`goldendata/`（CPU 生成）、`test/` 三层与
 > `script/`（`SPMM_PROFILE` / `--profile` 切平台）、A1 注册骨架
@@ -32,6 +32,15 @@ Torch-FL/FlagScale 的真实 Gowalla 训练归后续消费方集成。已知前�
 缺少 `torch_fl`/`flagscale`，该历史记录供后续准备环境时核对。
 
 ---
+
+## 2. p800-kunlunxin（issue #66）
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册键 | CUDA 兼容栈使用 `AutogradCUDA` / `CUDA`，后端显式选择 `p800-kunlunxin` |
+| 原生缺口 | 原生 CSR 路径在当前环境中出现 cusparseCreate 初始化失败，完整记录见 [测试报告](reports/test-report.md) |
+| 实现 | index_add 组合与 fp32 累加，`SPMM_P800_CHUNK_ELEMS` 控制分块 |
+| 证据边界 | 固定图小型训练步按 C1 验收，loss、实际命中、步时与峰值显存见 [性能报告](reports/performance.md)；整包安装另由 #88 跟踪 |
 
 ## 3. ascend910（issue #74, 2026-12-08）
 

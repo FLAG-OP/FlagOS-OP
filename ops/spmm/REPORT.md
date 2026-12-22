@@ -77,4 +77,4 @@
   2756.0MB），phase_assert 全真。
 - 缺件: ops-sparse arch22 原实现/缓存插件仓库与 commit、910C Gowalla
   历史报告、FlagScale+Torch-FL 训练入口——详见 `reports/ascend910.md §5`。
-- 证据等级: catalog ascend 记录 C1（complete-pending-review）。
+- 证据等级: catalog ascend 记录 C1（PASS，已按 [#74](https://github.com/FLAG-OP/FlagOS-OP/issues/74) 的逐入口范围验收）。
