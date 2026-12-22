@@ -340,10 +340,25 @@ SDPA_DISPATCH_MODE=auto python3 ops/test_packaging.py
   3. 范围内未发现把历史日期写成当前结论的页面；新增页
      `ops/copy_/REPORT.md` 的日期行均为定稿/交付/复验日期，未冒充当前
      结论；历史证据原样保留，本轮未改任何实验材料。
-- **下一次复核时点：2026-12-11**。到期未复核即视为该人工路径未完成
-  （由 #50 记为未完成项），不以「曾复核过」替代当期记录。
+- 本轮原定 2026-12-11 复核，实际记录见下节。
 - **复审确认（2026-11-12，[#41 复审意见](https://github.com/FLAG-OP/FlagOS-OP/issues/41#issuecomment-6820871863)）**
   本轮人工复核通过，自动判定结论时效性未列入本轮验收条件。
+
+### 2026-12-14 周期复核与 12 月 22 日目录修订
+
+[本期复核记录](https://github.com/FLAG-OP/FlagOS-OP/issues/50#issuecomment-7696489293)
+覆盖六个厂商家族的规划与设备配置、算子索引、环境和镜像说明，以及
+SDPA、SDPA Math、Embedding、copy_ 的报告。P800 SDPA Math 当前记录为
+936 次拦截，历史轮次的 856 次记录保留其原始含义。
+
+12 月 22 日按 #72、#73、#74 的验收结果校正昇腾规划及九条证据状态。
+七个稠密入口中，linear、layer_norm 和 gelu 有生成阶段命中，其他四项
+保留 C2-routing-boundary。efficient_attention 六返回值主入口与 CSR
+SpMM 按 C1 登记。其余注意力入口保留探针结论。整包安装验收由 #86 跟踪。
+
+下次复核计划为 **2027-01-14**。仓库维护者在
+[#50](https://github.com/FLAG-OP/FlagOS-OP/issues/50) 登记实际日期、检查范围、
+结论和下一次复核时间。未完成的当期检查需保留为待办。
 
 ## 新增算子
 
