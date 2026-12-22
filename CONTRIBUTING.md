@@ -16,9 +16,9 @@ python3 scripts/intake_validate.py --validate-only  # CPU 契约检查，不加�
 - [ ] 从 [templates/operator](templates/operator/) 样板起步，目录放
       [ops/](ops/README.md)（`cp -r templates/operator ops/<算子名>/`）
       并在 [ops/catalog.yaml](ops/catalog.yaml) 登记算子、平台和证据
-- [ ] **包化入口必带**: 目录含 `__init__.py`（模板已带，改名后更新
-      导出）；合并前 `python3 ops/test_packaging.py --imports-only` CPU 全算子
-      导入扫描通过；Ascend 同进程双注册验证另见提交前检查（#13/#14 实证）
+- [ ] **包化入口** 目录含 `__init__.py`，改名后更新导出并通过 CI
+      `ops-packaging` 的 CPU 导入检查。涉及昇腾同进程注册时，另在 NPU 上
+      运行 `python3 ops/test_packaging.py`，核对[双算子命中和误差](docs/operator-catalog.md#ascend-packaging)。
 - [ ] **交付自查清单**: 按模板 README「交付自查清单」逐项打勾
       （三层测试、性能对照、黄金与署名等）
 - [ ] **多平台时**: 补 PLATFORM.md（绑定清单）+ MERGE.md（七步

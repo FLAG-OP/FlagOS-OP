@@ -43,7 +43,9 @@ def check_ascend():
     os.environ.setdefault("SDPA_DISPATCH_MODE", "auto")
     from ops.sdpa.kernel.auto_dispatch import install_patch, stats, reset_stats
     install_patch()
-    emb_register_a1("AutogradPrivateUse1", platform="ascend910")
+    emb_counter = {}
+    emb_lib = emb_register_a1("AutogradPrivateUse1", counter=emb_counter,
+                              platform="ascend910")
     print("[2] sdpa patch + embedding aten 注册 同进程 OK")
 
     # ── 3. 端到端消费: 两算子都被接管且数值正确 ──
@@ -75,7 +77,10 @@ def check_ascend():
     assert err_e == 0.0, f"embedding err {err_e}"
     assert err_s < 2e-2, f"sdpa 小S err {err_s}"
     assert stats["routed_native"] >= 1 and stats["routed_triton"] >= 1, stats
-    print(f"[3] 双算子消费 OK: embedding err={err_e}, sdpa 小S err={err_s:.2e}")
+    assert emb_counter.get("n", 0) >= 1, \
+        f"embedding 命中计数 {emb_counter.get('n', 0)} < 1（注册可能未生效）"
+    print(f"[3] 双算子消费 OK: embedding err={err_e}, sdpa 小S err={err_s:.2e}, "
+          f"embedding hits={emb_counter['n']}")
     print(f"    sdpa 路由: native={stats['routed_native']} "
           f"triton={stats['routed_triton']}")
 

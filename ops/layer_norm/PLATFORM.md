@@ -25,3 +25,31 @@
   （成对委托依据, 三 dtype）; C2 引擎双跑 token 逐位一致
   （tiny-GPT-2 引擎前向 95 次命中, nn.LayerNorm 自然消费）。
 - **边界**: 生产注册仍 AutogradCUDA; 基键口径仅 C2 注入子进程。
+
+
+---
+
+## Ascend 910（issue #72, 2026-12-08）
+
+- 环境: Ascend910_9382 / CANN 9.0.0 / torch 2.10.0+cpu / torch_npu 2.10.0 /
+  FlagGems 5.3.5 / triton-ascend 3.5.1; C2 profile `ascend910-c2-vllm`
+  （采集时物理 chip 2，其他卡被租户占用）。
+- 实现: fp32 统计量归约组合 + 原生反向（`kernel/ascend910.py`，公共分解在 `common/ascend_dense.py`）。
+- 注册: 双键 **`AutogradPrivateUse1` + `PrivateUse1`**——grad/no_grad 走
+  Autograd 键、inference_mode 走基键（`items.dispatch` 真机三口径表）。
+- 边界: 非 NPU / 其他 dtype 显式报错; 归约族/gelu 组合路径比厂商 fused
+  kernel 慢（见性能分册），精度达标。
+- 证据: [probes/ascend910_dense_p0_report.md](../../probes/ascend910_dense_p0_report.md)
+  · `probes/out/ascend910_dense_p0_probe.json` · `probes/out/ascend910_dense_c2.json`
+  · `reports/perf_layer_norm_ascend910.json`；C2：tiny GPT-2 生成命中 85。
+## 2. p800-kunlunxin（issue #64, 本轮）
+
+> 环境锁定/用卡同上; 取证 §2.1/§2.4。
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | `AutogradCUDA`（grad/no_grad/直调命中; inference_mode 零命中 #19.3） |
+| redispatch 键 | 后端键 CUDA → 组合分解 → 厂商 native_layer_norm |
+| 原生精度 | fp16 3.7e-4 / bf16 2.1e-3 / fp32 1.1e-7（含三向梯度） |
+| 数值边界 | 厂商单遍方差在 \|mean\|>>std 失稳（fp16 c=1000 偏移 rel 8.3e-2 / fp32 3.6e-2; fp32 近常量行 rstd 误差 47）→ `LN_P800_STABLE=1` opt-in 两遍 fp32 稳定路径（默认仍原生, 避免数据依赖分支的每调同步） |
+| 安装版 FlagGems | LN 反向 INVALID PARAMETER（error 1）; c=1000 偏移 rel 9.5e-1; mean/rstd 契约不同（(M,)+输入 dtype vs 原生 (N,1)+fp32）→ 不路由 |

@@ -3,6 +3,27 @@
 ## [Unreleased]
 
 ### Added
+- **Ascend 910 P0 稠密组七入口平台交付（issue #72，2026-12-08）**：
+  `linear/matmul/layer_norm/native_layer_norm/softmax/_softmax/gelu` 新增
+  `kernel/ascend910.py` + `kernel/platform.py` + MERGE/PLATFORM 平台分节；
+  双键注册（`AutogradPrivateUse1 + PrivateUse1`，覆盖 grad/no_grad/
+  inference_mode）；真实 vLLM-Ascend 双模型（SmolLM2-135M、tiny GPT-2）
+  baseline/injected token 逐位一致，linear/layer_norm/gelu 生成命中
+  2057+153 / 85 / 34，其余入口按 C2-routing-boundary 登记；探针覆盖
+  原生/A1/FlagGems 精度、同步计时、分发 key 与 GELU(tanh) 整数指数反例
+  回放。证据 `probes/ascend910_dense_p0_report.md` + `probes/out/*`。
+- **Ascend 910 attention 四入口探针（issue #73，2026-12-08）**：安装版
+  schema、原生 NPU 调度/原始错误、FlagGems 5.3.5 启用后结果（efficient
+  SDPA **fp16/bf16/fp32 + causal fp16** 四返回值与自然对数 LSE 对拍通过，
+  rel≤5e-2；bf16 output 2.249e-3 / LSE 1.016e-7；flash 两入口设备假设
+  错误；`_efficient_attention_forward` 无实现）与实际模型路由
+  （F.sdpa/vLLM-Ascend → CANN `npu_fusion_attention`）落盘。
+- **Ascend 910 CSR SpMM 交付与训练步闭环（issue #74，2026-12-08）**：
+  `kernel/ascend910.py` index_add 组合（searchsorted 行展开 + fp32 累加
+  分块），原生 SparseCsrnpu 缺口真机复现；三层/黄金/性能全绿；Gowalla
+  形态 16384×64 训练步 PASS（loss_rel=0 / dW_rel 1.38e-2 / grad_rel
+  8.4e-7；75.2ms vs 历史回退 693.1ms；分块峰值 646.5MB），并登记
+  ops-sparse 原件、910C 历史报告与真实训练链缺件。
 - **逐 profile 证据记录公共模块（issue #41 整改，PR #46）**：新增
   `scripts/evidence_schema.py`，把「等级 / 实验判定 verdict / 维护者审阅
   状态 review」三轴语义与路径解析、`redecide` 派生更正核验集中在一处，
@@ -148,6 +169,12 @@
   `reference` 遮蔽约束；backend 导入回归测试同步覆盖 P800 与 MLU
 
 ### Fixed
+- **P800 layer_norm / native_layer_norm 形状契约（issue #88）**：两个后端在委托
+  原生前按 ATen 口径校验 `normalized_shape` 与 weight、bias 并抛 `RuntimeError`；
+  XMLIR 原生对非法形状抛 `ValueError`，对不一致的 weight/bias 不做校验。
+- **spmm 框架层用例子进程沿用父进程设备（issue #88）**：`_run_worker` 显式透传
+  `SPMM_TEST_DEVICE`；此前子进程按硬编码默认 `cuda:1` 重解析设备，`--device 0`
+  或单卡可见时 baseline 子进程非零退出。
 - **embedding PLATFORM 降级对齐（issue #38）**：`ops/embedding/PLATFORM.md`
   头部与 §2 由「三平台交付」改为「两平台交付 + ascend910 历史实验」，
   与 `ops/catalog.yaml` / `ops/README.md` / `REPORT.md` 口径一致

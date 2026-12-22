@@ -27,30 +27,46 @@ def _load(name, path):
     return mod
 
 
-def _bench(fn, warmup=20, iters=100):
+def _bench(fn, warmup=20, iters=100, dev=None):
     for _ in range(warmup):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     t0 = time.perf_counter()
     for _ in range(iters):
         fn()
-    torch.cuda.synchronize()
+    _sync(dev)
     return (time.perf_counter() - t0) / iters * 1000  # ms
+
+
+def _sync(dev):
+    dtype = getattr(dev, "type", str(dev))
+    if dtype == "npu":
+        torch.npu.synchronize(dev)
+    elif dtype == "cuda":
+        torch.cuda.synchronize(dev)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="cuda:6")
+    ap.add_argument("--profile", default=None,
+                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args()
     dev = torch.device(args.device)
-    torch.cuda.set_device(dev)
+    if dev.type == "cuda":
+        torch.cuda.set_device(dev)
+    elif dev.type == "npu":
+        torch.npu.set_device(dev)
 
-    ppu_mod = _load("linear_ppu", "kernel/thead_ppu.py")
+    from _profile import load_profile
+    from kernel import platform as pf
+    backend = pf.backend_fn(
+        pf.get_backend(load_profile(args.profile).name), "linear")
     torch_mod = _load("linear_torch", "kernel/torch_level.py")
     ref_mod = _load("linear_reference", "reference.py")
     impls = {
-        "native": lambda x, w: ppu_mod.linear_ppu(x, w, None),
+        "native": lambda x, w: backend(x, w, None),
         "torch": lambda x, w: torch_mod.linear_torch(x, w, None),
         "reference": lambda x, w: ref_mod.linear_reference(x, w, None),
     }
@@ -67,7 +83,7 @@ def main() -> int:
                        "dtype": str(dt).replace("torch.", "")}
                 for name, fn in impls.items():
                     try:
-                        t_ms = _bench(lambda: fn(x, w))
+                        t_ms = _bench(lambda: fn(x, w), dev=dev)
                         row[f"{name}_ms"] = round(t_ms, 4)
                         row[f"{name}_TFLOPS"] = round(flops / t_ms / 1e9, 2)
                     except Exception as e:
@@ -80,7 +96,9 @@ def main() -> int:
                 print(row)
 
     result = {"op": "linear", "device": str(dev),
-              "device_name": torch.cuda.get_device_name(dev),
+              "device_name": (torch.cuda.get_device_name(dev)
+                              if dev.type == "cuda"
+                              else torch.npu.get_device_name(dev)),
               "method": "warmup20+iters100+synchronize, no-bias",
               "rows": rows}
     if args.json_out:

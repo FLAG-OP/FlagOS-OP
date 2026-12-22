@@ -1,8 +1,13 @@
-# 平台绑定清单（Platform Binding）— thead-ppu
+# 平台绑定清单（Platform Binding）— spmm
 
-> 环境锁定: flagos-ppu-wt-dev 基座: torch 2.10.0 / triton 3.6.0 / flagtree 0.6.1+ppu3.6（wheel 损坏在册）/ python 3.12.3; 无 flag_gems
-> 用卡 6（物理卡号口径, sdpa PLATFORM §3c-2）;
-> 跨平台移植时逐项重验, 不要把单平台实验结果当成普适行为。
+> 两平台交付: **thead-ppu**（issue #57, 首平台）与 **p800-kunlunxin**
+> （issue #66, 本轮新增）。各节记录不可凭直觉搬运的绑定结论; 跨平台移植时
+> 逐项重验, 不要把单平台实验结果当成普适行为。可复用（平台无关）:
+> `reference.py`（fp64 独立参考）、`goldendata/`（CPU 生成）、`test/` 三层与
+> `script/`（`SPMM_PROFILE` / `--profile` 切平台）、A1 注册骨架
+> （`register.py`, 自带反向）。
+
+## 1. thead-ppu（issue #57, 首平台）
 
 | 绑定项 | 结论 |
 |---|---|
@@ -25,3 +30,16 @@ Torch-FL/FlagScale 的真实 Gowalla 训练归后续消费方集成。已知前�
 和执行步骤保留在 [集成清单](reports/gowalla-c2-runbook.md)，包括训练入口、
 数据与配置版本，以及历史 CSR boxing 提交和报告。2026-11-28 采集时容器
 缺少 `torch_fl`/`flagscale`，该历史记录供后续准备环境时核对。
+
+---
+
+## 3. ascend910（issue #74, 2026-12-08）
+
+| 绑定项 | 结论 |
+|---|---|
+| 注册 key | **双键 `AutogradPrivateUse1` + `PrivateUse1`**（grad/no_grad 走 Autograd 键; inference_mode 的 CSR dispatch 走 `SparseCsrPrivateUse1`，基键未覆盖——训练口径不受影响，如实登记） |
+| 原生缺口 | `torch.sparse.mm(CSR)` → `aten::addmm.out` 无 `SparseCsrnpu` kernel; COO → `aten::addmm` NPU 不支持（真机原始错误见 reports/ascend910.md §1） |
+| 实现 | index_add 组合 + fp32 累加; rows 用 `searchsorted(crow, arange(nnz), right=True)-1`（与 repeat_interleave 逐位等价, 5.36M nnz 654ms→28ms）; 分块 `SPMM_ASCEND_CHUNK_ELEMS`（默认 64M fp32） |
+| 反向 | d_vals/dB 组合; `need_vals/need_dense` 按 autograd 需求跳过半边 |
+| 边界 | 非 CSR 输入按 **`CompositeImplicitAutograd`** 原生组合回退（绕开本文件注册，防同键递归；原生结果/错误保持、计数不增）; 混 dtype 显式报错; inference_mode 穿透报原生缺失（训练不依赖） |
+| 证据 | `reports/ascend910.md` · `reports/perf_spmm_ascend910.json` · `reports/gowalla_ascend_closure_20261208*.json` |

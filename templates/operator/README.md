@@ -146,8 +146,8 @@ NaN 和正负无穷的位置，有限输出再按所选容差判断。生成器�
 - [ ] 黄金: goldendata/ + script/check_accuracy.py 全过
 - [ ] 算子目录: `ops/catalog.yaml` 已登记，且
       `python3 scripts/build_ops_index.py --check` 通过
-- [ ] 包化回归: 从仓库根运行 `python3 ops/test_packaging.py --imports-only`，
-      无参数运行 `python3 ops/test_packaging.py` 仅测试 Ascend
-      SDPA/embedding 的同进程真机注册，其他平台按各算子入口验证
+- [ ] CI `ops-packaging` 已通过 CPU 包导入检查。涉及昇腾同进程注册时，
+      在仓库根目录运行 `python3 ops/test_packaging.py`，核对
+      [NPU 双算子回归结果](../../docs/operator-catalog.md#ascend-packaging)。
 - [ ] 多平台时: PLATFORM.md（绑定清单）+ MERGE.md（七步流程）
 - [ ] 署名: 使用实际贡献者的 commit 作者和邮箱，按项目贡献指南记录来源
