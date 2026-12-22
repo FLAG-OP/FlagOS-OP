@@ -4,7 +4,7 @@
   "status": "passed",
   "source_commit": "58a5d02da90fc7b428e551655a2e2a8e5e044f8a",
   "python": "3.10.18",
-  "python_executable": "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+  "python_executable": "<workdir>/venv-gems5/bin/python",
   "hashes": {
     "FlagOS-OP-0.17.0rc3-source.tar.gz": "7d0d128a08418d5958e5914979993bfafe163f656a3083acc5bbacbf3561a154",
     "flagos_op-0.17.0rc3-qualification.zip": "cdbdf9e39b00bd9391cfbdbd152d29d58ea766018a67645bbf31dc3a02fd4f1e"
@@ -19,7 +19,7 @@
       ],
       "log": "kit-integrity.log",
       "stderr": "kit-integrity.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests",
+      "cwd": "<kit>",
       "expected": [
         0
       ],
@@ -30,13 +30,13 @@
       "command": [
         "tar",
         "-xzf",
-        "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/FlagOS-OP-0.17.0rc3-source.tar.gz",
+        "<kit>/FlagOS-OP-0.17.0rc3-source.tar.gz",
         "--strip-components=1",
         "--no-same-owner"
       ],
       "log": "extract-source.log",
       "stderr": "extract-source.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -45,7 +45,7 @@
     {
       "name": "embedding",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "embedding",
@@ -54,7 +54,7 @@
       ],
       "log": "embedding.log",
       "stderr": "embedding.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -63,7 +63,7 @@
     {
       "name": "embedding-strict",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "embedding",
@@ -73,7 +73,7 @@
       ],
       "log": "embedding-strict.log",
       "stderr": "embedding-strict.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         1
       ],
@@ -82,7 +82,7 @@
     {
       "name": "create",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/new_operator.py",
         "--operator",
         "rc_probe_kunlunxin",
@@ -91,7 +91,7 @@
       ],
       "log": "create.log",
       "stderr": "create.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -100,7 +100,7 @@
     {
       "name": "draft",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "rc_probe_kunlunxin",
@@ -109,7 +109,7 @@
       ],
       "log": "draft.log",
       "stderr": "draft.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -118,7 +118,7 @@
     {
       "name": "draft-strict",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "rc_probe_kunlunxin",
@@ -128,7 +128,7 @@
       ],
       "log": "draft-strict.log",
       "stderr": "draft-strict.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         1
       ],
@@ -137,7 +137,7 @@
     {
       "name": "duplicate",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/new_operator.py",
         "--operator",
         "rc_probe_kunlunxin",
@@ -146,7 +146,7 @@
       ],
       "log": "duplicate.log",
       "stderr": "duplicate.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         2
       ],
@@ -155,7 +155,7 @@
     {
       "name": "extend",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/new_operator.py",
         "--operator",
         "clone",
@@ -164,7 +164,7 @@
       ],
       "log": "extend.log",
       "stderr": "extend.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -173,7 +173,7 @@
     {
       "name": "clone-draft",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "clone",
@@ -182,7 +182,7 @@
       ],
       "log": "clone-draft.log",
       "stderr": "clone-draft.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -191,13 +191,13 @@
     {
       "name": "index-check",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/build_ops_index.py",
         "--check"
       ],
       "log": "index-check.log",
       "stderr": "index-check.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -206,12 +206,12 @@
     {
       "name": "index-first",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/build_ops_index.py"
       ],
       "log": "index-first.log",
       "stderr": "index-first.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -220,12 +220,12 @@
     {
       "name": "index-second",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/build_ops_index.py"
       ],
       "log": "index-second.log",
       "stderr": "index-second.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -234,7 +234,7 @@
     {
       "name": "draft-final",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "scripts/check_operator_docs.py",
         "--operator",
         "rc_probe_kunlunxin",
@@ -243,7 +243,7 @@
       ],
       "log": "draft-final.log",
       "stderr": "draft-final.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
@@ -252,7 +252,7 @@
     {
       "name": "template-tests",
       "command": [
-        "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+        "<workdir>/venv-gems5/bin/python",
         "-m",
         "pytest",
         "-q",
@@ -262,12 +262,12 @@
       ],
       "log": "template-tests.log",
       "stderr": "template-tests.err",
-      "cwd": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
+      "cwd": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src",
       "expected": [
         0
       ],
       "returncode": 0
     }
   ],
-  "draft": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src/ops/rc_probe_kunlunxin/reports/kunlunxin/p800-kunlunxin-gems5"
+  "draft": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/src/ops/rc_probe_kunlunxin/reports/kunlunxin/p800-kunlunxin-gems5"
 }

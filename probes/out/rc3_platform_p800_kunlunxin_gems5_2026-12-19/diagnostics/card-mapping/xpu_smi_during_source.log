@@ -8,7 +8,7 @@
 | 6 P800 OAM N/A | 00000000:B6:00.0 N/A | 0 | | N/A 41C N/A 94W / 400W | 0MiB / 98304MiB | 0% Default |
 | 7 P800 OAM N/A | 00000000:BB:00.0 N/A | 0 | | N/A 41C N/A 93W / 400W | 0MiB / 98304MiB | 0% Default |
 # source step processes
- 184198      45 timeout -s KILL 10800 /tmp/opencode/rc3-work/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/res
- 184199      45 /tmp/opencode/rc3-work/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-ge
- 184205      44 /tmp/opencode/rc3-work/venv-gems5/bin/python scripts/check_platform_source.py --family kunlunxin --profile p800-kunlunxin-gems5 --device 0 --run --output /tmp/opencode/rc3-run/download
- 184973      15 /tmp/opencode/rc3-work/venv-gems5/bin/python /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scr
+ 184198      45 timeout -s KILL 10800 <workdir>/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results <kit>/res
+ 184199      45 <workdir>/venv-gems5/bin/python -I run.py source p800-kunlunxin-gems5 --results <kit>/results/p800-kunlunxin-ge
+ 184205      44 <workdir>/venv-gems5/bin/python scripts/check_platform_source.py --family kunlunxin --profile p800-kunlunxin-gems5 --device 0 --run --output <run-dir>/download
+ 184973      15 <workdir>/venv-gems5/bin/python <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scr

@@ -37,7 +37,7 @@ issue #88 的完整运行证据，环境 `p800-kunlunxin-gems5`（FlagGems 5.0�
 
 ## 目录说明
 
-`manage/`、`develop/`、`source/`、`upstream/`、`installed/` 是交接包 `run.py` 生成的独立运行目录下 `evidence/` 的原样副本，拷贝后用 `diff -rq` 校验一致。`summary.json` 是入口摘要，`*.log` 与 `*.err` 是逐命令的标准输出与错误输出。
+`manage/`、`develop/`、`source/`、`upstream/`、`installed/` 是交接包 `run.py` 生成的独立运行目录下 `evidence/` 的副本：拷贝后先与运行目录 `diff -rq` 校验一致，再做路径脱敏（见文末），因此与原始件只差机器路径。`summary.json` 是入口摘要，`*.log` 与 `*.err` 是逐命令的标准输出与错误输出。
 
 - `source/`：主 JSON（`p800-kunlunxin-gems5-source.json`）与 27 个选中 case 的 `*-source-case-NNN.json`；另外 48 条属 `p800-kunlunxin`，状态为 `not_selected`。
 - `upstream/`：`p800-kunlunxin-gems5-upstream.json`，含 10 条探针与 `failed_probes`。
@@ -69,4 +69,7 @@ CUDA_VISIBLE_DEVICES=2 python3 -I run.py installed "$PROFILE" --disposable --res
 
 ## 脱敏
 
-已扫描全部文件：没有 IP 地址、令牌或口令、内部主机名、邮箱；出现的链接只有 github.com、docs.nvidia.com 和 fburl.com（PyTorch 报错信息自带）。内核日志节选只保留物理 XPU1 的行。文件中的 `/tmp/opencode/...` 与 `/root/miniconda/...` 是测试机上的本地临时路径和解释器路径，为保持与 `summary.json` 一致，未做改写。
+- **路径**：机器绝对路径已统一替换为占位符。`<workdir>`：执行人的工作目录（含一次性 venv）；`<kit>`：交接包解压目录（含各次运行的 `results/`）；`<run-dir>`：下载目录；`<conda-env>`：厂商容器的基础环境；`<sandbox>`：源码回归的临时沙箱；`<tmpdir>`：临时文件；`<xmlir-build>`：XMLIR 错误信息自带的厂商构建路径（只替换前缀，文件名和行号保留）。样例命令里的脚本路径写作同目录的 `sample.py`。
+- **保留的路径**：仓库自身文本里的路径（环境锁与设备 profile 注释中的 `/env/FlagGems`、`/models/random-qwen3-tiny`、`/workspace/random-llm-models/...`）和脚本 shebang（`/usr/bin/env`）原样保留，它们不是测试机路径。
+- **路径之外**：已扫描全部文件，没有 IP 地址、令牌或口令、内部主机名、邮箱；出现的链接只有 github.com、docs.nvidia.com 和 fburl.com（PyTorch 报错信息自带）。各文件不记录环境变量、主机名或用户名。内核日志节选只保留物理 XPU1 的行。
+- 未替换的原件留在测试机上，没有上传。

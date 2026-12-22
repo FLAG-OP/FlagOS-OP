@@ -1,5 +1,5 @@
 2026-12-19 22:57:23 CST
-XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
 [35mSYMBOL_REWRITE [0m[32mtorch success[0m
 --- 环境自报 @ 2026-12-19T22:57:25
 torch=2.9.0+cu129

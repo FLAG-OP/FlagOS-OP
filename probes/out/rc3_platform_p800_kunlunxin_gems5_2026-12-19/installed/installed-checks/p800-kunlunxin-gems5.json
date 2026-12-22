@@ -10,7 +10,7 @@
       "hits": 0,
       "output_match": false,
       "status": "failed",
-      "error": "Traceback (most recent call last):\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 478, in main\n    result = _worker(payload)\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 359, in _worker\n    consume()\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 327, in consume\n    result = _measure(torch, consumer, device, counter)\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 260, in _measure\n    output, downstream = consume_step()\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 253, in consume_step\n    result = fn()\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 91, in fn\n    out = torch.nn.functional.embedding(ids, weight, padding_idx=0, scale_grad_by_freq=True)\n  File \"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/nn/functional.py\", line 2542, in embedding\n    return torch.embedding(weight, input, padding_idx, scale_grad_by_freq, sparse)\nRuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.\n",
+      "error": "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 478, in main\n    result = _worker(payload)\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 359, in _worker\n    consume()\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 327, in consume\n    result = _measure(torch, consumer, device, counter)\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 260, in _measure\n    output, downstream = consume_step()\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 253, in consume_step\n    result = fn()\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 91, in fn\n    out = torch.nn.functional.embedding(ids, weight, padding_idx=0, scale_grad_by_freq=True)\n  File \"<conda-env>/lib/python3.10/site-packages/torch/nn/functional.py\", line 2542, in embedding\n    return torch.embedding(weight, input, padding_idx, scale_grad_by_freq, sparse)\nRuntimeError: Check scale_grad_by_freq == false failed, left operand=1, scale_grad_by_freq = true for embedding is unimplemented.\n",
       "diagnostics": {
         "attached": false,
         "profile": null,
@@ -22,11 +22,11 @@
         "native_preserved": {}
       },
       "returncode": 1,
-      "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n"
+      "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n"
     }
   ],
   "errors": [
-    "Traceback (most recent call last):\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 530, in main\n    raise RuntimeError(\"Native/dense-reference baseline failed\")\nRuntimeError: Native/dense-reference baseline failed\n"
+    "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-installed-1lb7l0br/qual/verify_installed.py\", line 530, in main\n    raise RuntimeError(\"Native/dense-reference baseline failed\")\nRuntimeError: Native/dense-reference baseline failed\n"
   ],
   "profile": "p800-kunlunxin-gems5",
   "wheel_sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
@@ -35,7 +35,7 @@
     "sha256": "d03bd6560518d282230b8bde6a3a4cfeb849ae1cbe834781d5fc0b3fcb87de49",
     "files_verified": 62,
     "mismatches": [],
-    "installed_root": "/tmp/opencode/rc3-work/venv-gems5/lib/python3.10/site-packages"
+    "installed_root": "<workdir>/venv-gems5/lib/python3.10/site-packages"
   },
   "profile_probe": {
     "status": "passed",
@@ -112,7 +112,7 @@
       "python": "3.10.18 | packaged by conda-forge | (main, Jun  4 2025, 14:45:41) [GCC 13.3.0]"
     },
     "returncode": 0,
-    "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n"
+    "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n"
   },
   "environment": {
     "torch": "2.9.0+cu129",

@@ -1,9 +1,9 @@
-# 2026-12-20T00:01:21+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: /tmp/opencode/rc3-work/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
-# candidate source root: /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src
-[ASSERT-FAIL](3==2)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
-[ASSERT-FAIL](3==2)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
-[ASSERT-FAIL](3==2)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
-[ASSERT-FAIL](3==2)[/home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
+# 2026-12-20T00:01:21+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# candidate source root: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src
+[ASSERT-FAIL](3==2)[<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
+[ASSERT-FAIL](3==2)[<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
+[ASSERT-FAIL](3==2)[<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
+[ASSERT-FAIL](3==2)[<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/native_layer_norm.cpp:26]
 torch 2.9.0+cu129 | device cuda:0 | device_count 1
 
 [1] stock ATen contract on CPU (reference behaviour)
@@ -12,15 +12,15 @@ cpu  aten::layer_norm(x[2,3], [3], weight[4])                  -> RuntimeError: 
 cpu  aten::native_layer_norm(x[2,3], [2])                      -> RuntimeError: Given normalized_shape=[2], expected input with shape [*, 2], but got input of size[2, 3]
 
 [2] native vendor operators on cuda:0 (no FlagOS-OP code involved)
-cuda:0  aten::layer_norm(x[2,3], [2])                          -> ValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/e
+cuda:0  aten::layer_norm(x[2,3], [2])                          -> ValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/e
 cuda:0  aten::layer_norm(x[2,3], [3], weight[4])               -> no exception
-cuda:0  aten::native_layer_norm(x[2,3], [2])                   -> ValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/e
+cuda:0  aten::native_layer_norm(x[2,3], [2])                   -> ValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/e
 cuda:0  aten::native_layer_norm(x[2,3], [3], weight[4])        -> no exception
 
 [3] candidate kernel function from the fixed RC3 source (pure redispatch to native)
-cuda:0  candidate layer_norm(x[2,3], [2])                      -> ValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/e
+cuda:0  candidate layer_norm(x[2,3], [2])                      -> ValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/e
 cuda:0  candidate layer_norm(x[2,3], (3,), weight[4])          -> no exception
-cuda:0  candidate native_layer_norm(x[2,3], [2])               -> ValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/e
+cuda:0  candidate native_layer_norm(x[2,3], [2])               -> ValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/e
 cuda:0  candidate native_layer_norm(x[2,3], (3,), weight[4])   -> no exception
 
 [summary] exception types

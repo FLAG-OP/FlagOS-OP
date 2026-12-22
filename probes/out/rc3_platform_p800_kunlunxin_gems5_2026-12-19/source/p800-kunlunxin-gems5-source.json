@@ -144,7 +144,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-006.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-006.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -176,7 +176,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-007.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-007.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -206,7 +206,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-008.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-008.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -287,7 +287,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-012.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-012.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -318,7 +318,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-013.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-013.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -349,7 +349,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-014.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-014.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1023,7 +1023,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-054.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-054.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1054,7 +1054,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-055.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-055.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1084,7 +1084,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-056.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-056.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1114,9 +1114,9 @@
       },
       "runnable": true,
       "status": "failed",
-      "reason": "Traceback (most recent call last):\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/layer_norm/test/kernel_level.py\", line 96, in run\n    layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/layer_norm/kernel/p800_kunlunxin.py\", line 87, in layer_norm\n    return torch.ops.aten.layer_norm.default.redispatch(\n  File \"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
+      "reason": "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/layer_norm/test/kernel_level.py\", line 96, in run\n    layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"<sandbox>/source/ops/layer_norm/kernel/p800_kunlunxin.py\", line 87, in layer_norm\n    return torch.ops.aten.layer_norm.default.redispatch(\n  File \"<conda-env>/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-057.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-057.json",
       "returncode": 1,
       "metrics": null
     },
@@ -1138,7 +1138,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-058.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-058.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1167,7 +1167,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-059.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-059.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1196,9 +1196,9 @@
       },
       "runnable": true,
       "status": "failed",
-      "reason": "Traceback (most recent call last):\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/native_layer_norm/test/kernel_level.py\", line 115, in run\n    native_layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/native_layer_norm/kernel/p800_kunlunxin.py\", line 85, in native_layer_norm\n    return torch.ops.aten.native_layer_norm.default.redispatch(\n  File \"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at /home/agent/xpytorch/workspace/d70b21d9-c373-41eb-b662-6b8b1f5d3ad0/XMLIR/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
+      "reason": "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/native_layer_norm/test/kernel_level.py\", line 115, in run\n    native_layer_norm_ppu(bad_x, (2,), None, None, 1e-5)\n  File \"<sandbox>/source/ops/native_layer_norm/kernel/p800_kunlunxin.py\", line 85, in native_layer_norm\n    return torch.ops.aten.native_layer_norm.default.redispatch(\n  File \"<conda-env>/lib/python3.10/site-packages/torch/_ops.py\", line 848, in redispatch\n    return self._handle.redispatch_boxed(keyset, *args, **kwargs)  # type: ignore[return-value]\nValueError: [INVALID PARAMETER]: error code= 1(at <xmlir-build>/python/torch_xmlir/csrc/aten_capture/eager_customized/layer_norm.cpp:102)\n",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-060.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-060.json",
       "returncode": 1,
       "metrics": null
     },
@@ -1220,7 +1220,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-061.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-061.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1250,7 +1250,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-062.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-062.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1281,7 +1281,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-063.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-063.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1312,7 +1312,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-064.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-064.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1341,7 +1341,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-065.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-065.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1372,7 +1372,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-066.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-066.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1402,7 +1402,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-067.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-067.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1432,7 +1432,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-068.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-068.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1463,7 +1463,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-069.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-069.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1496,7 +1496,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-070.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-070.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1525,7 +1525,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-071.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-071.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1554,7 +1554,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-072.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-072.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1583,7 +1583,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-073.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-073.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1610,9 +1610,9 @@
       },
       "runnable": true,
       "status": "failed",
-      "reason": "Traceback (most recent call last):\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/spmm/test/framework_level.py\", line 149, in run\n    baseline = _run_worker(profile, \"baseline\")\n  File \"/tmp/flagos-source-regression-t7h8c5t7/source/ops/spmm/test/framework_level.py\", line 140, in _run_worker\n    result = subprocess.run(\n  File \"/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/tmp/opencode/rc3-work/venv-gems5/bin/python', '/tmp/flagos-source-regression-t7h8c5t7/source/ops/spmm/test/framework_level.py', 'p800-kunlunxin', 'baseline']' returned non-zero exit status 1.\n",
+      "reason": "Traceback (most recent call last):\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 283, in main\n    data = {\"result\": worker(json.loads(args.worker))}\n  File \"<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/src/scripts/check_platform_source.py\", line 186, in worker\n    result = module.run(selected)\n  File \"<sandbox>/source/ops/spmm/test/framework_level.py\", line 149, in run\n    baseline = _run_worker(profile, \"baseline\")\n  File \"<sandbox>/source/ops/spmm/test/framework_level.py\", line 140, in _run_worker\n    result = subprocess.run(\n  File \"<conda-env>/lib/python3.10/subprocess.py\", line 526, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['<workdir>/venv-gems5/bin/python', '<sandbox>/source/ops/spmm/test/framework_level.py', 'p800-kunlunxin', 'baseline']' returned non-zero exit status 1.\n",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-074.json",
+      "execution_log": "<kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-source-0mc9b1uq/evidence/p800-kunlunxin-gems5-source-case-074.json",
       "returncode": 1,
       "metrics": null
     }
@@ -1623,7 +1623,7 @@
     "returncode": 0,
     "timed_out": false,
     "stdout": "",
-    "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+    "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
     "result": {
       "profile": "p800-kunlunxin-gems5",
       "device": "cuda:0",

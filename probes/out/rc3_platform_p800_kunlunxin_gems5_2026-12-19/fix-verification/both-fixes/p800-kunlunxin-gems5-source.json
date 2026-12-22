@@ -144,7 +144,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-006.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-006.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -176,7 +176,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-007.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-007.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -206,7 +206,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-008.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-008.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -287,7 +287,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-012.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-012.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -318,7 +318,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-013.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-013.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -349,7 +349,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-014.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-014.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1023,7 +1023,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-054.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-054.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1054,7 +1054,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-055.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-055.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1084,7 +1084,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-056.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-056.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1116,7 +1116,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-057.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-057.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1147,7 +1147,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-058.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-058.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1176,7 +1176,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-059.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-059.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1207,7 +1207,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-060.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-060.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1238,7 +1238,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-061.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-061.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1268,7 +1268,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-062.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-062.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1299,7 +1299,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-063.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-063.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1330,7 +1330,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-064.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-064.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1359,7 +1359,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-065.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-065.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1390,7 +1390,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-066.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-066.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1420,7 +1420,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-067.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-067.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1450,7 +1450,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-068.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-068.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1481,7 +1481,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-069.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-069.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1514,7 +1514,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-070.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-070.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1543,7 +1543,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-071.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-071.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1572,7 +1572,7 @@
       "status": "passed",
       "reason": "source kernel assertions completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-072.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-072.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1601,7 +1601,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-073.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-073.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1630,7 +1630,7 @@
       "status": "passed",
       "reason": "source assertions and positive injection counter completed",
       "scope": "source-test-not-installed-wheel-not-engine-c2",
-      "execution_log": "/tmp/opencode/rc3-work/fix-work/verify/src/p800-kunlunxin-gems5-source-case-074.json",
+      "execution_log": "<workdir>/fix-work/verify/src/p800-kunlunxin-gems5-source-case-074.json",
       "returncode": 0,
       "metrics": {
         "ok": true,
@@ -1655,7 +1655,7 @@
     "returncode": 0,
     "timed_out": false,
     "stdout": "",
-    "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
+    "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n",
     "result": {
       "profile": "p800-kunlunxin-gems5",
       "device": "cuda:0",

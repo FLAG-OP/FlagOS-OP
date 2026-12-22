@@ -2,7 +2,7 @@
   "returncode": 0,
   "timed_out": false,
   "stdout": "",
-  "stderr": "XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n/tmp/flagos-source-regression-dpg2cd9o/source/ops/spmm/test/op_level.py:43: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)\n  a = dense.to_sparse_csr()\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n",
+  "stderr": "XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded\n\u001b[35mSYMBOL_REWRITE \u001b[0m\u001b[32mtorch success\u001b[0m\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n<sandbox>/source/ops/spmm/test/op_level.py:43: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)\n  a = dense.to_sparse_csr()\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n ** On entry to cusparseCreate(): CUDA context cannot be initialized\n\n",
   "result": {
     "ok": true,
     "registered": "aten::_sparse_mm@AutogradCUDA",

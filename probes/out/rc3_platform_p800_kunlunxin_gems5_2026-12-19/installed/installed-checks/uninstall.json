@@ -1,7 +1,7 @@
 {
   "name": "uninstall",
   "command": [
-    "/tmp/opencode/rc3-work/venv-gems5/bin/python",
+    "<workdir>/venv-gems5/bin/python",
     "-I",
     "-m",
     "pip",

@@ -5,9 +5,9 @@
 # (embedding native/dense reference forward keeps scale_grad_by_freq off). The wheel is the
 # untouched RC3 wheel; check_qualification.py is the ORIGINAL one from the kit's qual dir.
 set -u
-D=/tmp/opencode/rc3-work/diag-installed
-PY=/tmp/opencode/rc3-work/venv-gems5/bin/python
-RUN=/tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5
+D=<workdir>/diag-installed
+PY=<workdir>/venv-gems5/bin/python
+RUN=<kit>/results/p800-kunlunxin-gems5
 ORIG_QUAL=$(ls -d "$RUN"/p800-kunlunxin-gems5-installed-*/qual | head -1)
 PROFILE=p800-kunlunxin-gems5
 WHEEL=$D/qual-diag/flagos_op-0.17.0rc3-py3-none-any.whl

@@ -32,7 +32,8 @@
 |---|---|---|
 | `embedding-native/` | 正式运行：未注入基线第一条 | 不经过 wheel，直接调原生 `F.embedding(..., padding_idx=0, scale_grad_by_freq=True)`：**任何梯度模式下前向都抛** `RuntimeError: Check scale_grad_by_freq == false failed ... unimplemented`；`scale_grad_by_freq=False` 时前向、反向正常；CPU 两者皆可。基线消费者正是这样调用 |
 | `../retest-installed-patched-verifier/` | 正向 37 条的真实状态 | 只改一个因素：`verify_installed.py` 中 dense/原生参考消费者的 embedding 前向改为 `scale_grad_by_freq=not dense_reference`（该标志不影响前向取值；补丁为 `verify_installed.diag.patch`，原文件为 `verify_installed.orig.py`）。基线通过后：only 7/9；linear 四种模式零命中；spmm 前向命中后反向失败（即上面的 `spmm-backward/`）；all 在第一个入口 embedding 处中止；context、spawn 在 linear 零命中处中止。原版 `check_qualification.py` 复判：`validated=[]`、`errors=["Failed self-test"]` |
-| `pure-stack/` | all 模式中止；上游探针 2 条失败 | `flag_gems.enable()` 后 FlagGems 5.0.0 的 `copy_` 对非连续源回退到 stock 组合实现，在本栈报 `CUDA error: invalid device function`：`w.t().contiguous()`、`empty.copy_(w.t())`、`index_select` 均复现；未启用 FlagGems 时同样的调用正常。`CUDA_LAUNCH_BLOCKING=1` 下定位。`dense.sparse_mask(csr)` 与 `autograd.grad(sum(sparse.values()**2), values)` 的纯栈复现也在其中 |
+
+| `../retest-installed-patched-verifier/diag_installed_retest.sh` | 同上 | 当次复测的驱动脚本记录：路径已脱敏为占位符，按本机路径调整后才能重跑 || `pure-stack/` | all 模式中止；上游探针 2 条失败 | `flag_gems.enable()` 后 FlagGems 5.0.0 的 `copy_` 对非连续源回退到 stock 组合实现，在本栈报 `CUDA error: invalid device function`：`w.t().contiguous()`、`empty.copy_(w.t())`、`index_select` 均复现；未启用 FlagGems 时同样的调用正常。`CUDA_LAUNCH_BLOCKING=1` 下定位。`dense.sparse_mask(csr)` 与 `autograd.grad(sum(sparse.values()**2), values)` 的纯栈复现也在其中 |
 | `pure-stack/native_copy_and_index_add_probes.txt` | 排除项 | 未启用 FlagGems 时，置换布局拷贝、`index_select`、大小两种 `index_add_` 全部正常 |
 
 linear 零命中是已登记的平台事实（候选 `ops/linear/kernel/p800_kunlunxin.py` 文件头）：本栈 `torch.nn.functional.linear` 被 torch_xmlir 替换为 `torch_xmlir.nn.linear.linear`（hydrax 融合路径），`aten::linear` 只有直调 `torch.ops.aten.linear` 才命中；验收消费者用的正是 `F.linear`。

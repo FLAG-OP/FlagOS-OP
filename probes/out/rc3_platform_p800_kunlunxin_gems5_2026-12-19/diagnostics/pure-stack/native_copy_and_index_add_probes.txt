@@ -1,4 +1,4 @@
-# 2026-12-20T00:01:28+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: /tmp/opencode/rc3-work/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
+# 2026-12-20T00:01:28+08:00 | CUDA_VISIBLE_DEVICES=2 | interpreter: <workdir>/venv-gems5/bin/python (-I) | one process per probe | logical cuda:0 = physical XPU2 in this run
 y.copy_(x)  (both contiguous)                                -> OK shape=(32, 16) contiguous=True finite=True
 x[32,16].t().contiguous()                                    -> OK shape=(16, 32) contiguous=True finite=True
 y.copy_(x.t())  (dst non-contiguous view)                    -> OK shape=(16, 32) contiguous=True finite=True

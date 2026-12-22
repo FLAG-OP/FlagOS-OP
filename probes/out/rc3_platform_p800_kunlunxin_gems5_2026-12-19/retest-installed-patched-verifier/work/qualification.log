@@ -11,7 +11,7 @@
     "thead-ppu-c2"
   ],
   "errors": [
-    "/tmp/opencode/rc3-work/diag-installed/work/p800-kunlunxin-gems5.json: Failed self-test"
+    "<workdir>/diag-installed/work/p800-kunlunxin-gems5.json: Failed self-test"
   ],
   "all_installation_tests_passed": false
 }

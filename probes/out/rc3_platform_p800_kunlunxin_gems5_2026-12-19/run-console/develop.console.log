@@ -1,5 +1,5 @@
-[2026-12-19T23:14:30+08:00] start develop: /tmp/opencode/rc3-work/venv-gems5/bin/python -I run.py develop p800-kunlunxin-gems5  --results /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5
-Run directory: /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn
+[2026-12-19T23:14:30+08:00] start develop: <workdir>/venv-gems5/bin/python -I run.py develop p800-kunlunxin-gems5  --results <kit>/results/p800-kunlunxin-gems5
+Run directory: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn
 [kit-integrity] running
 [kit-integrity] exit 0, expected [0]
 [extract-source] running
@@ -30,4 +30,4 @@ Run directory: /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests
 [draft-final] exit 0, expected [0]
 [template-tests] running
 [template-tests] exit 0, expected [0]
-Result: passed Evidence: /tmp/opencode/rc3-run/download/FlagOS-OP-0.17.0rc3-platform-tests/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/evidence
+Result: passed Evidence: <kit>/results/p800-kunlunxin-gems5/p800-kunlunxin-gems5-develop-5z1pzknn/evidence
