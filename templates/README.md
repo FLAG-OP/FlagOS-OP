@@ -4,13 +4,17 @@
 
 | 模板 | 用途 | 使用方式 |
 |---|---|---|
-| **[operator/](operator/)** | **规范算子样板**——单算子自包含: 三级 kernel、三层测试、黄金数据、精度/性能脚本和四件套报告 | 新算子从这里开始：`cp -r templates/operator ops/<你的算子名>/` |
-| [op-test-report.md](op-test-report.md) | **兼容报告模板**（聚焦验证结果） | 仅用于旧目录或独立报告；应用证据须填写 C1/C2 |
+| **[operator/](operator/)** | **规范算子样板**——单算子自包含: 三级 kernel、三层测试、黄金数据、精度/性能脚本和四件套报告 | 新算子从这里开始：`cp -r templates/operator ops/sample_mul` |
+| [op-test-report.md](op-test-report.md) | **兼容报告模板**（聚焦验证结果） | 用于旧目录或独立报告，逐 profile 填写实际证据等级 |
 | [op-development-report.md](op-development-report.md) | **兼容报告模板**（完整开发叙事，7 章） | 仅用于旧目录；新算子优先使用 `templates/operator/reports/` |
 
 `templates/operator/` 是当前唯一的算子目录规范。根目录下两个 `op-*.md`
 模板保留用于兼容已有报告，不再形成第二套算子目录结构；报告中的应用层必须
 注明消费者类型、证据等级和引擎版本。
+
+复制模板后，先按 [CPU 自检步骤](operator/README.md)
+检查黄金数据、reference 和 torch 实现。op/framework 层需要补齐实际注册、
+消费和断言，未完成的占位会明确报错。
 
 样例报告（真实数据）: [gelu_and_mul 测试报告](../reports/examples/gelu_and_mul_test_report.md)
 · [b-fullstack 开发报告](../examples/b-fullstack/report.md)

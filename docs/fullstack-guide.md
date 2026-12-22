@@ -39,10 +39,11 @@ flowchart LR
 
 ## 第 0 步: 定义算子语义（先定判卷标准，再写实现）
 
-> **起点**: `cp -r templates/operator ops/<你的算子名>/`。样板已备好
-> 参考实现、三级 kernel（内置 #11/#15 两条硬约束防护）、三层测试、
-> 黄金数据与脚本、报告四件套。逐个替换 `my_op` 即可，说明见
-> [算子样板](../templates/operator/README.md)。
+> **起点**：新算子按[算子样板](../templates/operator/README.md)的复制命令和
+> 改名步骤创建目录，再逐项完成实现；已有算子增加平台按
+> [新增平台实现](operator-catalog.md#existing-platform)复用原目录和适用 profile。
+> 样板包含参考实现、三级 kernel、三层测试、黄金脚本与报告分册；
+> 独立算子的测试在其目录中运行，中央 `run.py` 不自动发现它们。
 
 **抽象动作**（与路线/芯片无关）:
 

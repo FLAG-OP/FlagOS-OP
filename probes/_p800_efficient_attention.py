@@ -68,7 +68,7 @@ def _call_bshd(op, q, k, v, *, bias=None, max_q=None, max_k=None, dropout_p=0.0,
     调法传 ``max_seqlen_q=max_seqlen_k=None``——P800 厂商 kernel 对显式
     max_seqlen 直接拒绝（见 probe 的 explicit_max_seqlen_int 用例）。
     本 wheel 的 schema: ``Tensor? seqlen_k`` / ``int? window_size``
-    （上游 CUDA 为 ``SymInt? seqlen_k`` / ``int[]? window_size``）。
+    与上游 PyTorch 2.9 签名一致，功能边界见探针报告。
     """
     qb, kb, vb = (x.transpose(1, 2) for x in (q, k, v))
     if contiguous:

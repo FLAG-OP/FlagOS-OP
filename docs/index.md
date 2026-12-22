@@ -65,6 +65,7 @@ flowchart TB
 | 查看各平台基座镜像索引 | [基座镜像索引](base-images.md) |
 | 5 分钟跑通 | [快速开始](getting-started.md) |
 | 从样板开始开发新算子 | [算子样板](../templates/operator/README.md)（copy-paste 起点） |
+| 给已有算子增加平台 | [新增平台实现](operator-catalog.md#existing-platform)（复用目录、逐 profile 验证与登记） |
 | 理解整体设计 | [体系结构](architecture.md) |
 | 开发 torch 算子替换 | [A1 路线](route-a1-aten.md) |
 | 开发 FlagOS 融合算子 | [A2 路线](route-a2-dispatch.md) |
@@ -90,7 +91,7 @@ flowchart TB
 | 路线 | 接入机制: A1 torch 算子替换 / A2 FlagOS 融合算子 / B 厂商算子注册 | [体系结构](architecture.md#routes) |
 | 开发级别 | kernel 用什么写: torch 级 / Triton 级 / 硬件级 | [体系结构](architecture.md#levels) |
 | 验证层级 | 在物理栈哪一层验: 算子库层 / 框架层 / 应用层 | [测试体系](testing.md#levels) |
-| 应用证据等级 | C0 契约 / C1 最小消费者 / C2 真实引擎；用于限定 framework 结论范围 | [测试体系](testing.md#framework) |
+| 应用证据等级 | C0 契约 / C1 最小消费者 / C2 真实引擎命中；C2-routing-boundary 表示默认路由未命中，见[目录口径](operator-catalog.md#operators) | [测试体系](testing.md#framework) |
 | 哨兵检查 | 检测 kernel 是否真实产出 | [测试体系](testing.md#sentinel) |
 | 黄金输出 | 多快照共识回归锚点 | [测试体系](testing.md#golden) |
 | 跨层一致性 | 同算子在算子库层↔框架层张量级比对 | [测试体系](testing.md#consistency) |

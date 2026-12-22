@@ -3,6 +3,7 @@
 # 设计参考: KernelBench 的 problem 声明（shape/dtype/分布显式写出）+
 # ONNX Runtime test-data 的"输入即目录"约定。
 op: my_op
+metric: relative   # 乘法放大用 relative；有界 pointwise 使用 pointwise_abs
 seed_base: 20260828
 cases:
   - name: small
@@ -16,13 +17,13 @@ cases:
     dtypes: [bfloat16, float32]
     distribution: normal
     scale: 2.0
-    special: [boundary]           # 含 dtype 边界值行
+    special: [boundary]           # 展平后第 16–23 项为正负 dtype max/2
   - name: extreme
     shapes: [[128, 5120]]
     dtypes: [float32]
     distribution: uniform
     scale: 8.0
-    special: [zeros, large]        # 全零行 + 大值行
+    special: [zeros, large]        # 展平后第 0–7 项为零，第 8–15 项为正负 1e4
 seeds_per_case: 3
 tolerance:
   pointwise_abs: {float32: 1.0e-5, float16: 1.0e-2, bfloat16: 1.0e-2}

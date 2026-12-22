@@ -103,7 +103,7 @@ def main() -> None:
 
 ## 3. 实现说明 `[手填]`
 
-- 代码位置: `routes/... / examples/...`
+- 代码位置: `ops/{args.op}/`（补实际实现文件）
 - kernel 要点: <手填>
 - 注册与分发: <impl_id / 优先级 / PER_OP 钉选>
 
@@ -111,13 +111,15 @@ def main() -> None:
 
 ## 4. 验证结果
 
+下表自动读取该 profile 与路线的中央矩阵结果。填写算子结论时附本算子在该 profile 的命令与报告，并核对目标实现是否被调用。
+
 | 物理栈层 | 验证层级 | 状态 | 耗时 | 关键结论 |
 |---|---|---|---|---|
 | 算子库层 | kernel 直测 | {_fmt_cell(cells['kernel'])} |
 | 框架层 | op 注册/分发 | {_fmt_cell(cells['op'])} |
-| 应用层 | framework 真实推理 | {_fmt_cell(cells['framework'])} |
+| 应用层 | framework 消费者验证 | {_fmt_cell(cells['framework'])} |
 | 跨层 | 算子库层↔框架层一致性 | {_consistency_status(args.device)} |
-| 黄金回归 | {_golden_status(args.device)} |
+| 应用层 | 引擎输出快照 | {_golden_status(args.device)} |
 
 ### 4.1 kernel 层明细 `[手填]`
 
@@ -127,8 +129,10 @@ def main() -> None:
 
 ### 4.2 framework 层明细 `[手填]`
 
-- 调用计数: <从测试输出抄录>
-- 输出比对: <模式 + 结果>
+- 消费者、引擎或框架版本、采集 commit 与日期：<手填>
+- 证据等级：<C0 / C1 / C2 / C2-routing-boundary>
+- 目标实现调用计数：<按所测阶段填写，标出预热、业务请求或独立探针>
+- 输出比对及原始报告：<命令、结果、路径>
 
 ---
 

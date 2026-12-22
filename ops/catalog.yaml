@@ -33,7 +33,7 @@ platform_families:
     display_name: 华为昇腾
     status: partial
     current_profiles: [ascend910, ascend910-c2-vllm]
-    roadmap_note: 当前集中在注意力和 embedding 算子；ascend910-c2-vllm 承接 embedding/sdpa_math C2 真实 vLLM-Ascend 证据（#38）。2026-12-08 新增 P0 稠密组七入口（#72：linear / layer_norm 家族 / gelu / matmul / softmax 家族）与稀疏组 CSR SpMM（#74）平台记录；attention 四入口（#73）为探针取证，原生/FlagGems 缺口见 probes/ascend910_attention_report.md。
+    roadmap_note: 注意力、embedding、七个 P0 稠密入口（#72）与 CSR SpMM（#74）已按各自范围验收。ascend910-c2-vllm 的 linear、layer_norm、gelu 有生成阶段 C2 命中，native_layer_norm、matmul、softmax、_softmax 保留 C2-routing-boundary。#73 六返回值主入口 efficient_attention 已完成 C1 交付（#81/#83），其余 attention 入口保留探针记录与原生/FlagGems 缺口。开发验收与整包安装批准分开，后者继续由 #86 跟踪。
   cambricon:
     display_name: 寒武纪
     status: partial
@@ -108,7 +108,7 @@ operator_groups:
     rank: 8
     description: >-
       台账「稀疏组」（issue #57, P1-1124）: CSR SpMM（aten::_sparse_mm），
-      Torch-FL + FlagScale Gowalla 训练链路消费。
+      用小型训练步验证 CSR 注册、梯度和性能，Gowalla 为目标消费场景。
 
 operators:
   # wt-2026-11-09-sigmoid-p800
@@ -153,7 +153,7 @@ operators:
             level: C1
             basis: "kernel/op/framework 三层全绿 + 探针 a1_registered 直调六返回值入口（fp16/bf16/fp32/causal fp16 数值通过）；原生路径 CPU fallback NotImplementedError 保留对照；dropout/packed/window/SQ≠SK bottom-right 显式拒绝（范围登记）"
             report: ops/efficient_attention/REPORT.md
-            status: complete-pending-review
+            status: PASS
   - name: sdpa
     directory: sdpa
     group: core
@@ -253,7 +253,7 @@ operators:
     directory: embedding
     group: core
     purpose: 稠密 embedding 前向和 dense backward。
-    key_result: 已在三个当前厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
+    key_result: 已在四个厂商平台交付；MLU/PPU 侧具备逐位覆盖；Ascend910 C2 真实引擎证据已采集、待审阅（complete-pending-review，profile ascend910-c2-vllm，见 reports/c2_ascend910.md），Ascend dev 结果保留为历史实验。
     evidence: C2
     evidence_basis: "三 C2 profile：p800-kunlunxin-gems5（5.0 栈）真实 vLLM 双跑 2026-10-29，输出逐位一致，embedding 命中 19 / sdpa_math 真实 prefill 消费 8（issue #39，见路径）；thead-ppu-c2（PPU 独立 C2 栈）真实 vLLM EngineCore 消费 aten::embedding 双跑 2026-10-28，status=PASS（见路径）；ascend910-c2-vllm（Ascend 真实 vLLM-Ascend 栈）双跑 2026-10-31 @1dc1d8c，前向命中 97 次、token 逐位一致，验收状态 complete-pending-review（证据已采集、待审阅，见路径）。其余 profile 停在 C1"
     evidence_paths:
@@ -628,10 +628,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2
-            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2 + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；验收状态 complete-pending-review（证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, vLLM 0.20.2 + vllm-ascend, SmolLM2-135M + tiny GPT-2, A1 双键注册 PrivateUse1 注入）：baseline/injected token 逐位一致；生成窗口命中 SmolLM2 2057 + GPT-2 153；验收状态 PASS（已按声明范围验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（AutogradCUDA + CUDA redispatch）
@@ -683,10 +683,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2
-            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；验收状态 complete-pending-review（证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 85；验收状态 PASS（已按声明范围验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（AutogradCUDA + 自带反向）
@@ -738,10 +738,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2-routing-boundary
-            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整 C2，证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；模型前向绕过该入口（公开 layer_norm 被 A1 拦截走组合），引擎内同输入探针可调通；C2-routing-boundary（非完整 C2，已按路由边界验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（native_layer_norm_backward 反向）
@@ -795,10 +795,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2-routing-boundary
-            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（注意力走 vendor fused），引擎内定向探针输出逐位一致、warmup 命中 10；C2-routing-boundary（非完整 C2，已按路由边界验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（分形态组合反向）
@@ -846,10 +846,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2-routing-boundary
-            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整 C2，证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；warmup 命中 3、生成窗口 0（vLLM v1 采样/融合 attention），引擎内探针 rel ~1e-5；C2-routing-boundary（非完整 C2，已按路由边界验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（softmax.int 重载 + 解析反向）
@@ -909,10 +909,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2-routing-boundary
-            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整 C2，证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑与引擎内定向探针 2026-12-08（profile ascend910-c2-vllm, 两模型）：baseline/injected token 逐位一致；生成窗口 0（融合 attention 取代原语），引擎内探针 rel ~3e-4；C2-routing-boundary（非完整 C2，已按路由边界验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         implementation: native 委托（原语 + 解析反向）
@@ -970,10 +970,10 @@ operators:
         evidence:
           - profile: ascend910-c2-vllm
             level: C2
-            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu 未消费）；验收状态 complete-pending-review（证据已采集、待审阅）"
+            basis: "真实 vLLM-Ascend 双跑 2026-12-08（profile ascend910-c2-vllm, SmolLM2-135M + tiny GPT-2）：baseline/injected token 逐位一致；tiny GPT-2 生成窗口命中 34（SmolLM2 hidden_act=silu 未消费）；验收状态 PASS（已按声明范围验收）"
             consumer: vllm-ascend
             report: probes/ascend910_dense_p0_report.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu, thead-ppu-c2]
         route: A1 · Triton（自研生产路径）
@@ -1027,9 +1027,9 @@ operators:
         evidence:
           - profile: ascend910
             level: C1
-            basis: "kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；真实 Gowalla 训练链入口仍待台账方提供"
+            basis: "kernel/op/framework 三层测试全绿 + 2 层 GCN consumer 基线/注入双跑（Ascend910_9382, 2026-12-08）；Gowalla 形态小型训练步闭环：同图同权重同优化器，loss/dW/梯度 rel ≤1.9e-2，step 75.2ms vs 历史 index_add 回退 693.1ms，分块峰值 646.5MB vs 不分块 2756.0MB；单卡小型训练步按 #74 验收，真实 Gowalla 集成为后续可选加强项"
             report: ops/spmm/reports/ascend910.md
-            status: complete-pending-review
+            status: PASS
       thead:
         profiles: [thead-ppu]
         implementation: index_add 组合自建（COO gather + fp32 累加）

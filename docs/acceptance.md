@@ -11,7 +11,8 @@
 
 ### 参考实现约定（判卷标准本身先要站得住）
 
-参考实现内部用 **fp32 计算，最后 cast 回输入 dtype**。这一步不能省:
+浮点计算算子的参考实现通常用 **fp32 计算，最后 cast 到算子规定的输出 dtype**。
+输出与输入同 dtype 的算子尤其要保留这一步：
 不 cast 回去，bf16 自身的量化噪声（约 1e-2）就会被当成实现误差。
 本库实测踩过——`*_and_mul` 类算子三方误差同为 6e-2，看似全错，
 其实只是参考没 cast。
@@ -36,7 +37,7 @@
 | 维度 | 要求 | 防的坑 |
 |---|---|---|
 | shape | ≥3 组，**必须含非 BLOCK 整数倍的维度**（如 3072/5000/5120） | [#15a](known-issues.md) 尾块污染——全 2 的幂时漏网 |
-| dtype | bf16 / fp16 / fp32 三档 | 单 dtype 掩盖精度路径差异 |
+| dtype | 浮点计算覆盖算子声明支持的 bf16 / fp16 / fp32 档，报告列出平台限制；索引、类型转换等按接口核对实际输入和输出 dtype | 单 dtype 掩盖路径差异 |
 | 随机种子 | 每组合 ≥3 | 单次幸运通过 |
 | 特殊用例 | zeros / large / boundary 至少覆盖本算子相关的 | 除零、exp 溢出、饱和截断 |
 | 三方对比 | 自研 / 原生 / FlagGems（缺某方时注明原因） | FlagGems 快可能靠降精度（softmax 实测 fp32 差 5 个量级） |
@@ -44,7 +45,9 @@
 ### 精度判定
 
 - **Must**: 必测矩阵全绿
-- **Must**: 哨兵通过——同输入两次结果一致；输入变了，输出必须变
+- **Must**: 哨兵覆盖算子的可观测语义。确定性数值算子选择应改变输出的输入对。
+  创建、别名和类型类算子按契约检查形状、dtype、布局、共享存储或原地副作用，
+  如 [empty](../ops/empty/REPORT.md) 和 [detach](../ops/detach/REPORT.md) 的验收。
 - **Must**: 黄金回归 100% pass
 - **Should**: 三方对比表齐备。自研若劣于某方，要给理由——"用精度
   换速度"是合法理由，"没测"不是
@@ -65,8 +68,9 @@
 
 ### 判定
 
-- **Must**: [性能回归门禁](performance-regression.md) 通过
-  （比基线慢 >30% 即 FAIL；20%~30% WARN 需解释）
+- **Must**: 对已建立基线的用例，在同一 profile 下按同一用例 ID 比较延迟。
+  默认慢 >30% 为 FAIL，慢 >20% 且 ≤30% 为 WARN。首次采集记为 NEW。
+  自研与原生实现之间的差距另列性能对照表。见[性能回归门禁](performance-regression.md)。
 - **Must（微算子附加）**: 延迟 <100µs 的算子跑一次
   `bench_dispatch.py`，分发开销占比写进报告（A1 ≈3µs 可忽略；
   A2 ≈20µs 对微 kernel 有感）
@@ -86,14 +90,14 @@
 
 Must 清单（全勾才可进 [ops/](../ops/README.md)）:
 
-- [ ] 精度必测矩阵全绿（含非整倍数 shape + 特殊用例 + 三 dtype）
-- [ ] 哨兵: 确定性 + 输入敏感
+- [ ] 适用的精度或契约矩阵全绿，记录 shape、特殊用例与支持的 dtype
+- [ ] 哨兵覆盖目标算子的可观测行为
 - [ ] 黄金回归 100%
 - [ ] 三层测试（kernel/op/framework）全绿
 - [ ] 性能门禁 0 FAIL（微算子另加分发开销检查）
 - [ ] 交付报告四件套齐备（REPORT + development + test-report + 分册）
 - [ ] **证据等级如实登记**: `ops/catalog.yaml` 的
-      `platforms.<family>.evidence.level` 与报告一致；C1（mini consumer）
+      `platforms.<family>.evidence[]` 中每个 profile 的 `level` 与报告一致；C1（mini consumer）
       不得写成完整 vLLM 支持；C2 / C2-routing-boundary 必须带
       `evidence.report` 且文件存在（issue #41，`build_ops_index.py --check` 强制）
 
@@ -111,16 +115,18 @@ C2 合并门禁（针对声称真实引擎交付的平台）:
 <a id="revalidate"></a>
 ## 环境变更后的重验 runbook（维护层）
 
-驱动、固件、共享镜像或依赖升级后，旧数字与旧黄金全部失去可比性。
-按序执行:
+驱动、固件、共享镜像或依赖升级后，保存旧环境与结果，用同规格重新测量。
+下面以平头哥 GELU 为例，从仓库根目录执行。`PPU_DEVICE` 应设置为本进程可用的
+PyTorch 设备，中央工具的 `--device` 接收环境 profile。
 
 ```bash
-python3 scripts/check_env.py --device <profile>                       # ① 匹配本次软件栈的环境锁
-python3 <算子>/script/gen_golden.py --device cpu                       # ② 黄金重建
-python3 <算子>/script/check_accuracy.py --impl triton --device <profile>
-python3 scripts/perf_run.py --update-baseline --device <profile>       # ③ 基线重采
-python3 scripts/perf_compare.py --device <profile>                     # ④ 门禁
-python3 scripts/accuracy_report.py --device <profile>                  # ⑤ 三方复测
+PROFILE=thead-ppu
+PPU_DEVICE=cuda:0
+python3 scripts/check_env.py --device "$PROFILE"
+python3 ops/gelu/script/gen_golden.py --device cpu
+python3 ops/gelu/script/check_accuracy.py --impl triton --device "$PPU_DEVICE"
+python3 scripts/perf_run.py --device "$PROFILE"
+python3 scripts/perf_compare.py --device "$PROFILE"
 ```
 
 昆仑芯 4.2 使用 `p800-kunlunxin`，5.0 使用 `p800-kunlunxin-gems5`，
@@ -128,10 +134,10 @@ python3 scripts/accuracy_report.py --device <profile>                  # ⑤ 三
 前额外执行 `check_env.py --device <profile> --require-model`；该检查只验证
 模型目录存在，仍需确认模型与引擎参数匹配。
 
-要点: ②黄金在 **CPU** 重建（最可信参考不受设备栈影响）；③基线重采
-是**有意动作**，提交信息必须写明触发原因（镜像升级/驱动变更），
-日常代码改动不允许顺手更新——与[性能基线规范](performance-regression.md)
-一致。
+中央性能工具采集该 profile 已登记的用例。单算子的三方精度与性能按其报告中的命令复测。
+先对照旧基线审阅差异，确定按新环境建基线时，再运行
+`python3 scripts/perf_run.py --update-baseline --device "$PROFILE"`，在提交中记录原因。
+见[性能基线规范](performance-regression.md)。
 
 ---
 

@@ -36,25 +36,7 @@ jobs:
           pip install pyyaml -q
           pip install torch --index-url https://download.pytorch.org/whl/cpu -q
       - name: 算子包化导入扫描
-        run: |
-          python3 - <<'EOF'
-          import importlib, pathlib, sys
-          sys.path.insert(0, '.')
-          root = pathlib.Path('ops')
-          dirs = [d for d in sorted(root.iterdir())
-                  if d.is_dir() and not d.name.startswith('__')]
-          bad = []
-          for d in dirs:
-              try:
-                  m = importlib.import_module(f'ops.{d.name}')
-                  assert hasattr(m, 'register_a1'), '缺 register_a1 导出'
-              except Exception as e:
-                  bad.append(f'{d.name}: {type(e).__name__}: {e}')
-          if bad:
-              print('\n'.join(bad))
-              sys.exit(1)
-          print(f'ops-packaging: {len(dirs)}/{len(dirs)} 目录导入+导出 OK')
-          EOF
+        run: python3 ops/test_packaging.py --imports-only
 
   unit-tests:
     runs-on: ubuntu-latest

@@ -3,7 +3,12 @@
 # 约定:
 #   - 内部用 fp32 计算，最后 cast 回输入 dtype
 #   - 不依赖任何注册/分发（纯函数，kernel 层/应用层共用）
-import torch
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import torch
 
 
 def my_op_reference(x: torch.Tensor, gate: torch.Tensor) -> torch.Tensor:

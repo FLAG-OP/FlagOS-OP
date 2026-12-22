@@ -84,4 +84,8 @@ python3 run.py --all --device <profile名>     # 直接方式
 
 ---
 
-**下一步**: [体系结构](architecture.md)——理解物理栈、路线与开发级别的设计。
+**下一步**：理解设计读[体系结构](architecture.md)；开发新算子从
+[算子样板](../templates/operator/README.md)起步，给已有算子增加平台按
+[新增平台实现](operator-catalog.md#existing-platform)走。独立算子的测试在对应 `ops/<算子名>/` 目录运行，
+中央 `run.py` 只运行已接入的 route 矩阵；支持范围与应用证据按 profile 查
+[算子索引](../ops/README.md)，三层通过不自动等于真实引擎 C2。

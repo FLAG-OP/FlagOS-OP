@@ -1,7 +1,21 @@
 """性能记录/基线/门禁分级的纯逻辑单测（无需 GPU）。"""
 import json
+from types import SimpleNamespace
+
+import pytest
+import torch
 
 import common.perf as P
+
+
+@pytest.mark.parametrize("device_type", ["cuda", "mlu", "npu", "xpu"])
+def test_bench_synchronizes_the_selected_device(monkeypatch, device_type):
+    events = []
+    monkeypatch.setattr(torch, device_type, SimpleNamespace(synchronize=events.append),
+                        raising=False)
+    device = f"{device_type}:3"
+    P.bench(lambda: events.append("run"), warmup=1, iters=1, device=device)
+    assert events == ["run", device, "run", device]
 
 
 def test_classify_delta():
