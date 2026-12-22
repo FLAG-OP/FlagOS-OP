@@ -1,8 +1,8 @@
 # aten.sigmoid（昆仑芯 P800）
 
-本目录实现标准 `aten::sigmoid(Tensor self) -> Tensor` 推理前向。交付路线为 A1：通过 `torch.library` 注册到 `CUDA` dispatch key，在 P800 XMLIR 栈上调用 Triton/FlagGems `pointwise_dynamic` kernel。
+本目录交付昆仑芯 P800 FlagGems 5.0 的 `aten::sigmoid(Tensor self) -> Tensor` 推理前向，已完成 C1 小样例验证。A1 通过 `torch.library` 成对注册 `AutogradCUDA` 和 `CUDA`。默认走原生实现，显式指定 `impl="triton"` 才使用自研路径。注册后不保证训练梯度兼容性。
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 > 2026-12-12 当前状态：连续 `numel=255` 的无 mask 专用路径、CPU
 > 回归、P800 三层测试、Triton 黄金 93/93 和 36 项性能矩阵均已完成。
@@ -17,7 +17,7 @@
 | dtype | 自研：float16、bfloat16、float32；原生回退：int32、int64、bool |
 | shape | 0D～4D、空张量、边界尺寸、长尾和 Transformer 激活 |
 | layout | contiguous、转置、步长切片、expand |
-| 集成 | A1 注册；C1 mini Transformer；真实 vLLM C2 脚本支持显式设备、TP、seed 和 `USE_FLAGGEMS`，当前复测中 |
+| 集成 | A1 注册和 C1 Transformer 门控样例已验证。真实 vLLM C2 基线超时，尚未完成双跑 |
 | 范围外 | sigmoid_、sigmoid.out、sigmoid_backward、硬件级 XTC |
 
 非 strided 或不在自研范围的 dtype 通过 ATen redispatch 保持原生行为。完整范围见 [reports/scope.md](reports/scope.md)。
@@ -38,7 +38,7 @@
 复现只使用仓库已提交的 `p800-kunlunxin-gems5`。目标容器映射宿主机
 `/dev/xpu1`、`/dev/xpu2`，并设置两个可见设备变量为 `1,2`；XMLIR
 逻辑顺序为物理 XPU 1 → `cuda:0`、物理 XPU 2 → `cuda:1`。算子层按
-profile 使用 `cuda:1`，真实 vLLM 使用两张可见卡、TP=2 和 `mp` executor。
+profile 使用 `cuda:1`。以下命令只在该逻辑设备上执行算子验证。卡号是历史映射示例，请在授权且可用的设备上运行。
 
 ```bash
 export XPU_VISIBLE_DEVICES=1,2
@@ -52,8 +52,16 @@ python ops/sigmoid/script/bench_matrix.py \
   --profile p800-kunlunxin-gems5 --warmup 20 --iters 100
 python ops/sigmoid/script/bench_dispatch.py \
   --device p800-kunlunxin-gems5
+```
+
+### 可选的 C2 排查
+
+单卡基线在 420 秒内未返回。恢复后再运行下列命令，将 `XPU_ID` 设为一张可用物理卡的编号。基线和注入组都对归一化 logits 调用 sigmoid，再分别使用原生和 Triton 实现。该等价消费者未验证训练，也不能证明模型自然调用了此算子。
+
+```bash
 python ops/sigmoid/script/c2_real_vllm.py \
-  --profile p800-kunlunxin-gems5
+  --profile p800-kunlunxin-gems5 --visible-devices "${XPU_ID:?set XPU_ID}" \
+  --tensor-parallel-size 1 --logical-device cuda:0 --seed 20260823 --use-flaggems 0
 ```
 
 ## 当前结论
@@ -71,4 +79,4 @@ python ops/sigmoid/script/c2_real_vllm.py \
 - [x] 修改后的三方性能矩阵与 dispatch 已采集并提交原始证据；默认路由因无加速保持 native。
 - [x] catalog 和生成索引已更新；中央性能入口仅保留历史 `NEW` 记录，不视为回归门禁通过。
 - [x] 开发、测试、精度、性能和应用范围报告已填写，并区分历史基线与当前复测状态。
-- 不适用：本次只交付 P800 单平台，因此不创建多平台 `MERGE.md`；硬件级和 backward 属于范围外。真实 vLLM C2 属于当前验收项，尚待运行时恢复后复测。
+- 本次按 P800 推理前向 C1 交付。硬件级实现和反向不在范围内，真实 vLLM C2 的超时另行排查。

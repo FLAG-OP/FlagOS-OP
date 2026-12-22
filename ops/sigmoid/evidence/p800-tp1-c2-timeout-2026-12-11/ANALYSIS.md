@@ -8,7 +8,7 @@
 
 | 项 | 值 |
 |---|---|
-| 服务器 | `81.70.153.29:26008` |
+| 服务器 | `<server>` |
 | 容器镜像 | `harbor.baai.ac.cn/flagrelease-public/kunlunxin001-gems5.0.0-treenone-triton3.0.0-cx0.13.0-plugin0.2.0-vllm0.20.2-cp310-pt29-x64-v5.0.21.43:tele4` |
 | 可见设备配置 | `CUDA_VISIBLE_DEVICES=2`、`XPU_VISIBLE_DEVICES=2` |
 | vLLM 配置 | 单可见设备、TP=1、seed=`20260823` |

@@ -1,5 +1,4 @@
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 op: aten.sigmoid
 seed_base: 20261010
 cases:

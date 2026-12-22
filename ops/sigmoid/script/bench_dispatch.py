@@ -13,9 +13,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 
 def _bench(fn, device: str, warmup: int = 20, iters: int = 100) -> float:
@@ -32,7 +30,7 @@ def _bench(fn, device: str, warmup: int = 20, iters: int = 100) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--device", default="p800-kunlunxin")
+    parser.add_argument("--device", default="p800-kunlunxin-gems5")
     args = parser.parse_args()
 
     import torch

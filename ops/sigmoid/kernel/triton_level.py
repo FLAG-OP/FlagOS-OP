@@ -8,9 +8,7 @@ import triton.language as tl
 from flag_gems.runtime import torch_device_fn
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 PLATFORM = "multi-triton"
 _SUPPORTED = (torch.float16, torch.bfloat16, torch.float32)

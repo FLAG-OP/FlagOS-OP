@@ -67,6 +67,7 @@ def _good_result() -> dict:
         "sigmoid_counter_errors": [],
         "sigmoid_consumer": [{
             "type": "consume",
+            "injected": True,
             "consumer_type": "sampler_logits",
             "consumer": "vllm.v1.sample.Sampler.forward",
             "phase": "generation",
@@ -77,7 +78,16 @@ def _good_result() -> dict:
         "sigmoid_consumer_errors": [],
         "baseline_counter_records": [],
         "baseline_counter_errors": [],
-        "baseline_consumer_records": [],
+        "baseline_consumer_records": [{
+            "type": "consume",
+            "consumer_type": "sampler_logits",
+            "consumer": "vllm.v1.sample.Sampler.forward",
+            "phase": "generation",
+            "injected": False,
+            "run_id": "baseline-run",
+            "pid": 101,
+            "timestamp": 12.5,
+        }],
         "baseline_consumer_errors": [],
     }
 
@@ -99,6 +109,28 @@ def test_empty_outputs_cannot_pass_with_positive_process_hits():
     assert acceptance["passed"] is False
     assert any("generated 0/2 requests" in error
                for error in acceptance["errors"])
+
+
+def test_matching_tokens_require_native_sampler_evidence():
+    for change in ({"injected": True}, {"run_id": "wrong"},
+                   {"pid": 100}, {"timestamp": 21}, {"pid": None}):
+        result = _good_result()
+        result["baseline_consumer_records"][0].update(change)
+        assert not C2.validate_c2_result(result)["passed"]
+    for change in ({"baseline_consumer_records": []},
+                   {"baseline_counts": {"sigmoid": 1}}):
+        assert not C2.validate_c2_result({**_good_result(), **change})["passed"]
+
+
+def test_runner_registration_without_hits_is_not_a_generation_call():
+    result = _good_result()
+    result["sigmoid_counter_records"].append({
+        "op": "sigmoid", "run_id": "injected-run", "pid": 200,
+        "hits": 0, "hit_times": [],
+    })
+    assert C2.validate_c2_result(result)["passed"]
+    result["sigmoid_counter_records"][-1].update(hits=1, hit_times=[12.0])
+    assert not C2.validate_c2_result(result)["passed"]
 
 
 def test_initialization_hits_do_not_count_as_generation_hits():
@@ -198,7 +230,7 @@ def test_run_clears_parent_injection_and_isolates_count_directories(
     assert "FLAGOS_A1_ATEN_INJECT" not in baseline
     assert "FLAGOS_C2_COUNT_DIR" not in baseline
     assert baseline["FLAGOS_C2_RUN_ID"] == "base-run"
-    assert "A1_SIGMOID_COUNT_FILE" not in baseline
+    assert baseline["A1_SIGMOID_COUNT_FILE"] == str(base_dir / "base" / "sigmoid")
     assert injected["FLAGOS_A1_ATEN_INJECT"] == "1"
     assert injected["FLAGOS_C2_COUNT_DIR"] == str(inject_dir)
     assert injected["FLAGOS_C2_RUN_ID"] == "inject-run"
@@ -234,7 +266,8 @@ def test_run_real_vllm_honors_explicit_single_card_runtime(
     monkeypatch.setenv("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
     monkeypatch.setenv("FLAGOS_C2_SEED", "20260823")
     monkeypatch.setenv("FLAGOS_C2_USE_FLAGGEMS", "0")
-    monkeypatch.setenv("FLAGOS_A1_OPS", "")
+    monkeypatch.setenv("FLAGOS_A1_OPS", "sigmoid")
+    monkeypatch.setenv("FLAGOS_A1_IMPL", "triton")
 
     result = HARNESS.run_real_vllm(Profile())
 
@@ -243,9 +276,42 @@ def test_run_real_vllm_honors_explicit_single_card_runtime(
     assert result["runtime_config"]["logical_device"] == "cuda:0"
     assert result["runtime_config"]["seed"] == 20260823
     assert result["runtime_config"]["use_flaggems"] == "0"
+    assert "FLAGOS_A1_IMPL" not in captured[0]["extra_env"]
+    assert captured[1]["extra_env"]["FLAGOS_A1_IMPL"] == "triton"
+    assert (captured[0]["extra_env"]["A1_SIGMOID_EVIDENCE_FILE"]
+            != captured[1]["extra_env"]["A1_SIGMOID_EVIDENCE_FILE"])
     for call in captured:
+        assert call["extra_env"]["A1_SIGMOID_CONSUMER"] == "sampler_logits"
         assert call["extra_env"]["CUDA_VISIBLE_DEVICES"] == "2"
         assert call["extra_env"]["A1_VLLM_TP"] == "1"
         assert call["extra_env"]["FLAGOS_C2_LOGICAL_DEVICE"] == "cuda:0"
         assert call["extra_env"]["A1_VLLM_SEED"] == "20260823"
         assert call["extra_env"]["USE_FLAGGEMS"] == "0"
+
+
+def test_non_sigmoid_keeps_existing_profile_and_both_probes(monkeypatch):
+    profile = type("P", (), {"name": "ascend910", "dispatch_key": "PrivateUse1"})()
+    seen = []
+
+    def capture(cmd, *, check, env, cwd):
+        seen.append(env)
+        Path(cmd[2]).write_text(json.dumps({"output_token_ids": [[1]]}))
+
+    monkeypatch.setattr(HARNESS, "ensure_model", lambda: "tiny")
+    monkeypatch.setattr(HARNESS.subprocess, "run", capture)
+    monkeypatch.setenv("FLAGOS_A1_OPS", "matmul")
+    monkeypatch.setenv("A1_ENGINE_PROBE_OPS", "matmul")
+    monkeypatch.setenv("A1_PROBE_DEVICE", "npu:0")
+    monkeypatch.setenv("FLAGOS_C2_TP", "ignored")
+    monkeypatch.setenv("A1_SIGMOID_CONSUMER", "sampler_logits")
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    monkeypatch.delenv("USE_FLAGGEMS", raising=False)
+    result = HARNESS.run_real_vllm(profile)
+    assert result["runtime_config"] == {}
+    assert len(seen) == 2
+    for env in seen:
+        assert "CUDA_VISIBLE_DEVICES" not in env
+        assert "USE_FLAGGEMS" not in env
+        assert "A1_SIGMOID_CONSUMER" not in env
+        assert env["A1_ENGINE_PROBE_OPS"] == "matmul"
+        assert env["A1_PROBE_DEVICE"] == "npu:0"

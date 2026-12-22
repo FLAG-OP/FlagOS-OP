@@ -51,9 +51,8 @@ if os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1":
         pass
 
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 # sigmoid C2 等价消费者：基线与注入组都在真实 EngineCore worker 的
-# sampler logits 路径消费 sigmoid；只有注入组注册自研实现并记录命中。
+# sampler logits 路径记录消费；只有注入组注册自研实现并记录 A1 命中。
 if os.environ.get("A1_SIGMOID_CONSUMER") == "sampler_logits":
     try:
         import sys as _sys

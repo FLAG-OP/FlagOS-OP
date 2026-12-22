@@ -9,7 +9,7 @@
     "collected_at": "2026-11-27T15:08:18.137267+00:00",
     "git_commit": "cb62c806476bf783a49667c32b2c764d9a254b6b",
     "git_status": [],
-    "hostname": "VM-20-4-ubuntu",
+    "hostname": "<hostname>",
     "platform": "Linux-6.8.0-87-generic-x86_64-with-glibc2.35",
     "python": "3.10.18",
     "packages": {
@@ -29,7 +29,7 @@
       "XPU_VISIBLE_DEVICES": null
     },
     "container_image": "e180a0dd4267",
-    "container_id": "VM-20-4-ubuntu",
+    "container_id": "<hostname>",
     "driver_snapshot": {
       "command": "xpu_smi",
       "returncode": 0,
@@ -53,7 +53,7 @@
     {
       "name": "identity",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker identity",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker identity",
       "pid": 2946,
       "started_at": "2026-11-27T15:08:18.243825+00:00",
       "ended_at": "2026-11-27T15:08:20.505393+00:00",
@@ -69,7 +69,7 @@
     {
       "name": "copy_17",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 17",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 17",
       "pid": 3011,
       "started_at": "2026-11-27T15:08:20.505810+00:00",
       "ended_at": "2026-11-27T15:08:22.738355+00:00",
@@ -85,7 +85,7 @@
     {
       "name": "copy_255",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 255",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 255",
       "pid": 3077,
       "started_at": "2026-11-27T15:08:22.738975+00:00",
       "ended_at": "2026-11-27T15:08:24.968961+00:00",
@@ -101,7 +101,7 @@
     {
       "name": "copy_14336",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 14336",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker copy --numel 14336",
       "pid": 3143,
       "started_at": "2026-11-27T15:08:24.969784+00:00",
       "ended_at": "2026-11-27T15:08:27.214987+00:00",
@@ -117,7 +117,7 @@
     {
       "name": "native_sigmoid_17",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 17",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 17",
       "pid": 3209,
       "started_at": "2026-11-27T15:08:27.215672+00:00",
       "ended_at": "2026-11-27T15:08:29.438750+00:00",
@@ -133,7 +133,7 @@
     {
       "name": "native_sigmoid_255",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 255",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 255",
       "pid": 3275,
       "started_at": "2026-11-27T15:08:29.439429+00:00",
       "ended_at": "2026-11-27T15:08:31.684873+00:00",
@@ -149,7 +149,7 @@
     {
       "name": "native_sigmoid_14336",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 14336",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker native_sigmoid --numel 14336",
       "pid": 3341,
       "started_at": "2026-11-27T15:08:31.685546+00:00",
       "ended_at": "2026-11-27T15:08:33.913225+00:00",
@@ -165,7 +165,7 @@
     {
       "name": "generic_triton_257",
       "status": "FAIL",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker generic_triton --numel 257",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker generic_triton --numel 257",
       "pid": 3407,
       "started_at": "2026-11-27T15:08:33.913854+00:00",
       "ended_at": "2026-11-27T15:08:39.909928+00:00",
@@ -176,12 +176,14 @@
       "stdout": "generic_triton_257.stdout.log",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr": "generic_triton_257.stderr.log",
-      "stderr_sha256": "2b2bd1df17339bfe230d796428976de759d4534d1bb8455328909414cfeb7b89"
+      "stderr_sha256": "dea2e4246091362264d5611cf7426d9458891d106c5440949abee4d91c970526",
+      "original_stderr_sha256": "2b2bd1df17339bfe230d796428976de759d4534d1bb8455328909414cfeb7b89",
+      "redaction_note": "Local identity/path only. Original digest retained separately; current digest verifies the public redacted file."
     },
     {
       "name": "sigmoid_257",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker sigmoid --numel 257",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker sigmoid --numel 257",
       "pid": 3473,
       "started_at": "2026-11-27T15:08:39.910616+00:00",
       "ended_at": "2026-11-27T15:08:49.962616+00:00",
@@ -197,7 +199,7 @@
     {
       "name": "sigmoid_255",
       "status": "PASS",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker sigmoid --numel 255",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/p800_runtime_probe.py --worker sigmoid --numel 255",
       "pid": 3603,
       "started_at": "2026-11-27T15:08:49.963044+00:00",
       "ended_at": "2026-11-27T15:09:00.065243+00:00",
@@ -213,7 +215,7 @@
     {
       "name": "vllm_tp2_c2",
       "status": "FAIL",
-      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py --profile p800-kunlunxin-gems5 --out /tmp/sigmoid-probe-c2.json --report /tmp/sigmoid-probe-c2.md",
+      "command": "/root/miniconda/envs/python310_torch29_cuda/bin/python /workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py --profile p800-kunlunxin-gems5 --out /tmp/sigmoid-probe-c2.json --report /tmp/sigmoid-probe-c2.md",
       "pid": 3730,
       "started_at": "2026-11-27T15:09:00.065850+00:00",
       "ended_at": "2026-11-27T15:09:48.011615+00:00",
@@ -224,7 +226,9 @@
       "stdout": "vllm_tp2_c2.stdout.log",
       "stdout_sha256": "e03e963e949cb522cf06b9f70b972c4861857b46a4afed228ddf38444eb7e5a2",
       "stderr": "vllm_tp2_c2.stderr.log",
-      "stderr_sha256": "e8de8afeb51931f6d45ab8647b46f939059c97b093f9d30953802202f81e2533"
+      "stderr_sha256": "9986fe907d75e20bc34bc73547dd34ae5d5ff3feaba4290e38c51c2f1d949348",
+      "original_stderr_sha256": "e8de8afeb51931f6d45ab8647b46f939059c97b093f9d30953802202f81e2533",
+      "redaction_note": "Local identity/path only. Original digest retained separately; current digest verifies the public redacted file."
     }
   ],
   "summary": {

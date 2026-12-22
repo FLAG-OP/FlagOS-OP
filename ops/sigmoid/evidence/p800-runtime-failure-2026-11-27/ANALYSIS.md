@@ -9,7 +9,7 @@
 |---|---|
 | profile | `p800-kunlunxin-gems5` |
 | 容器镜像 ID | `e180a0dd4267` |
-| 容器 | `liyanz-flaggems-p800` |
+| 容器 | `<container>` |
 | 物理设备 | XPU 1/2（容器内逻辑 `cuda:0/1`） |
 | 代码提交 | `cb62c806476bf783a49667c32b2c764d9a254b6b` |
 | 探测命令 | `python ops/sigmoid/script/p800_runtime_probe.py --out-dir ops/sigmoid/evidence/p800-runtime-failure-2026-11-27` |

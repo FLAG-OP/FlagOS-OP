@@ -8,7 +8,7 @@
 
 | 项 | 值 |
 |---|---|
-| 服务器 | `81.70.153.29:26008` |
+| 服务器 | `<server>` |
 | 模型 | `/models/random-qwen3-tiny` |
 | 可见设备 | `CUDA_VISIBLE_DEVICES=3`、`XPU_VISIBLE_DEVICES=3` |
 | vLLM | TP=1、逻辑 `cuda:0`、seed=`20260823` |

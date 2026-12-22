@@ -13,7 +13,6 @@ from flag_gems.runtime.backend._kunlunxin.utils.pointwise_dynamic import (
 )
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 PLATFORM = "p800-kunlunxin"
 

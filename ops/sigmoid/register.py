@@ -7,9 +7,7 @@ import os
 import torch
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 CALL_COUNT = {"sigmoid": 0}
 _COUNT_BASE = os.environ.get("A1_SIGMOID_COUNT_FILE")
@@ -69,8 +67,8 @@ def register_a1(
     """注册一次并保持 Library 生命周期。
 
     ``AutogradCUDA`` 是 P800 A1 canonical key，``CUDA`` 是兼容 key；
-    两者始终成对注册，覆盖 grad/no_grad 与 inference_mode。默认 ``native``
-    路由保持生产语义和性能；开发验证显式传 ``impl="triton"``。
+    两者成对注册，本次仅验证推理前向。默认 ``native`` 使用原生计算，
+    开发验证显式传 ``impl="triton"``。注册后不保证训练梯度兼容性。
 
     ``counter`` 遵循仓库 A1 契约，在命中时增加 ``counter["n"]``；
     ``platform`` 显式限定当前已交付的昆仑芯 P800 平台。

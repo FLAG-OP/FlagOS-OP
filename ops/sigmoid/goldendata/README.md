@@ -1,8 +1,8 @@
 # sigmoid 黄金数据
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 >
-> wt-2026-11-20-fix · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-20-fix
 
 仓库只提交输入规格；`data/` 与 `index.json` 由脚本生成并已在
 `.gitignore` 中排除。

@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 
 def _load(path: str, entry: str):

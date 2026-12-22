@@ -16,9 +16,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 CASES = [
     ("tail_hidden", [1, 14336]),
@@ -78,7 +76,7 @@ def _print_markdown(records: list[dict]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", default="p800-kunlunxin")
+    parser.add_argument("--profile", default="p800-kunlunxin-gems5")
     parser.add_argument("--warmup", type=int, default=20)
     parser.add_argument("--iters", type=int, default=100)
     parser.add_argument("--out", help="可选 JSON 输出路径")

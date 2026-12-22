@@ -81,9 +81,9 @@ XCCL /root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/to
 (EngineCore pid=3951)     raise e from None
 (EngineCore pid=3951) Exception: WorkerProc initialization failed due to an exception in a background process. See stack trace for root cause.
 Traceback (most recent call last):
-  File "/data1/liyanz/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py", line 81, in <module>
+  File "/workdir/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py", line 81, in <module>
     main()
-  File "/data1/liyanz/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py", line 42, in main
+  File "/workdir/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py", line 42, in main
     llm = LLM(model=args.model, enforce_eager=True, max_model_len=128,
   File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/site-packages/vllm/entrypoints/llm.py", line 381, in __init__
     self.llm_engine = LLMEngine.from_engine_args(
@@ -105,14 +105,14 @@ Traceback (most recent call last):
     raise RuntimeError(
 RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
 Traceback (most recent call last):
-  File "/data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py", line 406, in <module>
+  File "/workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py", line 406, in <module>
     raise SystemExit(main())
-  File "/data1/liyanz/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py", line 334, in main
+  File "/workdir/FlagOS-OP-sigmoid/ops/sigmoid/script/c2_real_vllm.py", line 334, in main
     result = run_real_vllm(profile)
-  File "/data1/liyanz/FlagOS-OP-sigmoid/tests/framework_level/_aten_harness.py", line 280, in run_real_vllm
+  File "/workdir/FlagOS-OP-sigmoid/tests/framework_level/_aten_harness.py", line 280, in run_real_vllm
     base = _run(model, out_base, inject=False,
-  File "/data1/liyanz/FlagOS-OP-sigmoid/tests/framework_level/_aten_harness.py", line 126, in _run
+  File "/workdir/FlagOS-OP-sigmoid/tests/framework_level/_aten_harness.py", line 126, in _run
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT))
   File "/root/miniconda/envs/python310_torch29_cuda/lib/python3.10/subprocess.py", line 526, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/root/miniconda/envs/python310_torch29_cuda/bin/python', '/data1/liyanz/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py', '/tmp/tmpik8ywk59/base.json', '/tmp/flagos_tiny_llama']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['/root/miniconda/envs/python310_torch29_cuda/bin/python', '/workdir/FlagOS-OP-sigmoid/tests/framework_level/_aten_runner.py', '/tmp/tmpik8ywk59/base.json', '/tmp/flagos_tiny_llama']' returned non-zero exit status 1.

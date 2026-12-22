@@ -20,7 +20,6 @@ for path in (ROOT, FRAMEWORK):
         sys.path.insert(0, str(path))
 
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 
 def _version(distribution: str) -> str | None:
@@ -146,8 +145,30 @@ def validate_c2_result(result: dict) -> dict:
             errors.append(f"{key}: {value!r}")
     if result.get("baseline_counter_records"):
         errors.append("baseline produced injected counter evidence")
-    if result.get("baseline_consumer_records"):
-        errors.append("baseline produced injected consumer evidence")
+    if result.get("baseline_counts"):
+        errors.append("baseline recorded A1 calls")
+    # 两组均须有来自生成窗口的真实 sampler 调用。基线独立记录消费，
+    # 保持 A1 注册关闭，防止缺少 sampler 补丁时仍凭相同 token 通过。
+    base_records = result.get("baseline_consumer_records")
+    if not isinstance(base_records, list) or not base_records:
+        errors.append("baseline sampler evidence missing")
+        base_records = []
+    base_start = baseline.get("generation_started_at")
+    base_end = baseline.get("generation_finished_at")
+    for record in base_records:
+        if not (isinstance(record, dict)
+                and record.get("type") == "consume"
+                and record.get("consumer_type") == "sampler_logits"
+                and record.get("consumer") == "vllm.v1.sample.Sampler.forward"
+                and record.get("phase") == "generation"
+                and record.get("injected") is False
+                and record.get("run_id") == baseline_run_id
+                and _positive_int(record.get("pid"))
+                and record["pid"] != baseline.get("runner_pid")
+                and all(isinstance(t, (int, float)) and not isinstance(t, bool)
+                        for t in (base_start, record.get("timestamp"), base_end))
+                and base_start <= record["timestamp"] <= base_end):
+            errors.append("invalid baseline sampler evidence")
 
     started = injected.get("generation_started_at")
     finished = injected.get("generation_finished_at")
@@ -176,7 +197,7 @@ def validate_c2_result(result: dict) -> dict:
         if not _positive_int(pid):
             errors.append(f"{prefix}: pid invalid")
             continue
-        if pid == runner_pid:
+        if pid == runner_pid and record.get("hits") != 0:
             errors.append(f"{prefix}: hit came from outer runner")
         hit_times = record.get("hit_times")
         hits = record.get("hits")
@@ -213,6 +234,7 @@ def validate_c2_result(result: dict) -> dict:
             "consumer_type": "sampler_logits",
             "consumer": "vllm.v1.sample.Sampler.forward",
             "phase": "generation",
+            "injected": True,
             "run_id": injected_run_id,
         }
         for key, expected in expected_fields.items():
@@ -272,7 +294,7 @@ def _write_report(path: Path, bundle: dict, evidence_path: Path) -> None:
         result.get("injected_output_token_ids"), ensure_ascii=False)
     text = f"""# aten.sigmoid P800 真实 vLLM C2 报告
 
-> wt-2026-11-20-fix · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-20-fix
 
 | 项 | 结果 |
 |---|---|
@@ -297,8 +319,8 @@ def _write_report(path: Path, bundle: dict, evidence_path: Path) -> None:
 ## 消费路径
 
 基线组和注入组都在 `vllm.v1.sample.Sampler.forward` 中对逐行归一化的
-logits 消费 `aten::sigmoid`；greedy sampling 下 sigmoid 单调变换保持
-argmax 排序。基线使用原生 sigmoid，注入组显式选择 Triton sigmoid。
+logits 消费 `aten::sigmoid`。基线使用原生 sigmoid，注入组显式选择 Triton sigmoid。
+浮点舍入可能产生并列，按双跑的实际 token 判定一致性。
 命中计数来自 EngineCore worker 子进程，不是外层编排进程。
 
 ## 输出对拍
@@ -353,7 +375,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--use-flaggems", choices=("0", "1"), default="0",
-        help="vLLM vendor FlagGems 开关；P800 已验证 C2 路径使用 0",
+        help="vLLM vendor FlagGems 开关，P800 单卡诊断默认关闭",
     )
     parser.add_argument(
         "--out",

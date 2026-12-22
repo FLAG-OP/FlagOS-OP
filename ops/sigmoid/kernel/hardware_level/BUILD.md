@@ -1,6 +1,6 @@
 # sigmoid 硬件级状态
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 本次交付级别为 Triton，P800 已使用 `kernel/triton_level.py` 验证。仓库三级结构保留本目录以明确实现状态，但这里不提供不可运行的伪实现。
 

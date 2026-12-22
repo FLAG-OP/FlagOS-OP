@@ -12,7 +12,6 @@ sys.path.insert(0, str(OP_DIR))
 sys.path.insert(0, str(ROOT))
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 
 def _load_test(name: str):
@@ -26,7 +25,7 @@ def _load_test(name: str):
 def main() -> None:
     from common.device import load_profile
     profile = load_profile(sys.argv[1] if len(sys.argv) > 1
-                           else "p800-kunlunxin")
+                           else "p800-kunlunxin-gems5")
     print(f"[sigmoid] {profile.summary()}")
     for label, name in (("1/3 kernel 层", "kernel"),
                         ("2/3 op 层", "op"),
@@ -39,8 +38,9 @@ def main() -> None:
 
 
 def perf_cases(profile):
-    del profile
-    return _load_test("kernel").perf_cases(None)
+    if profile.name != "p800-kunlunxin-gems5":
+        return []
+    return _load_test("kernel").perf_cases(profile)
 
 
 if __name__ == "__main__":

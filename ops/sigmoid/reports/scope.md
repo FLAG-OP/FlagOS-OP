@@ -1,6 +1,6 @@
 # aten.sigmoid 应用范围
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 本文区分自研优化、原生回退和范围外接口，避免把单一平台结果外推。
 
@@ -22,7 +22,7 @@
 | fp64、complex、非 strided | ATen redispatch | 不声明自研优化 |
 | sparse、quantized | 范围外 | 未纳入当前 LLM 推理范围 |
 
-非连续 strided 输入会先连续化，输出数值、shape 和 dtype 保持一致，但不承诺保留输入 stride。
+非连续 strided 输入按后端处理，已验证输出数值、shape 和 dtype，未承诺保留输入 stride。注册后仅适用于推理前向，训练场景应保留原运行时的梯度路径。
 
 ## 3. 当前验证范围
 
@@ -49,7 +49,7 @@
 
 | 平台 | 状态 |
 |---|---|
-| 昆仑芯 P800 | 当前 kernel/op/C1、Triton 黄金和性能已复测；真实 C2 因 TP=2 NCCL 初始化失败而未通过 |
+| 昆仑芯 P800 | 5.0 栈 kernel、op、C1、Triton 黄金和性能已复测。单卡 TP=1 已绕过旧 NCCL 初始化故障，未注入基线生成超时，C2 未通过 |
 | 华为昇腾、寒武纪、平头哥、燧原、壁仞 | 未验证，不能由 P800 结果外推 |
 
 通用 Triton fallback 只表示代码结构可移植；平台必须完成真实硬件测试、环境锁、三层验证和性能报告后才能登记支持。

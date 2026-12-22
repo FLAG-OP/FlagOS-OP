@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-repo=/data1/liyanz/FlagOS-OP-sigmoid-tp1-final
+repo=/workdir/FlagOS-OP-sigmoid-tp1-final
 evidence="$repo/ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12"
 python=/root/miniconda/envs/python310_torch29_cuda/bin/python3
 

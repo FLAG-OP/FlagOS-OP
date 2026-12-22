@@ -20,7 +20,6 @@ from pathlib import Path
 _DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 # 可在真实 vLLM 进程内安全注册的算子（实测）。
 # 排除项与原因:
@@ -318,7 +317,7 @@ def install_sigmoid_consumer() -> bool:
     vLLM 的常规模型路径通常使用 SiLU/softmax，不天然调用独立 sigmoid。
     当 ``A1_SIGMOID_CONSUMER=sampler_logits`` 时，在 worker 内对归一化
     logits 施加单调 sigmoid，再交给原 sampler。基线与注入组使用同一
-    consumer；greedy argmax 排序不变，sigmoid 输出实际参与 token 选择。
+    consumer，分别记录调用。浮点舍入可能造成并列，仍须对照两组 token。
     """
     if os.environ.get("A1_SIGMOID_CONSUMER") != "sampler_logits":
         return False
@@ -340,7 +339,7 @@ def install_sigmoid_consumer() -> bool:
         scale = logits.detach().abs().amax(dim=-1, keepdim=True).clamp_min(1.0)
         gated = torch.sigmoid(logits / scale)
         evidence_path = os.environ.get("A1_SIGMOID_EVIDENCE_FILE")
-        if evidence_path and os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1":
+        if evidence_path:
             try:
                 with open(evidence_path, "a", encoding="utf-8") as handle:
                     handle.write(_json.dumps({
@@ -348,6 +347,7 @@ def install_sigmoid_consumer() -> bool:
                         "consumer_type": "sampler_logits",
                         "consumer": "vllm.v1.sample.Sampler.forward",
                         "phase": "generation",
+                        "injected": os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1",
                         "run_id": os.environ.get("FLAGOS_C2_RUN_ID"),
                         "pid": os.getpid(),
                         "shape": list(logits.shape),

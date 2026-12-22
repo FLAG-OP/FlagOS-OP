@@ -14,7 +14,6 @@ import yaml
 HERE = Path(__file__).resolve().parents[1]
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 
 def _load_reference():

@@ -1,6 +1,6 @@
 # aten.sigmoid 精度报告
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 | 覆盖项 | 内容 |
 |---|---|

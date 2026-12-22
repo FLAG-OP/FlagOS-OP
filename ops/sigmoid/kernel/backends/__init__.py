@@ -6,7 +6,6 @@ import importlib.util
 from functools import lru_cache
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 
 @lru_cache(maxsize=None)

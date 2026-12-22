@@ -1,6 +1,6 @@
 # aten.sigmoid 测试报告
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 | 项 | 值 |
 |---|---|
@@ -35,7 +35,7 @@
 只使用已提交的 `p800-kunlunxin-gems5`：容器映射 `/dev/xpu1`、
 `/dev/xpu2`，并设置 `XPU_VISIBLE_DEVICES=1,2` 与
 `CUDA_VISIBLE_DEVICES=1,2`。可见顺序中物理 XPU 1/2 对应逻辑
-`cuda:0/1`；算子层设备为 `cuda:1`，真实 vLLM 为 TP=2、`mp` executor。
+`cuda:0/1`。算子层设备为 `cuda:1`。12 月 12 日 vLLM 基线另用单卡 TP=1、逻辑 `cuda:0`，未运行注入组。
 
 ## 5. 验收清单
 

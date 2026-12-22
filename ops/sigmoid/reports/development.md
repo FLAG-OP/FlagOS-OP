@@ -1,11 +1,11 @@
 # aten.sigmoid 开发报告
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 | 项 | 值 |
 |---|---|
 | 路线 / 级别 | A1 / torch + Triton（P800 backend） |
-| 目标设备 | 已提交 profile `p800-kunlunxin-gems5`；物理 XPU 1/2，算子层 `cuda:1`，vLLM TP=2 |
+| 目标设备 | `p800-kunlunxin-gems5`，算子层 `cuda:1`，最新 vLLM 单卡诊断 TP=1 |
 | 日期 / 状态 | 2026-12-12 / 当前 P800 非 C2 验收完成；C2 单卡 baseline 生成超时 |
 
 ## 1. 环境
@@ -13,7 +13,7 @@
 使用仓库登记的 `p800-kunlunxin-gems5` 和官方 FlagGems 5.0
 软件锁。容器映射物理 `/dev/xpu1`、`/dev/xpu2`，两个可见设备变量
 均为 `1,2`；物理 XPU 1/2 按可见顺序对应逻辑 `cuda:0/1`。算子层
-使用 `cuda:1`，框架层使用两卡 TP=2、`mp` executor。
+使用 `cuda:1`。早期双卡 TP=2 初始化失败，12 月 12 日单卡诊断改用物理 XPU 3 映射到 `cuda:0`。
 
 | 组件 | 版本 |
 |---|---|
@@ -31,7 +31,7 @@
 
 ## 3. 实现
 
-A1 在 profile 指定的 CUDA dispatch key 上注册。P800 后端使用 FlagGems `pointwise_dynamic` 和 `CodeGenConfig`；通用 Triton 后端保留尾块 mask 和大张量 block 65536。两者均在 `torch_device_fn.device` 上下文运行且不使用 autotune。不支持的 dtype/layout 使用 `CompositeExplicitAutograd` redispatch，避免注册递归。
+A1 在 `AutogradCUDA` 和 `CUDA` 上成对注册，仅验证推理前向。P800 后端使用 FlagGems `pointwise_dynamic` 和 `CodeGenConfig`。通用 Triton 后端保留尾块 mask 和大张量 block 65536。两者均在 `torch_device_fn.device` 上下文运行且不使用 autotune。不支持的 dtype/layout 使用 `CompositeExplicitAutograd` redispatch，避免注册递归。
 
 2026-11-22 针对连续 `numel=255` 增加固定 256 lane 的专用 Triton kernel：所有 load/store 均无 mask，第 256 lane 的输入下标钳制到 254，结果存入 256 项底层存储后裁剪。该路径替代了会触发 255 元素设备 copy 的 padding 方案。
 
@@ -80,5 +80,6 @@ python ops/sigmoid/example.py p800-kunlunxin-gems5
 python ops/sigmoid/script/check_accuracy.py --impl triton --device p800-kunlunxin-gems5
 python ops/sigmoid/script/bench_matrix.py --profile p800-kunlunxin-gems5 --warmup 20 --iters 100
 python ops/sigmoid/script/bench_dispatch.py --device p800-kunlunxin-gems5
-python ops/sigmoid/script/c2_real_vllm.py --profile p800-kunlunxin-gems5
 ```
+
+真实 vLLM 的单卡排查命令见[算子说明](../README.md)。两组使用相同的采样逻辑，只有注入组注册 Triton，尚未取得双跑结果。

@@ -1,14 +1,14 @@
 # 算子总体报告：aten.sigmoid
 
-> wt-2026-11-09-sigmoid-p800 · wt <liyanze1560495@hotmail.com>
+> wt-2026-11-09-sigmoid-p800
 
 | 项 | 值 |
 |---|---|
 | 算子 | `aten::sigmoid(Tensor self) -> Tensor` |
 | 语义 | `1 / (1 + exp(-x))`；见 [reference.py](reference.py) |
 | 路线 / 级别 | A1 / Triton |
-| 设备 | 已提交 profile `p800-kunlunxin-gems5`；物理 XPU 1/2，逻辑 `cuda:0/1`，算子层 `cuda:1`，vLLM TP=2 |
-| 日期 / 状态 | 2026-12-12 / 当前 P800 非 C2 验收完成；真实 C2 单卡基线生成超时 |
+| 设备 | `p800-kunlunxin-gems5`，算子测试使用 `cuda:1`。vLLM 最新单卡诊断使用 TP=1、`cuda:0` |
+| 日期 / 状态 | 2026-12-12 实测。推理前向按 C1 交付，真实 C2 单卡基线生成超时，未验证训练梯度 |
 
 ## 实现矩阵
 
@@ -19,6 +19,8 @@
 | 硬件级 | 未实现，本次范围外 | [kernel/hardware_level/BUILD.md](kernel/hardware_level/BUILD.md) |
 
 ## 验证矩阵
+
+测量来自 P800 实机。发布副本已清理服务器地址、主机和个人目录标识。[脱敏记录](evidence/redaction-record.json)列出变更前后的文件摘要，测量值与原始失败状态均保留。
 
 | 层级 | 当前状态 | 关键证据 |
 |---|---|---|

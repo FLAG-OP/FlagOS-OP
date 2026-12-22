@@ -17,7 +17,6 @@ import time
 from pathlib import Path
 
 # wt-2026-11-20-fix
-# wt <liyanze1560495@hotmail.com>
 
 
 def main() -> None:
@@ -43,16 +42,18 @@ def main() -> None:
     tensor_parallel_size = int(os.environ.get("A1_VLLM_TP", "1"))
     seed = int(os.environ.get("A1_VLLM_SEED", "0"))
     logical_device = os.environ.get("FLAGOS_C2_LOGICAL_DEVICE", "cuda:0")
-    if torch.cuda.is_available():
+    if "FLAGOS_C2_LOGICAL_DEVICE" in os.environ and torch.cuda.is_available():
         torch.cuda.set_device(logical_device)
     engine_kwargs = {}
     if tensor_parallel_size > 1:
         engine_kwargs["distributed_executor_backend"] = os.environ.get(
             "A1_VLLM_EXECUTOR", "mp")
+    if "A1_VLLM_SEED" in os.environ:
+        engine_kwargs["seed"] = seed
     llm = LLM(model=args.model, enforce_eager=True, max_model_len=128,
               tensor_parallel_size=tensor_parallel_size,
               gpu_memory_utilization=0.2, trust_remote_code=True,
-              disable_log_stats=True, seed=seed, **engine_kwargs)
+              disable_log_stats=True, **engine_kwargs)
     prompts = ["the future of AI is", "hello world"]
     generation_started_at = time.time()
     t0 = time.perf_counter()

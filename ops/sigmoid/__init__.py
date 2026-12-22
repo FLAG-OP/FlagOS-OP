@@ -4,7 +4,6 @@ from __future__ import annotations
 import importlib
 
 # wt-2026-11-09-sigmoid-p800
-# wt <liyanze1560495@hotmail.com>
 
 PLATFORM = "multi-triton"
 
