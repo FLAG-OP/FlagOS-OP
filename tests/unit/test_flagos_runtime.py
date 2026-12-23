@@ -470,3 +470,212 @@ def test_pinned_54_real_registrar_and_resolver(runtime, monkeypatch, tmp_path):
     registrar.include_ops = kwargs["user_include_ops"]
     registrar.extract_include_config()
     assert registrar.include_config == [("_softmax.out", softmax_out, ())]
+
+
+def square_gems(runtime, monkeypatch, profile="ascend910", host=None, version="5.3.5"):
+    """A FlagGems stand-in whose config carries the square family; torch stays real."""
+    import torch
+
+    def square(x):
+        return x * x
+
+    def square_out(x, *, out=None):
+        return "out"
+
+    def square_(x):
+        return "inplace"
+
+    config = [("gelu", lambda x: "gelu"), ("square", square), ("square.out", square_out),
+              ("square_", square_)]
+    if host is not None:
+        config[1] = ("square", host) + tuple(config[1][2:])
+    monkeypatch.setitem(sys.modules, "test_adapters", SimpleNamespace(make=lambda entry: lambda x: x))
+    manifest = {"profiles": [{"name": profile, "flag_gems": version, "torch": torch.__version__,
+        "vendor_names": ["testvendor"]}], "entries": [
+        {"operator": "gelu", "schema": "gelu", "profile": profile, "adapter": "test_adapters:make"}]}
+    monkeypatch.setattr(runtime, "_manifest", lambda: manifest)
+    calls = []
+
+    def registrar(cfg, **kwargs):
+        calls.append((cfg, kwargs))
+        return SimpleNamespace(config=cfg, kwargs=kwargs)
+
+    lib = SimpleNamespace(impl=lambda op, fn, key: None)
+
+    def enable(lib=lib, unused=None, registrar=registrar):
+        return registrar(config, user_exclude_ops=unused or [], lib=lib)
+
+    def only_enable(lib=lib, include=None, registrar=registrar):
+        return registrar(config, user_include_ops=include or [], lib=lib,
+                         full_config_by_func={"gelu": [config[0]], "square": [config[1]],
+                                              "square_": [config[3]]})
+
+    gems = SimpleNamespace(__version__=version, runtime=SimpleNamespace(
+        device=SimpleNamespace(name="cuda", vendor_name="testvendor")),
+        enable=enable, only_enable=only_enable)
+    return gems, calls, config, lib
+
+
+def test_square_companion_keeps_host_kernel_and_adds_input_gradient(runtime, monkeypatch):
+    import torch
+    gems, calls, config, _ = square_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable()
+    merged, _ = calls[-1]
+    assert [item[0] for item in merged] == ["gelu", "square", "square.out", "square_"]
+    companion = merged[1][1]
+    assert companion is not config[1][1]
+    assert merged[2][1] is config[2][1] and merged[3][1] is config[3][1]
+    assert companion._flagos_registration == "paired"
+    record = runtime.status()["autograd_companions"]["square"]
+    assert (record["upstream"], record["state"], record["registered_keys"]) == ("square", "pending", [])
+    assert "square" not in runtime.status()["operators"]
+    json.dumps(runtime.status())
+    value = torch.randn(4, 5, requires_grad=True)
+    output = companion(value)
+    torch.testing.assert_close(output, value.detach() * value.detach())
+    (gradient,) = torch.autograd.grad(output.mean(), value)
+    torch.testing.assert_close(gradient, 2 * value.detach() / value.numel())
+    plain = torch.randn(4, 5)
+    assert companion(plain).grad_fn is None
+    with torch.no_grad():
+        assert companion(value).grad_fn is None
+
+
+def test_square_companion_preserves_host_condition_and_extra_keys(runtime, monkeypatch):
+    gems, calls, config, _ = square_gems(runtime, monkeypatch)
+    condition = lambda: True
+    config[1] = ("square", config[1][1], condition, ("AutogradX",))
+    runtime.attach(gems)
+    gems.enable()
+    item = calls[-1][0][1]
+    assert item[2] is condition and item[3] == ("AutogradX",)
+
+
+def test_square_companion_follows_include_and_exclude(runtime, monkeypatch):
+    gems, calls, config, _ = square_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable(unused=["square"])
+    assert calls[-1][0][1][1] is config[1][1]
+    assert runtime.status()["autograd_companions"] == {}
+    gems.only_enable(include=["square"])
+    merged, kwargs = calls[-1]
+    assert kwargs["full_config_by_func"]["square"] == [merged[1]]
+    assert merged[1][1] is not config[1][1]
+    assert merged[2][1] is config[2][1]
+    gems.only_enable(include=["gelu"])
+    assert calls[-1][0][1][1] is config[1][1]
+    assert runtime.status()["autograd_companions"] == {}
+
+
+def test_square_companion_only_for_listed_profiles(runtime, monkeypatch):
+    gems, calls, config, _ = square_gems(runtime, monkeypatch, profile="test")
+    runtime.attach(gems)
+    gems.enable()
+    merged = calls[-1][0]
+    assert [item[0] for item in merged] == [item[0] for item in config]
+    assert [item[1:] for item in merged[1:]] == [item[1:] for item in config[1:]]
+    assert runtime.status()["autograd_companions"] == {}
+
+
+def test_square_companion_skips_host_entry_that_attaches_autograd(runtime, monkeypatch):
+    def fixed(x):
+        return x * x
+
+    fixed.attaches_autograd = True
+    gems, calls, _, _ = square_gems(runtime, monkeypatch, host=fixed)
+    runtime.attach(gems)
+    gems.enable()
+    assert calls[-1][0][1][1] is fixed
+    assert runtime.status()["autograd_companions"] == {}
+
+
+def test_square_companion_registers_on_backend_and_autograd_keys(runtime, monkeypatch):
+    gems, calls, _, _ = square_gems(runtime, monkeypatch)
+    registered = []
+    lib = SimpleNamespace(impl=lambda op, fn, key: registered.append((op, key)))
+
+    def registrar(cfg, **kwargs):
+        for op, fn, *rest in cfg:
+            kwargs["lib"].impl(op, fn, "PrivateUse1")
+        return SimpleNamespace(config=cfg)
+
+    runtime.attach(gems)
+    gems.enable(lib=lib, registrar=registrar)
+    assert [key for op, key in registered if op == "square"] == ["AutogradPrivateUse1", "PrivateUse1"]
+    assert [key for op, key in registered if op == "square_"] == ["PrivateUse1"]
+    assert [key for op, key in registered if op == "gelu"] == ["PrivateUse1"]
+    record = runtime.status()["autograd_companions"]["square"]
+    assert (record["state"], record["registered_keys"]) == ("offered", ["AutogradPrivateUse1", "PrivateUse1"])
+    registered.clear()
+
+    def include_registrar(cfg, **kwargs):
+        for op, fn, *rest in kwargs["full_config_by_func"]["square"]:
+            kwargs["lib"].impl(op, fn, "PrivateUse1")
+        return SimpleNamespace(config=cfg)
+
+    # The companion alone is enough to route registration through the shared library.
+    gems.only_enable(lib=lib, include=["square"], registrar=include_registrar)
+    assert registered == [("square", "AutogradPrivateUse1"), ("square", "PrivateUse1")]
+
+
+def test_square_companion_reports_registration_failure(runtime, monkeypatch):
+    gems, _, _, _ = square_gems(runtime, monkeypatch)
+
+    def impl(op, fn, key):
+        if op == "square":
+            raise RuntimeError("no autograd key")
+
+    lib = SimpleNamespace(impl=impl)
+
+    def registrar(cfg, **kwargs):
+        for op, fn, *rest in cfg:
+            kwargs["lib"].impl(op, fn, "PrivateUse1")
+
+    runtime.attach(gems)
+    with pytest.raises(RuntimeError, match="no autograd key"):
+        gems.enable(lib=lib, registrar=registrar)
+    record = runtime.status()["autograd_companions"]["square"]
+    assert record["state"] == "registration_failed"
+    assert "no autograd key" in record["reason"]
+
+
+def test_square_companion_follows_context_lifetime(runtime, monkeypatch):
+    gems, calls, _, _ = square_gems(runtime, monkeypatch)
+
+    class Context:
+        def __enter__(self):
+            self.lib = SimpleNamespace(impl=lambda op, fn, key: None)
+            gems.enable(lib=self.lib)
+            return self
+
+        def __exit__(self, *args):
+            self.destroyed = True
+
+    gems.use_gems = Context
+    runtime.attach(gems)
+    with gems.use_gems() as context:
+        # The companion routes the host library through the shared wrapper.
+        assert getattr(calls[-1][1]["lib"], "_lib", None) is context.lib
+        assert runtime.status()["autograd_companions"]["square"]["state"] == "pending"
+    assert context.destroyed
+    assert runtime.status()["autograd_companions"]["square"]["state"] == "context_exited"
+
+
+def test_legacy_42_host_square_replaced_or_kept_by_unused_list(runtime, monkeypatch):
+    gems, calls, config, lib = square_gems(runtime, monkeypatch, version="4.2.0")
+
+    def register(cfg, user_unused_ops_list=None, cpp_patched_ops_list=None, lib=None):
+        calls.append((cfg, {"lib": lib, "unused": user_unused_ops_list}))
+
+    def enable(lib=lib, unused=None, registrar=register):
+        registrar(config, user_unused_ops_list=unused or [], cpp_patched_ops_list=[], lib=lib)
+
+    gems.enable = enable
+    del gems.only_enable
+    runtime.attach(gems)
+    gems.enable()
+    assert calls[-1][0][1][1] is not config[1][1]
+    assert calls[-1][0][1][1](3) == 9
+    gems.enable(unused=["square"])
+    assert calls[-1][0][1][1] is config[1][1]

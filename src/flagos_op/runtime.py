@@ -9,8 +9,85 @@ import warnings
 
 _STATE = {"attached": False, "profile": None, "reason": "FlagGems not imported",
           "versions": {}, "hardware": {}, "operators": {}, "registrations": 0,
-          "native_preserved": {}}
+          "native_preserved": {}, "autograd_companions": {}}
 _OWNERS = {}
+
+# FlagGems registers the non-inplace aten::square at the device key only. ATen
+# declares that operator CompositeImplicitAutograd, so the registered kernel
+# takes the place of the decomposition that recorded the input gradient. On a
+# PrivateUse1 stack the Autograd key then falls to torch_npu's backend fallback
+# and the gradient is lost (issue #86). For the profiles listed, keep the
+# FlagGems kernel in the forward and record the node here. Validated on Ascend
+# 910C with FlagGems 5.3.5. The in-place and out= overloads stay with FlagGems.
+_AUTOGRAD_COMPANIONS = {"ascend910": ("square",)}
+
+
+def _square_companion(upstream):
+    """``upstream`` forward with the input gradient of x * x, which is 2x."""
+    node = []
+
+    def gradient_node(torch):
+        if not node:
+            class Square(torch.autograd.Function):
+                @staticmethod
+                def forward(ctx, value):
+                    ctx.save_for_backward(value)
+                    return upstream(value)
+
+                @staticmethod
+                def backward(ctx, grad_output):
+                    (value,) = ctx.saved_tensors
+                    return grad_output * 2.0 * value
+
+            node.append(Square)
+        return node[0]
+
+    @wraps(upstream)
+    def square(value, *args, **kwargs):
+        torch = sys.modules.get("torch")
+        if (torch is None or not getattr(value, "requires_grad", False)
+                or not torch.is_grad_enabled()):
+            return upstream(value, *args, **kwargs)
+        return gradient_node(torch).apply(value)
+
+    square._flagos_registration = "paired"
+    return square
+
+
+def _keep_input_gradients(config, kwargs, replaced):
+    """Give the listed host entries an input gradient; see _AUTOGRAD_COMPANIONS."""
+    schemas = _AUTOGRAD_COMPANIONS.get(_STATE.get("profile"), ())
+    if not schemas:
+        return config
+    include = kwargs.get("user_include_ops")
+    excluded = kwargs.get("user_exclude_ops", kwargs.get("user_unused_ops_list", [])) or []
+    cpp = kwargs.get("cpp_patched_ops", kwargs.get("cpp_patched_ops_list", [])) or []
+    original_mapping = kwargs.get("full_config_by_func")
+    kept = []
+    for item in config:
+        schema, host = item[0], item[1]
+        if (schema not in schemas or getattr(host, "attaches_autograd", False)
+                or getattr(host, "_flagos_record", None) is not None or schema in cpp):
+            kept.append(item)
+            continue
+        name = getattr(host, "__name__", schema)
+        aliases = {schema, name}
+        if original_mapping:
+            aliases.update(alias for alias, items in original_mapping.items()
+                           if any(other[0] == schema for other in items))
+        if (include and aliases.isdisjoint(include)) or not aliases.isdisjoint(excluded):
+            kept.append(item)
+            continue
+        companion = _square_companion(host)
+        record = {"schema": schema, "profile": _STATE.get("profile"), "upstream": name,
+                  "state": "pending", "registered_keys": [], "reason": None}
+        companion._flagos_record = record
+        wrapped = (schema, companion) + tuple(item[2:])
+        replaced[id(item)] = wrapped
+        _STATE["autograd_companions"][schema] = record
+        _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
+        kept.append(wrapped)
+    return kept
 
 
 class _DispatchLibrary:
@@ -109,6 +186,7 @@ def _profile(gems, manifest):
 def _merge(config, kwargs, entries, version):
     config = list(config)
     _STATE["native_preserved"] = {}
+    _STATE["autograd_companions"] = {}
     original_mapping = kwargs.get("full_config_by_func")
     replaced = {}
     candidate_items = []
@@ -198,6 +276,7 @@ def _merge(config, kwargs, entries, version):
             candidate_items.append((item, entry))
         record["state"] = "offered"
         _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
+    config = _keep_input_gradients(config, kwargs, replaced)
     # P800 wrappers delegate to these vendor kernels. Registering FlagGems at
     # the same base overload would change that delegation even though our
     # candidate itself uses a distinct overload or the Autograd key.
