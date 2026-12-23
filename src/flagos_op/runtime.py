@@ -8,8 +8,163 @@ import sys
 import warnings
 
 _STATE = {"attached": False, "profile": None, "reason": "FlagGems not imported",
-          "versions": {}, "hardware": {}, "operators": {}, "registrations": 0}
+          "versions": {}, "hardware": {}, "operators": {}, "registrations": 0,
+          "autograd_companions": {}, "native_fallbacks": []}
 _OWNERS = {}
+
+# FlagGems registers the non-inplace aten::square at the device key only. ATen
+# declares that operator CompositeImplicitAutograd, so the registered kernel
+# takes the place of the decomposition that recorded the input gradient and the
+# gradient is silently lost (issue #87; same mechanism as #86 on Ascend).
+# For the profiles listed, keep the FlagGems kernel in the forward and record
+# the node here. Validated on 真武 810E (thead-ppu-c2) with FlagGems
+# 5.4.0+g0d95c2092: grad_fn _SquareBackward -> AccumulateGrad, gradient equals
+# 2x/N bitwise, spmm consumer dvalues 1.164e-10 vs dense reference. The
+# in-place and out= overloads stay with FlagGems.
+_AUTOGRAD_COMPANIONS = {"thead-ppu-c2": ("square",)}
+
+# FlagGems' index_add kernels lower to tl.atomic_add, which the PPU Triton
+# backend does not support for int1: any bool index_add under a full enable
+# fails with "atomic_add does not support int1" (issue #87). For the profiles
+# listed, bool inputs are redirected to an int32-domain implementation with
+# native OR-accumulation semantics (repeated indices OR together, alpha=-1
+# keeps True; validated against native on device, 17-case battery ALL-PARITY).
+# The int32 index_add_ dispatches to a supported kernel, so the recursion
+# terminates after one level. dtype mismatches reproduce the native error
+# message verbatim. Non-bool inputs take the upstream path unchanged.
+_BOOL_INDEX_ADD_PROFILES = {"thead-ppu-c2": ("index_add", "index_add_")}
+
+# FlagGems' aten::embedding_backward kernel silently returns uninitialized
+# memory for the rows of every gathered index whenever it runs inside an
+# autograd-engine backward on this stack (issue #87): the same call outside
+# the engine and the native composite path are both exact, the garbage values
+# change between runs, and only the scale_grad_by_freq-scaled rows are hit —
+# i.e. the counts buffer of the engine-context execution is never zeroed.
+# For the profiles listed, drop the host entry so the operator stays with the
+# native decomposition (bitwise-exact against the no-enable reference in the
+# official embedding consumer, only/all/context/spawn).
+_NATIVE_FALLBACK_PROFILES = {"thead-ppu-c2": ("embedding_backward",)}
+
+_SCALAR_TYPE_NAMES = {
+    "bool": "Bool", "uint8": "Byte", "int8": "Char", "int16": "Short",
+    "int32": "Int", "int64": "Long", "float16": "Half",
+    "bfloat16": "BFloat16", "float32": "Float", "float64": "Double",
+    "complex64": "ComplexFloat", "complex128": "ComplexDouble",
+}
+
+
+def _aten_dtype_name(dtype):
+    return _SCALAR_TYPE_NAMES.get(str(dtype).rsplit(".", 1)[-1], str(dtype))
+
+
+def _square_companion(upstream):
+    """``upstream`` forward with the input gradient of x * x, which is 2x."""
+    node = []
+
+    def gradient_node(torch):
+        if not node:
+            class Square(torch.autograd.Function):
+                @staticmethod
+                def forward(ctx, value):
+                    ctx.save_for_backward(value)
+                    return upstream(value)
+
+                @staticmethod
+                def backward(ctx, grad_output):
+                    (value,) = ctx.saved_tensors
+                    return grad_output * 2.0 * value
+
+            node.append(Square)
+        return node[0]
+
+    @wraps(upstream)
+    def square(value, *args, **kwargs):
+        torch = sys.modules.get("torch")
+        if (torch is None or not getattr(value, "requires_grad", False)
+                or not torch.is_grad_enabled()):
+            return upstream(value, *args, **kwargs)
+        return gradient_node(torch).apply(value)
+
+    square._flagos_registration = "paired"
+    return square
+
+
+def _bool_index_add_guard(upstream, in_place):
+    """Route bool index_add away from the unsupported int1 atomic."""
+    @wraps(upstream)
+    def index_add(inp, dim, index, src, alpha=1, *args, **kwargs):
+        torch = sys.modules.get("torch")
+        if torch is None or (inp.dtype != torch.bool and src.dtype != torch.bool):
+            return upstream(inp, dim, index, src, alpha=alpha, *args, **kwargs)
+        if inp.dtype != torch.bool or src.dtype != torch.bool:
+            raise RuntimeError(
+                "index_add_(): self (Bool) and source "
+                f"({_aten_dtype_name(src.dtype)}) must have the same scalar type"
+                if inp.dtype == torch.bool else
+                f"index_add_(): self ({_aten_dtype_name(inp.dtype)}) and source "
+                "(Bool) must have the same scalar type")
+        if not in_place:
+            inp = inp.clone()
+        # Native bool index_add accumulates OR: the contribution of each source
+        # element is (alpha * src) != 0. Read src before any write to out so a
+        # src view of out stays identical to native; the out-of-place entry
+        # works on a clone so its input is never modified.
+        contrib = (src.to(torch.int32) * alpha) != 0
+        acc = inp.to(torch.int32)
+        acc.index_add_(dim, index, contrib.to(torch.int32))
+        inp.copy_(acc != 0)
+        return inp
+
+    return index_add
+
+
+def _adjust_host_entries(config, kwargs, replaced):
+    """Apply the per-profile host-entry adjustments; see _AUTOGRAD_COMPANIONS."""
+    profile = _STATE.get("profile")
+    square_schemas = _AUTOGRAD_COMPANIONS.get(profile, ())
+    guard_schemas = _BOOL_INDEX_ADD_PROFILES.get(profile, ())
+    fallback_schemas = _NATIVE_FALLBACK_PROFILES.get(profile, ())
+    if not square_schemas and not guard_schemas and not fallback_schemas:
+        return config
+    include = kwargs.get("user_include_ops")
+    excluded = kwargs.get("user_exclude_ops", kwargs.get("user_unused_ops_list", [])) or []
+    cpp = kwargs.get("cpp_patched_ops", kwargs.get("cpp_patched_ops_list", [])) or []
+    original_mapping = kwargs.get("full_config_by_func")
+    kept = []
+    for item in config:
+        schema, host = item[0], item[1]
+        if schema in fallback_schemas and getattr(host, "_flagos_record", None) is None:
+            # Keep the native implementation for a host kernel that is broken
+            # on this stack; the entry is dropped before registration.
+            _STATE["native_fallbacks"].append(schema)
+            continue
+        if (schema not in square_schemas and schema not in guard_schemas
+                or getattr(host, "_flagos_record", None) is not None or schema in cpp):
+            kept.append(item)
+            continue
+        name = getattr(host, "__name__", schema)
+        aliases = {schema, name}
+        if original_mapping:
+            aliases.update(alias for alias, items in original_mapping.items()
+                           if any(other[0] == schema for other in items))
+        if (include and aliases.isdisjoint(include)) or not aliases.isdisjoint(excluded):
+            kept.append(item)
+            continue
+        if schema in square_schemas:
+            wrapped = _square_companion(host)
+            record = {"schema": schema, "profile": profile, "upstream": name,
+                      "state": "pending", "registered_keys": [], "reason": None}
+            wrapped._flagos_record = record
+            _STATE["autograd_companions"][schema] = record
+        else:
+            wrapped = _bool_index_add_guard(host, in_place=schema.endswith("_"))
+            record = None
+        if record is not None:
+            _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
+        adjusted = (schema, wrapped) + tuple(item[2:])
+        replaced[id(item)] = adjusted
+        kept.append(adjusted)
+    return kept
 
 
 class _DispatchLibrary:
@@ -111,6 +266,8 @@ def _profile(gems, manifest):
 
 def _merge(config, kwargs, entries, version):
     config = list(config)
+    _STATE["autograd_companions"] = {}
+    _STATE["native_fallbacks"] = []
     original_mapping = kwargs.get("full_config_by_func")
     replaced = {}
     candidate_items = []
@@ -200,6 +357,7 @@ def _merge(config, kwargs, entries, version):
             candidate_items.append((item, entry))
         record["state"] = "offered"
         _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
+    config = _adjust_host_entries(config, kwargs, replaced)
     if "full_config_by_func" in kwargs:
         # Preserve upstream friendly aliases (e.g. softmax -> softmax_out),
         # their ordering, and aliases to non-candidate operators.
