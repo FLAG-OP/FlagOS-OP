@@ -52,14 +52,15 @@ def main():
 
     native_output, native_gradients = train_pass()
     native_eval = eval_pass()
-    registration = [
-        register_layer_norm("AutogradPrivateUse1", platform="cambricon"),
-        register_softmax("AutogradPrivateUse1", platform="cambricon"),
-    ]
+    register_layer_norm("AutogradPrivateUse1", platform="cambricon")
+    register_softmax("AutogradPrivateUse1", platform="cambricon")
     layer_norm_calls.clear()
     softmax_calls.clear()
     output, gradients = train_pass()
-    train_hits = {"layer_norm": dict(layer_norm_calls), "softmax": dict(softmax_calls)}
+    train_hits = {
+        name: {phase: calls[phase] for phase in ("forward", "backward")}
+        for name, calls in (("layer_norm", layer_norm_calls), ("softmax", softmax_calls))
+    }
     layer_norm_calls.clear()
     softmax_calls.clear()
     eval_output = eval_pass()
