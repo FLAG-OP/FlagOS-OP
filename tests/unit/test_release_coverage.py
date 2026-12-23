@@ -72,3 +72,11 @@ def test_qualified_metadata_cannot_hide_layout_or_alias_errors():
     assert qualification._output(outputs, "_efficient_attention_forward")
     assert not qualification._output(outputs[:-1], "_efficient_attention_forward")
     assert not qualification._output([tensor, tensor, {}, {}, 4, 4], "_efficient_attention_forward")
+
+
+def test_committed_release_page_is_the_generated_one():
+    """docs/release.md 是生成后提交的文件，手工改动会让 build_candidate.py --check 失败。"""
+    from scripts import build_candidate
+
+    page = release.ROOT / "docs/release.md"
+    assert page.read_text() == build_candidate.release_notes(release.candidate_manifest())
