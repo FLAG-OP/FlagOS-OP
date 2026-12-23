@@ -1,0 +1,3 @@
+[W1223 15:44:57.367446598 version.cpp:210] Torch MLU version: 1.34.1+torch2.12.1. Compiled at: Aug 26 2026 18:49:37. CNToolkit compile version: 4.7.3. CNNL compile version: 2.2.15. CNNLExtra compile version: 2.4.1. CNCL compile version: 1.30.10. MLU-OPS compile version: 1.12.0
+[W1223 15:44:57.367528898 version.cpp:220] Current runtime lib versions: CNRT: 7.7.3, CNNL: 2.2.18, CNNLExtra: 2.5.0, CNCL: 1.30.10, MLU-OPS: 1.13.0, Driver: 6.5.52
+layer_norm: native @ mlu:0 24 / 24 PASS, worst=2.441e-04
