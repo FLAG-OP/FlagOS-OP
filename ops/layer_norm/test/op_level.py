@@ -23,7 +23,7 @@ def run(profile):
     dev = profile.torch_device
     reg.CALL_COUNT["layer_norm"] = 0
     _CALLS = {"n": 0}
-    lib = reg.register_a1(profile.dispatch_key, counter=_CALLS)
+    lib = reg.register_a1(profile.dispatch_key, counter=_CALLS, platform=profile.name)
     assert lib is not None
 
     x = torch.randn(64, 512, dtype=torch.bfloat16, device=dev)

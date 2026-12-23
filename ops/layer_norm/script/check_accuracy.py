@@ -31,7 +31,7 @@ def main() -> int:
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
     ap.add_argument("--profile", default=None,
-                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
+                    help="thead-ppu / ascend910 / p800-kunlunxin / cambricon（缺省自动探测）")
     ap.add_argument("--golden-dir", type=Path, default=HERE / "goldendata/data")
     args = ap.parse_args()
 
@@ -48,6 +48,8 @@ def main() -> int:
         from _profile import load_profile
         from kernel import platform as pf
         profile_name = load_profile(args.profile).name
+        if profile_name == "cambricon":
+            import torch_mlu  # noqa: F401
         if profile_name == "cpu":
             impl_mod = _load("layer_norm_native", "kernel/thead_ppu.py")
             fwd = getattr(impl_mod, "layer_norm_ppu", None) or getattr(

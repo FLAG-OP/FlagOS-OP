@@ -12,7 +12,7 @@ import importlib
 
 _OP = "softmax"   # facade 所属算子（错误信息引用; 审阅 2026-12-03: {"title"} 曾为未定义名 → NameError）
 PLATFORM_MODULES = {"thead-ppu": "thead_ppu", "ascend910": "ascend910",
-                    "p800-kunlunxin": "p800_kunlunxin"}
+                    "p800-kunlunxin": "p800_kunlunxin", "cambricon": "cambricon"}
 
 # A1 拦截 key: thead/p800 为 AutogradCUDA（known-issues #19.3: inference_mode
 # 零命中为平台边界; CUDA 基键分层见中央 configs/devices/*.yaml）; Ascend 双键
@@ -20,7 +20,7 @@ PLATFORM_MODULES = {"thead-ppu": "thead_ppu", "ascend910": "ascend910",
 # torch_npu 基键）。
 DISPATCH_KEYS = {"thead-ppu": "AutogradCUDA",
                  "ascend910": "AutogradPrivateUse1",
-                 "p800-kunlunxin": "AutogradCUDA"}
+                 "p800-kunlunxin": "AutogradCUDA", "cambricon": "AutogradPrivateUse1"}
 ASCEND_BASE_KEY = "PrivateUse1"
 
 
@@ -52,5 +52,7 @@ def synchronize(dev: str) -> None:
         torch.cuda.synchronize(torch.device(dev))
     elif str(dev).startswith("npu"):
         torch.npu.synchronize(torch.device(dev))
+    elif str(dev).startswith("mlu"):
+        torch.mlu.synchronize(torch.device(dev))
     else:
         raise RuntimeError(f"没有 {dev!r} 对应的 synchronize 实现")

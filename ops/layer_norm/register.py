@@ -51,10 +51,12 @@ def _kfn(name):
 
 
 try:
+    from .kernel import cambricon as _mlu
     from .kernel import ascend910 as _ascend
     from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:
+    from kernel import cambricon as _mlu
     from kernel import ascend910 as _ascend
     from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
@@ -75,7 +77,7 @@ def _bump() -> None:
 
 
 _BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend,
-             "p800-kunlunxin": _p800}
+             "p800-kunlunxin": _p800, "cambricon": _mlu}
 
 
 # AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
@@ -119,6 +121,8 @@ def _backend_for(dispatch_key: str | None, platform=None):
 
 
 def _probe_ok(backend) -> bool:
+    if backend is _mlu:
+        return _mlu.available()
     if backend is _ascend:
         return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
@@ -156,7 +160,7 @@ class _LayerNormFn(torch.autograd.Function):
         return (gi, None,
                 gw if need_w else None,
                 gb if need_b else None,
-                None, None)
+                None)
 
 
 def layer_norm_aten(input, normalized_shape, weight=None, bias=None,
@@ -204,7 +208,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             counter["n"] = counter.get("n", 0) + 1
             return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    if backend is _ascend:
+    if backend in (_ascend, _mlu):
         for key in ("AutogradPrivateUse1", "PrivateUse1"):
             _LIB.impl("layer_norm", fn, key)
     else:
