@@ -3,9 +3,9 @@
   "flag_gems_installed": "5.3.5",
   "installed_flag_gems_origin": {
     "dir_info": {},
-    "url": "file:///workspace/FlagGems"
+    "url": "file:///<image-build-dir>/FlagGems"
   },
-  "matching_flag_gems_source_copy": "not available on this host: installed from file:///workspace/FlagGems at image build time, directory absent; shared site-packages not modified",
+  "matching_flag_gems_source_copy": "not available on this host: installed from file:///<image-build-dir>/FlagGems at image build time, directory absent; shared site-packages not modified",
   "commands_executed": [
     "flag-fixes --root . list",
     "flag-fixes --root . show pow-square-ascend",

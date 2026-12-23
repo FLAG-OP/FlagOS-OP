@@ -1,4 +1,4 @@
-$ /tmp/opencode/flag-fixes/.venv/bin/flag-fixes --root . list
+$ <workdir>/.venv/bin/flag-fixes --root . list
 [
   {
     "id": "arith-5732",

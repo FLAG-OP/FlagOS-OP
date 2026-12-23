@@ -4,9 +4,9 @@
     "version": "5.3.5",
     "direct_url": {
       "dir_info": {},
-      "url": "file:///workspace/FlagGems"
+      "url": "file:///<image-build-dir>/FlagGems"
     },
-    "record_origin": "image build time local directory /workspace/FlagGems (absent on this host)"
+    "record_origin": "image build time local directory <image-build-dir>/FlagGems (absent on this host)"
   },
   "candidate_source": {
     "repository": "https://github.com/flagos-ai/FlagGems",

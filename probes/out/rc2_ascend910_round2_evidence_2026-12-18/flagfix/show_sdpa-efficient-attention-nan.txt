@@ -1,4 +1,4 @@
-$ /tmp/opencode/flag-fixes/.venv/bin/flag-fixes --root . show sdpa-efficient-attention-nan
+$ <workdir>/.venv/bin/flag-fixes --root . show sdpa-efficient-attention-nan
 {
   "schema_version": 1,
   "template_version": 1,
@@ -101,7 +101,7 @@ $ /tmp/opencode/flag-fixes/.venv/bin/flag-fixes --root . show sdpa-efficient-att
         "level": "e2e",
         "timeout_seconds": 1800,
         "env": {
-          "HF_HOME": "/root/.cache/huggingface",
+          "HF_HOME": "<home>/.cache/huggingface",
           "PYTHONPATH": "{target}"
         }
       }
