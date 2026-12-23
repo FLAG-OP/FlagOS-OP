@@ -53,10 +53,12 @@ def _kfn(name):
 
 
 try:
+    from .kernel import cambricon as _mlu
     from .kernel import ascend910 as _ascend
     from .kernel import p800_kunlunxin as _p800
     from .kernel import thead_ppu as _thead
 except ImportError:
+    from kernel import cambricon as _mlu
     from kernel import ascend910 as _ascend
     from kernel import p800_kunlunxin as _p800
     from kernel import thead_ppu as _thead
@@ -77,7 +79,7 @@ def _bump() -> None:
 
 
 _BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend,
-             "p800-kunlunxin": _p800}
+             "p800-kunlunxin": _p800, "cambricon": _mlu}
 
 
 # AutogradCUDA/CUDA 双候选（XMLIR 伪装 CUDA / PPU CUDA 兼容层）进程级缓存——
@@ -121,6 +123,8 @@ def _backend_for(dispatch_key: str | None, platform=None):
 
 
 def _probe_ok(backend) -> bool:
+    if backend is _mlu:
+        return _mlu.available()
     if backend is _ascend:
         return _ascend._has_ascend_stack()
     if not torch.cuda.is_available():
@@ -157,6 +161,9 @@ class _SoftmaxFn(torch.autograd.Function):
     @staticmethod
     def backward(ctx, g):
         (out,) = ctx.saved_tensors
+        if out.device.type == "mlu":
+            grad_self = _mlu.softmax_backward(g, out, ctx.dim, ctx.self_dtype)
+            return grad_self, None, None
         with torch.no_grad():
             inner = (out * g).sum(dim=ctx.dim, keepdim=True)
             grad_self = out * (g - inner)
@@ -203,7 +210,7 @@ def register_a1(dispatch_key: str = "AutogradCUDA",
             counter["n"] = counter.get("n", 0) + 1
             return base_fn(*args, **kwargs)
     _LIB = torch.library.Library("aten", "IMPL")
-    if backend is _ascend:
+    if backend in (_ascend, _mlu):
         for key in ("AutogradPrivateUse1", "PrivateUse1"):
             _LIB.impl("softmax.int", fn, key)
         return _LIB

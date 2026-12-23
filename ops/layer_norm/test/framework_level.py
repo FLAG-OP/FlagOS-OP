@@ -68,7 +68,7 @@ def run(profile):
     model.zero_grad(set_to_none=True)
 
     _CALLS["n"] = 0
-    lib = register_a1(profile.dispatch_key, counter=_CALLS)
+    lib = register_a1(profile.dispatch_key, counter=_CALLS, platform=profile.name)
     with torch.no_grad():
         inj_logits = model(x)
     inj_cont = _autoregressive(model, x, 6)
