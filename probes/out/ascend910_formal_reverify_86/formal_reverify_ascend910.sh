@@ -20,6 +20,15 @@ SYSTEM_PY="${SYSTEM_PY:-python3}"
 BUILD_PY="${BUILD_PY:-$SYSTEM_PY}"
 PROFILE=ascend910
 C2_PROFILE=ascend910-c2-vllm
+# STOP_AFTER=<download|environment|extract|kit-runs|installed>：跑到对应阶段后停止，
+# 只用于不占用设备的流程演练（例如对旧候选验证下载与解包）。
+STOP_AFTER="${STOP_AFTER:-}"
+stop_after() {
+  if [ -n "$STOP_AFTER" ] && [ "$STOP_AFTER" = "$1" ]; then
+    say "STOP_AFTER=$1，按演练要求停止"
+    exit 0
+  fi
+}
 
 mkdir -p "$WORK"
 WORK="$(cd "$WORK" && pwd)"
@@ -44,6 +53,21 @@ must() { # must <label> <command...>：退出码非 0 时停止
     exit "$rc"
   fi
 }
+must_retry() { # must_retry <label> <attempts> <sleep_s> <command...>：网络步骤重试，全部失败才停止
+  local label="$1" attempts="$2" wait_s="$3"; shift 3
+  local rc=1
+  for _ in $(seq 1 "$attempts"); do
+    "$@" 2>&1 | tee -a "$LOG"
+    rc=${PIPESTATUS[0]}
+    [ "$rc" -eq 0 ] && break
+    sleep "$wait_s"
+  done
+  record "$label" "$rc"
+  if [ "$rc" -ne 0 ]; then
+    say "STOP：$label 重试 $attempts 次后仍退出 $rc，保留原始记录后退出"
+    exit "$rc"
+  fi
+}
 keep() { # keep <label> <command...>：记录退出码，继续
   local label="$1"; shift
   "$@" 2>&1 | tee -a "$LOG"
@@ -54,13 +78,13 @@ unset FLAGOS_OP_DISABLE GELU_P800_IMPL ASCEND_RT_VISIBLE_DEVICES
 
 say "download $TAG"
 mkdir -p "$REL"
-must "release-download" gh release download "$TAG" --repo "$REPO" -D "$REL"
-gh api "repos/$REPO/releases/tags/$TAG" \
+must_retry "release-download" 5 10 gh release download "$TAG" --repo "$REPO" -D "$REL"
+must_retry "release-api" 5 10 gh api "repos/$REPO/releases/tags/$TAG" \
   --jq '{tag_name, target_commitish, published_at, prerelease, draft,
          assets: [.assets[] | {name, size, digest}]}' > "$WORK/release.json" 2>>"$LOG"
-record "release-api" "$?"
 (cd "$REL" && sha256sum *) > "$WORK/release-sha256.txt"
 must "release-sha256sum -c" bash -c 'cd "$1" && sha256sum -c SHA256SUMS' _ "$REL"
+stop_after download
 
 say "environment"
 npu-smi info > "$WORK/npu-smi-info.txt" 2>&1 || true
@@ -80,18 +104,29 @@ PY
 "$SYSTEM_PY" -I "$WORK/versions.py" > "$WORK/versions.json" 2>>"$LOG"
 record "versions" "$?"
 cat "$WORK/versions.json" | tee -a "$LOG"
+stop_after environment
 
 say "extract kit"
 mkdir -p "$KIT"
 must "tar" tar -xzf "$REL"/FlagOS-OP-*-platform-tests.tar.gz -C "$KIT"
+# 交接包内层目录（含 README.md / run.py / SHA256SUMS）
+KIT="$(find "$KIT" -maxdepth 2 -type d -name 'FlagOS-OP-*-platform-tests' | head -1)"
+test -n "$KIT" && test -f "$KIT/run.py" && test -f "$KIT/SHA256SUMS" || {
+  say "STOP：解包后找不到交接包内层目录（run.py / SHA256SUMS）"
+  exit 3
+}
+echo "kit inner dir resolved" | tee -a "$LOG"
 (cd "$KIT" && sha256sum *) > "$WORK/kit-sha256.txt"
 must "kit-sha256sum -c" bash -c 'cd "$1" && sha256sum -c SHA256SUMS' _ "$KIT"
+stop_after extract
 
 say "manage / develop / source / upstream"
 for spec in "manage $PROFILE" "develop $PROFILE" "source $PROFILE" "source $C2_PROFILE" "upstream $PROFILE"; do
   set -- $spec
   keep "$1 $2" bash -c 'cd "$1" && shift && exec "$@"' _ "$KIT" "$BUILD_PY" -I run.py "$1" "$2" --results "$RESULTS"
 done
+
+stop_after kit-runs
 
 say "installed，一次性 venv"
 VENV="$WORK/venv-installed"
@@ -105,6 +140,8 @@ PY
 must "venv-preflight" "$VENV/bin/python" -I "$WORK/venv-preflight.py"
 keep "installed $PROFILE" bash -c 'cd "$1" && shift && exec "$@"' _ "$KIT" "$VENV/bin/python" -I run.py installed "$PROFILE" --disposable --results "$RESULTS"
 keep "shared-site-check" "$SYSTEM_PY" -I -c 'import importlib.util as u; print("flagos_op in the vendor-stack interpreter:", u.find_spec("flagos_op"))'
+
+stop_after installed
 
 say "collect"
 mkdir -p "$OUT"

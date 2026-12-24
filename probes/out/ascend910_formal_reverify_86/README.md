@@ -17,6 +17,8 @@
 bash formal_reverify_ascend910.sh <tag> <workdir>
 ```
 
+入口脚本已对 `v0.17.0rc3` 做过不占设备的演练（`STOP_AFTER=extract`）：下载、SHA256SUMS 核对、环境记录、解包与内层目录解析、包内哈希核对全部退出 0；网络步骤带重试。正式运行不设 `STOP_AFTER`。
+
 脚本按包内 README 的原命令依次执行，顺序固定：
 
 1. 下载 `<tag>` 的全部附件，`sha256sum -c SHA256SUMS`。不符即停止。
