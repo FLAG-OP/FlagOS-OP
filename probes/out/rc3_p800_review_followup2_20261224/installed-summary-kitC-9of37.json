@@ -1,0 +1,306 @@
+{
+ "wheel_sha256": "5db50fb4c4a21f8b1a89941231c71802f12af4202dd3fec5a5ae82cd81503879",
+ "profile": "p800-kunlunxin-gems5",
+ "status": "failed",
+ "cleanup": "restored",
+ "passed_cases": 9,
+ "total_cases": 37,
+ "cases": [
+  {
+   "mode": "baseline",
+   "operator": null,
+   "schema": null,
+   "status": "passed",
+   "hits": 0,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "embedding",
+   "schema": "embedding",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "sdpa_math",
+   "schema": "_scaled_dot_product_attention_math",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "linear",
+   "schema": "linear",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "only",
+   "operator": "gelu",
+   "schema": "gelu",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "layer_norm",
+   "schema": "layer_norm",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "native_layer_norm",
+   "schema": "native_layer_norm.out",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "softmax",
+   "schema": "softmax.int",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "_softmax",
+   "schema": "_softmax.out",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "only",
+   "operator": "spmm",
+   "schema": "_sparse_mm",
+   "status": "passed",
+   "hits": 6,
+   "reason": "OK"
+  },
+  {
+   "mode": "all",
+   "operator": "embedding",
+   "schema": "embedding",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "sdpa_math",
+   "schema": "_scaled_dot_product_attention_math",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "linear",
+   "schema": "linear",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "gelu",
+   "schema": "gelu",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "layer_norm",
+   "schema": "layer_norm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "native_layer_norm",
+   "schema": "native_layer_norm.out",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "softmax",
+   "schema": "softmax.int",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "_softmax",
+   "schema": "_softmax.out",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "all",
+   "operator": "spmm",
+   "schema": "_sparse_mm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "AcceleratorError: invalid device function"
+  },
+  {
+   "mode": "context",
+   "operator": "embedding",
+   "schema": "embedding",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "sdpa_math",
+   "schema": "_scaled_dot_product_attention_math",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "linear",
+   "schema": "linear",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "gelu",
+   "schema": "gelu",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "layer_norm",
+   "schema": "layer_norm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "native_layer_norm",
+   "schema": "native_layer_norm.out",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "softmax",
+   "schema": "softmax.int",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "_softmax",
+   "schema": "_softmax.out",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "context",
+   "operator": "spmm",
+   "schema": "_sparse_mm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "embedding",
+   "schema": "embedding",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "sdpa_math",
+   "schema": "_scaled_dot_product_attention_math",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "linear",
+   "schema": "linear",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "gelu",
+   "schema": "gelu",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "layer_norm",
+   "schema": "layer_norm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "native_layer_norm",
+   "schema": "native_layer_norm.out",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "softmax",
+   "schema": "softmax.int",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "_softmax",
+   "schema": "_softmax.out",
+   "status": "failed",
+   "hits": 7,
+   "reason": "No primary consumer hits for linear"
+  },
+  {
+   "mode": "spawn",
+   "operator": "spmm",
+   "schema": "_sparse_mm",
+   "status": "failed",
+   "hits": 0,
+   "reason": "No primary consumer hits for linear"
+  }
+ ]
+}

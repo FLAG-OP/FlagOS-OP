@@ -1,0 +1,3 @@
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+SYMBOL_REWRITE torch success
+{'ok': True, 'consumer': '2-layer GCN feature propagation (fp32, 4k nodes)', 'out_diff': 0.0, 'propagation_diff': 0.0, 'grad_diff': [0.0, 0.0], 'baseline_calls': 0, 'injected_calls': 10, 'spmm_calls': 10}
