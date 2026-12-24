@@ -1,0 +1,19 @@
+{
+ "wrong_sha": {
+  "recorded": "5db50fb4c4a21f8b1a89941231c71802f12af4202dd3fec5a5ae82cd81503879",
+  "tampered": "4b0ec6b65a244a4c8d217fff43d53974577c88bfcba382a364c2122c2bd55166",
+  "sha256sum_c_would_reject": true
+ },
+ "version_check": {
+  "wheel_metadata": [
+   "Name: flagos-op",
+   "Version: 0.17.0rc3"
+  ],
+  "manifest_version": "0.17.0rc3"
+ },
+ "disabled_clean_env": {
+  "returncode": 0,
+  "note": "FLAGOS_OP_DISABLE=1 worker must not attach"
+ },
+ "cleanup": "restored"
+}

@@ -1,0 +1,31 @@
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+SYMBOL_REWRITE torch success
+INFO 12-24 11:30:08 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-24 11:30:08 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-24 11:30:08 [__init__.py:58] Loading plugin fl
+INFO 12-24 11:30:08 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-24 11:30:08 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-24 11:30:08 [__init__.py:58] Loading plugin fl
+INFO 12-24 11:30:09 [__init__.py:237] Platform plugin fl is activated
+INFO 12-24 11:30:09 [__init__.py:237] Platform plugin fl is activated
+<venv>/lib/python3.10/site-packages/flagos_op/p800_csr_autograd.py:171: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  sparse = torch.sparse_csr_tensor(crow, col, values, size=(3, 3))
+[ERROR][XDNN_PYTORCH][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
+<conda-env>/lib/python3.10/site-packages/torch/library.py:364: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::_log_softmax(Tensor self, int dim, bool half_to_float) -> Tensor
+    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at /pytorch/build/aten/src/ATen/RegisterCPU_3.cpp:3798
+       new kernel: registered at <venv>/lib/python3.10/site-packages/flag_gems/__init__.py:20 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:218.)
+  self.m.impl(
+  A w.t().contiguous(): OK, checksum 156.3973846435547
+<tmpdir>/emb_full_chain.py:15: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  print("  B fwd/backward done, loss", float(loss))
+  B fwd/backward done, loss 259689.015625
+  C out match: True | grad match: True | grad max err: 1.1444091796875e-05
+  D nonzero match: True
+  EMBEDDING_CHAIN_DONE

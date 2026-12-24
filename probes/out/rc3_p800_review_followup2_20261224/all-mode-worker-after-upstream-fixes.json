@@ -1,0 +1,66 @@
+{
+ "wheel": "5db50fb4c4a21f8b1a89941231c71802f12af4202dd3fec5a5ae82cd81503879",
+ "note": "flag_gems patched per flaggems-5.0.0-kunlunxin-nonzero-exclude.diff v2 (config.py default yaml + unbound fix) + copy_ non-contiguous fix; plain enable() inside the worker, acceptance script untouched",
+ "all_embedding": {
+  "status": "passed",
+  "error_tail": null,
+  "operators": {
+   "embedding": {
+    "hits": 6,
+    "matched": false
+   }
+  }
+ },
+ "all_spmm": {
+  "status": "passed",
+  "error_tail": null,
+  "operators": {
+   "spmm": {
+    "hits": 6,
+    "matched": false
+   }
+  }
+ },
+ "all_full_9": {
+  "status": "failed",
+  "error_tail": "RuntimeError: No primary consumer hits for linear",
+  "operators": {
+   "embedding": {
+    "hits": 7,
+    "matched": false
+   },
+   "sdpa_math": {
+    "hits": 7,
+    "matched": false
+   },
+   "linear": {
+    "hits": 0,
+    "matched": false
+   },
+   "gelu": {
+    "hits": 0,
+    "matched": false
+   },
+   "layer_norm": {
+    "hits": 0,
+    "matched": false
+   },
+   "native_layer_norm": {
+    "hits": 0,
+    "matched": false
+   },
+   "softmax": {
+    "hits": 7,
+    "matched": false
+   },
+   "_softmax": {
+    "hits": 7,
+    "matched": false
+   },
+   "spmm": {
+    "hits": 0,
+    "matched": false
+   }
+  }
+ }
+}

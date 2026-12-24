@@ -362,6 +362,67 @@ P800 bf16 兜底路径会经 `aten::type_as` / `Tensor.to` 转换，而两者内
 `copy_` 的 cast）。5.0 侧本轮未注入 `copy_`，未触发。设计层面
 `copy_` 的可注入边界见其 op 报告。
 
+### 27. P800 `aten::linear` 的自然入口路由边界（FlagGems 注入零命中）
+P800 栈（torch 2.9 + torch_xmlir 1.0.0.1）上 `F.linear` /
+`nn.Linear.__call__` 被 torch_xmlir 替换为 hydrax 融合路径，分发不落
+`aten::linear`：注入 FlagGems `linear` 后自然调用入口命中增量为 0
+（四种调用形态对照，同输入输出与原生逐位一致；RC3 复测，证据见
+[#101](https://github.com/FLAG-OP/FlagOS-OP/pull/101) 的
+`item2-linear-routing/`）。因此安装检查的 `linear` 消费者
+（`F.linear`）在该环境无法命中候选实现，属路由层边界而非候选缺陷。
+
+- 直调 `torch.ops.aten.linear.default` / `torch._C._nn.linear` 可命中
+  （+1/次），前向输出与 hydrax 路径逐位相同；但注入后 `aten::linear`
+  不再先分解再进 autograd，激活的 stock `linear_backward` 在 XMLIR
+  未实现，求梯度失败。**边界：仅支持直调推理前向，不支持反向。**
+- 厂商自带环境变量 `FORCE_NN_LINEAR=1` 可让 `nn.Linear` 路由回
+  `aten::linear`（命中 +1/次），绕过 hydrax 融合路径；属厂商侧路由
+  开关，不作为自然入口支持的依据。
+- 规避/修复方向：自然入口命中需 torch_xmlir 让 `aten::linear` 回到
+  分发（厂商侧）；候选侧可将验收消费者改为直调，或维持现状并在报告
+  中把该入口记为"路由不可达"。默认行为（不设 `FORCE_NN_LINEAR`）下
+  `F.linear` 走 hydrax 原生路径，数值正确。
+
+### 28. ⚠️ P800 `nonzero_kernel` 注入即崩（XPU 719），翻转厂商扩展参数则静默错值
+FlagGems 昆仑芯后端（5.0.0）注册 `aten::nonzero` 后，`torch.nonzero`
+**100% 崩溃**：`nonzero.py:92` 的 `.item()` 同步点报
+`RuntimeError: error code= 719, unspecified launch failure`（dmesg
+见 watchdog `dma operation length equal zero`）。bool/float、1D/2D、
+n=4096 起全尺寸复现；未启用注入的 native `aten::nonzero` 数值正确。
+embedding/index 链路受影响：FlagGems `index` impl 内部
+`Tensor.nonzero()` 走分发，全量 enable 下反向即崩。
+
+根因（逐项排除 cumsum、kernel 体、BLOCK_SIZE 后钉死）：昆仑芯后端
+kernel 启动带的厂商扩展参数 `is_use_mask_zero=True` 在 XMLIR
+`1.0.0.1` 触发设备异常。对照矩阵（每格 3 次独立进程）：
+
+| `isCloseUnrollControl` | `is_use_mask_zero` | 结果 |
+|---|---|---|
+| True | True | 0/3 全崩（719） |
+| – | True | 0/3 全崩 |
+| True | – | 3/3 OK |
+| True | **False** | 3/3 OK，**但数值错** |
+| – | – | 3/3 OK |
+
+`False` 的"修复"是假象：masked scatter store 被 XPU 后端按全量写
+处理，输出被覆盖错位（数量正确、约一半行索引错误，fp32 对 fp64
+CPU 参考 dvalues 最大差 1e2 量级）。即 masked scatter store 在该
+Triton XPU 后端上两种模式都不可用（同 #15 一类 masked 操作缺陷）。
+裸 Triton 复刻 kernel（含 `libentry`/heuristics/`n_elements:
+tl.constexpr`）去掉扩展参数同样数值错，确认与启动包装无关。
+
+修复（FlagGems 上游方向，已真机验证）：**让 `nonzero` 走 native**。
+`flag_gems.enable(unused=["nonzero"])` 后 `torch.nonzero` 与
+`index` 内部 `Tensor.nonzero()` 全部回到 native（数值正确），index
+反向梯度与 CPU 参考逐位一致；配合 `copy_` 修复（见 #26/上游 diff）
+后 embedding 前向+反向全链通过（grad max err 1.1e-5）。落地建议
+新建 `runtime/backend/_kunlunxin/enable_configs.yaml`（`exclude:
+[nonzero]`，注意 `resolve_user_setting` 需显式 `unused="default"`
+才读该文件，且 5.0.0 该函数在无 arch 后端有 `arch_name` 未赋值的
+`UnboundLocalError`）。复现与对照矩阵归档于
+[#101](https://github.com/FLAG-OP/FlagOS-OP/pull/101) 及 #88 第三轮
+回传。
+
 ## 通用检测方法
 
 | 问题类型 | 检测工具 |

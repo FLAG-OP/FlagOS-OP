@@ -1,0 +1,34 @@
+{
+ "wheel": "5db50fb4c4a21f8b1a89941231c71802f12af4202dd3fec5a5ae82cd81503879",
+ "entry": "spmm/_sparse_mm",
+ "profile": "p800-kunlunxin-gems5",
+ "results": {
+  "baseline": {
+   "status": "passed",
+   "hits": null,
+   "output_match": null,
+   "error_tail": null
+  },
+  "only": {
+   "status": "passed",
+   "hits": 6,
+   "output_match": true,
+   "error_tail": null,
+   "inference_hits": null
+  },
+  "context": {
+   "status": "passed",
+   "hits": 6,
+   "output_match": true,
+   "error_tail": null,
+   "inference_hits": null
+  },
+  "spawn": {
+   "status": "passed",
+   "hits": 6,
+   "output_match": true,
+   "error_tail": null,
+   "inference_hits": null
+  }
+ }
+}

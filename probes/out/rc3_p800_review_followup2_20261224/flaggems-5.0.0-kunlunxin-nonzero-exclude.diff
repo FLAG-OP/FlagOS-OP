@@ -1,0 +1,37 @@
+# FlagGems 5.0.0 (kunlunxin backend): exclude nonzero from enable() on this stack — v2
+# Root cause and verification: nonzero-repro-matrix.md, all-mode-worker-after-upstream-fixes.json.
+# v2 makes a PLAIN flag_gems.enable() (the acceptance worker's exact call) honour the
+# vendor exclude list, so the acceptance script is untouched.
+--- /dev/null
++++ b/runtime/backend/_kunlunxin/enable_configs.yaml
+@@ -0,0 +1,7 @@
++# P800 (XMLIR 1.0.0.1) exclusions
++# nonzero: masked scatter store in nonzero_kernel triggers XPU 719
++# (unspecified launch failure); flipping is_use_mask_zero to False makes
++# the kernel silently return misaligned indices. Native aten::nonzero is
++# correct on this stack, so exclude the FlagGems registration.
++exclude:
++  - nonzero
+--- a/runtime/config.py
++++ b/runtime/config.py
+@@ -128,14 +128,15 @@
+-    if user_setting_info == "default" or (
+        user_setting_type == "include" and user_setting_info is None
+    ):
+        # Lazily infer vendor/arch if not provided.
+        vendor_name = _runtime.device.vendor_name
+        arch_event = _runtime.backend.BackendArchEvent()
+        if arch_event.has_arch:
+            arch_name = getattr(arch_event, "arch", None)
+        yaml_candidates = get_default_enable_config(vendor_name, arch_name)
++    if user_setting_info == "default" or (
+        user_setting_info is None
+        and user_setting_type in ("include", "exclude")
+    ):
+        # Lazily infer vendor/arch if not provided.
+        vendor_name = _runtime.device.vendor_name
+        arch_name = None
+        arch_event = _runtime.backend.BackendArchEvent()
+        if arch_event.has_arch:
+            arch_name = getattr(arch_event, "arch", None)
+        yaml_candidates = get_default_enable_config(vendor_name, arch_name)

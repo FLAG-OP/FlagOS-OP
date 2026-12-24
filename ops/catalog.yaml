@@ -700,7 +700,9 @@ operators:
     kunlunxin:
       profiles:
       - p800-kunlunxin-gems5
-      implementation: P800 native 委托与组合实现
+      implementation: 'P800 native 委托与组合实现。路由边界（known-issues #27）：torch_xmlir 把自然
+        F.linear/nn.Linear 换成 hydrax 融合路径，注入不消费 aten::linear（自然入口零命中）； 仅直调 aten.linear.default
+        的推理前向可命中（逐位一致），反向不可用。不支持完整训练。'
       evidence:
       - profile: p800-kunlunxin-gems5
         level: C1

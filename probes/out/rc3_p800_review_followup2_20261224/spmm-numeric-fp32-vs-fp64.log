@@ -1,0 +1,19 @@
+XCCL <conda-env>/lib/python3.10/site-packages/torch_xmlir/libbkcl.so loaded
+SYMBOL_REWRITE torch success
+INFO 12-24 11:28:58 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-24 11:28:58 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-24 11:28:58 [__init__.py:58] Loading plugin fl
+INFO 12-24 11:28:58 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-24 11:28:58 [__init__.py:46] - fl -> vllm_fl:register
+INFO 12-24 11:28:58 [__init__.py:58] Loading plugin fl
+INFO 12-24 11:28:59 [__init__.py:237] Platform plugin fl is activated
+INFO 12-24 11:28:59 [__init__.py:237] Platform plugin fl is activated
+<venv>/lib/python3.10/site-packages/flagos_op/p800_csr_autograd.py:171: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  sparse = torch.sparse_csr_tensor(crow, col, values, size=(3, 3))
+[ERROR][XDNN_PYTORCH][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]scalar type of (ret, index) : (kbool, kint64) combined is unsupported in xdnn_pytorch_wrapper !
+
+[XDNN_UNIMPLEMENTED][<xmlir-build>/xdnn_pytorch/src/xdnn_pytorch_wrapper/index_add.cpp:44]
+<tmpdir>/spmm_numeric2.py:31: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  e_out = float((out.double().cpu() - out_d).abs().max())
+{"out_max_err": 9.811337688958588e-07, "loss_abs_err": 1.1313697996229166e-06, "dvalues_max_err": 2.540009528217979e-05, "drhs_max_err": 6.5974374017230275e-06, "hits": 1}
