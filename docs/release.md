@@ -140,6 +140,8 @@ python3 check_qualification.py --wheel ./flagos_op-0.17.0rc3-py3-none-any.whl re
 
 通过表示该 wheel 的最小消费者自测通过。真实引擎 C2、源码合入与安装验收分别记录。审阅人仍需核对设备、命中、回退与实验边界，工具不会自动发布。
 
+P800 的 CSR SpMM 另有一处运行时补齐，不在清单里，也不计入安装组合。XMLIR `1.0.0.1` 的 `aten::sparse_mask` 需要未实现的 bool `index_add_`，`torch.sparse_csr_tensor(crow, col, values)` 的 `values` 叶子因此无法求梯度，候选的 CSR SpMM 反向在把 CSR 梯度交回该叶子时失败（issue #88）。注册该环境的 `spmm` 入口时，运行时按 XMLIR 版本门控并探测确认后，替换 CSR 与 CSC 构造的 AutogradCUDA 核：前向仍是厂商 kernel，反向只保留落在自身稀疏模式上的梯度项，不经过 `sparse_mask`。它是对厂商缺口的绕行；`FLAGOS_OP_DISABLE=1` 与卸载后保持原生行为。
+
 ## 源码回归
 
 在未安装候选包的源码环境执行。先按平台导出计划，再切到对应的原环境分别实跑。回传原始 JSON 和同目录日志。已登记的源码证据、厂商原生支持、安装候选各自取证。
