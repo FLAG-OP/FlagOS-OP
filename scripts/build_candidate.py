@@ -108,7 +108,14 @@ def release_notes(manifest, root=ROOT, offline=False):
         "只有 `enable(unused=...)` 的 FlagGems 4.2 环境会获得显式列表形式的 "
         "`only_enable(include=[...])` 与 `use_gems(include=[...])` 兼容入口，"
         "该环境不支持通过兼容入口加载默认配置或 YAML 文件。", "",
-        "## 安装和回传", "",
+        # docs/release.md 由本函数生成后提交。说明文字改在这里再重新生成，
+        # 直接改页面会让 build_candidate.py --check 失败（issue #86）。
+        "昇腾 910C 上另有一处运行时补齐，不在清单里，也不计入安装组合。"
+        "FlagGems 只把非原地 `aten::square` 登记到设备键，ATen 为它声明的 CompositeImplicitAutograd 分解被取代，全量启用下 `x.square()` 的输入梯度丢失；spmm 与 sdpa_math 消费者的 `square()` 损失因此得到全零或缺项的梯度（issue #86）。"
+        "FlagGems 注册该入口时，运行时换成可求导的实现：前向仍是 FlagGems 的 kernel，反向为 `2x`，同时登记设备键和 Autograd 键。"
+        "`only`、`context` 与 `spawn` 不注册 `square`，行为不变。"
+        "`square_` 与 `square.out` 保持 FlagGems 原样，二者与 ATen 的差异见 #94。",
+        "", "## 安装和回传", "",
         "解压后进入含 wheel 的目录。安装不下载依赖。若已安装同版旧包，先卸载该包或在安装命令中加入 `--force-reinstall`。", "",
         "```bash", "sha256sum -c SHA256SUMS",
         f"python3 -m pip install --no-index --no-deps ./{wheel}",
