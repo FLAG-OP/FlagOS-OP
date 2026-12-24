@@ -88,21 +88,44 @@ try:
 except Exception:
     rec["steps"]["reference"] = traceback.format_exc()[-400:]
 
-def stat(t):
+def stat(t, layout="bhsd"):
     finite = torch.isfinite(t)
     r = {"numel": t.numel(), "finite": int(finite.sum()), "nan": int(torch.isnan(t).sum()),
          "inf": int(torch.isinf(t).sum())}
-    if not bool(finite.all()):
-        idx = int((~finite).reshape(-1).nonzero()[0].item())
-        b, h, sq, d = t.shape
-        r["first_nonfinite_bhsd"] = [idx // (h * sq * d), (idx // (sq * d)) % h, (idx // d) % sq, idx % d]
+    bad = (~finite).reshape(-1).nonzero().flatten().tolist()
+    d1, d2, d3, d4 = t.shape
+    if layout == "bhsd":              # 公开函数返回 (B, H, S, D)，一个 (b, h) 块在内存里连续
+        Hq, Sq, Dq = d2, d3, d4
+
+        def coords_of(i):
+            return [i // (Hq * Sq * Dq), (i // (Sq * Dq)) % Hq, (i // Dq) % Sq, i % Dq]
+
+        def block_of(i):
+            return i // (Sq * Dq)
+    else:                              # 直调启动 (B, S, H, D)，一个 (b, h) 块在内存里跨步
+        Sq, Hq, Dq = d2, d3, d4
+
+        def coords_of(i):
+            return [i // (Sq * Hq * Dq), (i // (Hq * Dq)) % Sq, (i // Dq) % Hq, i % Dq]
+
+        def block_of(i):
+            return (i // (Sq * Hq * Dq)) * Hq + (i % (Hq * Dq)) // Dq
+
+    if bad:
+        r["first_nonfinite_bhsd"] = coords_of(bad[0])
+        r["nonfinite_coords"] = [coords_of(i) for i in bad[:64]]
+        if len(bad) > 64:
+            r["nonfinite_coords_capped_at"] = 64
+        r["nonfinite_block_ids"] = sorted({block_of(i) for i in bad})
     return r
+
 
 def public(tag):
     t = time.time()
     dq, dk, dv, _ = bwd(go, q, k, v, None, out, lse, pseed, poff, 0.0, (True, True, True, False), is_causal=False, scale=None)
     torch.npu.synchronize()
-    r = {"seconds": round(time.time() - t, 3), "grads": {n: stat(x) for n, x in (("dq", dq), ("dk", dk), ("dv", dv))}}
+    r = {"seconds": round(time.time() - t, 3),
+         "grads": {n: stat(x) for n, x in (("dq", dq), ("dk", dk), ("dv", dv))}}
     r["max_abs_err_vs_cpu_fp64"] = {
         n: (float((x.detach().float().cpu().double() - ref).abs().max().item())
             if all(r["grads"][m]["finite"] == r["grads"][m]["numel"] for m in ("dq", "dk", "dv")) else None)
@@ -159,7 +182,17 @@ try:
             torch.npu.synchronize()
             item["dq_nan"] = int(torch.isnan(dQ).sum())
             item["dq_inf"] = int(torch.isinf(dQ).sum())
-            item["dq_unwritten_sentinel"] = int((dQ == SENT).sum())
+            unwritten = (dQ == SENT).reshape(-1).nonzero().flatten().tolist()
+            item["dq_unwritten_sentinel"] = len(unwritten)
+            if unwritten:
+                b_, h_, sq_, d_ = dQ.shape          # (B, S, H, D)
+                item["dq_unwritten_flat_first"] = unwritten[0]
+                item["dq_unwritten_flat_last"] = unwritten[-1]
+                item["dq_unwritten_flat_sample"] = unwritten[:32]
+                item["dq_unwritten_block_ids"] = sorted({(i // (sq_ * h_ * d_)) * h_
+                                                         + (i % (h_ * d_)) // d_
+                                                         for i in unwritten})
+                item["dq_unwritten_contiguous"] = len(unwritten) == unwritten[-1] - unwritten[0] + 1
             item["D_nan"] = int(torch.isnan(Db).sum())
             item["D_unwritten_sentinel"] = int((Db == SENT).sum())
             if item["dq_nan"] == 0 and item["dq_inf"] == 0:
@@ -309,6 +342,8 @@ def main() -> int:
     ap.add_argument("--seqs", default=",".join(map(str, SEQS)))
     ap.add_argument("--dtypes", default=",".join(DTYPES))
     ap.add_argument("--round", default="run")
+    ap.add_argument("--watch-minutes", type=float, default=0.0,
+                    help=">0 时进入值守模式：S=32 的 fp16/fp32 交替、种子持续递增，直到时长用完")
     args = ap.parse_args()
     global out_prefix
     seqs = [int(x) for x in args.seqs.split(",")]
@@ -320,8 +355,8 @@ def main() -> int:
 
     def flush(finished: str | None = None) -> dict:
         summary = []
-        for seq in seqs:
-            for kind in dtypes:
+        watched = [(32, "fp16"), (32, "fp32")] if watch else [(q, k) for q in seqs for k in dtypes]
+        for seq, kind in watched:
                 group = [r for r in runs if r["seq"] == seq and r["dtype"] == kind]
                 selected: dict[str, dict] = {}
                 for r in group:
@@ -388,21 +423,48 @@ def main() -> int:
         out.write_text(json.dumps(payload, indent=2, ensure_ascii=False))
         return payload
 
-    for seq in seqs:
-        for kind in dtypes:
-            for run in range(1, args.repeat + 1):
-                seed = args.base_seed + run - 1
-                record = _child(seq, kind, seed)
-                record["run"] = run
-                runs.append(record)
-                print(f"S={seq} {kind} run={run} seed={seed} first_call_abnormal={_first_call_abnormal(record)} "
-                      f"any_abnormal={_any_abnormal(record)} rc={record['child_returncode']} "
-                      f"{record['wall_seconds']}s selected={record['autotune_selected']} "
-                      f"loadavg={record['device_state_before'].get('host_loadavg')} "
-                      f"busy={record['device_state_before'].get('chips_with_aicore_busy')}"
-                      + (f" CHILD_ERROR={record.get('child_error')!r} crash={bool(record.get('child_crash'))}"
-                         if record.get("child_error") or record.get("child_crash") else ""), flush=True)
-                flush()
+    import itertools
+    watch = args.watch_minutes > 0
+    end = time.time() + args.watch_minutes * 60 if watch else None
+    cells = (itertools.cycle([(32, "fp16"), (32, "fp32")]) if watch
+             else [(q, k) for q in seqs for k in dtypes])
+    counter = itertools.count(1)
+    prev_hbm = None
+
+    def trial_cells():
+        """值守模式：S=32 的 fp16/fp32 交替、种子持续递增，直到时长用完；常规模式：按矩阵各跑一遍。"""
+        if not watch:
+            for seq, kind in cells:
+                yield seq, kind, 1
+            return
+        while time.time() < end:
+            seq, kind = next(cells)
+            yield seq, kind, next(counter)
+
+    for seq, kind, run in trial_cells():
+        seed = args.base_seed + run - 1
+        try:
+            record = _child(seq, kind, seed)
+        except Exception as exc:  # noqa: BLE001 - 值守模式下单次失败不终止
+            record = {"seq": seq, "dtype": kind, "seed": seed, "steps": {},
+                      "child_returncode": None, "child_error": f"parent: {exc!r}"[:300],
+                      "autotune_selected": {"_flash_attn_bwd_dq_fused": None, "_flash_attn_bwd_dkv": None},
+                      "wall_seconds": None,
+                      "device_state_before": _device_state(),
+                      "started_at": _datetime.datetime.now().astimezone().isoformat(timespec="seconds")}
+        record["run"] = run
+        if watch:
+            hbm = int((record["device_state_before"].get("npu0_chip0") or {}).get("hbm_used_mb") or 0)
+            record["hbm_used_mb_before"] = hbm
+            record["hbm_delta_mb_from_prev"] = None if prev_hbm is None else hbm - prev_hbm
+            prev_hbm = hbm
+        runs.append(record)
+        print(f"S={seq} {kind} run={run} seed={seed} first_call_abnormal={_first_call_abnormal(record)} "
+              f"any_abnormal={_any_abnormal(record)} rc={record['child_returncode']} "
+              f"{record['wall_seconds']}s selected={record['autotune_selected']['_flash_attn_bwd_dq_fused']} "
+              + (f"hbm={record.get('hbm_used_mb_before')}Δ{record.get('hbm_delta_mb_from_prev')}MB " if watch else "")
+              + (f"CHILD_ERROR={record.get('child_error')!r}" if record.get("child_error") else ""), flush=True)
+        flush()
     payload = flush(_datetime.datetime.now().astimezone().isoformat(timespec="seconds"))
     print("PROBE_JSON " + str(out))
     print(json.dumps(payload["summary"], ensure_ascii=False))
