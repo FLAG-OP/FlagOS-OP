@@ -2,14 +2,14 @@
   "schema": 1,
   "device": "ascend910",
   "created_at": "2026-09-30T05:24:57.629594+00:00",
-  "updated_at": "2026-12-10T06:31:35.266729+00:00",
-  "git_commit": "78d630b04589ab4db415de5912e5093ffb30d6b9",
-  "git_dirty": false,
+  "updated_at": "2026-12-24T02:58:16.127708+00:00",
+  "git_commit": "bae3b6055efe152d30d5cba290b028e49c227fb4",
+  "git_dirty": true,
   "env_fingerprint": {
     "torch": "2.10.0+cpu",
     "triton": "3.5.1",
-    "flag_gems": "5.3.5",
-    "vllm_fl": null,
+    "flag_gems": "0.0.0+f7ae8e6b934a",
+    "vllm_fl": "unknown",
     "vllm": "0.20.2"
   },
   "cases": {
@@ -46,6 +46,58 @@
         "triton": "3.5.1",
         "flag_gems": "5.3.5",
         "vllm_fl": null,
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.copy_.reference": {
+      "metrics": {
+        "latency_ms": 0.424478
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-24T02:58:11.241861+00:00",
+      "git_commit": "bae3b6055efe152d30d5cba290b028e49c227fb4",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "0.0.0+f7ae8e6b934a",
+        "vllm_fl": "unknown",
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.copy_.torch": {
+      "metrics": {
+        "latency_ms": 0.424235
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-24T02:57:59.020159+00:00",
+      "git_commit": "bae3b6055efe152d30d5cba290b028e49c227fb4",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "0.0.0+f7ae8e6b934a",
+        "vllm_fl": "unknown",
+        "vllm": "0.20.2"
+      }
+    },
+    "ops.copy_.triton": {
+      "metrics": {
+        "latency_ms": 0.494129,
+        "GBps": 1086.499
+      },
+      "warmup": 20,
+      "iters": 100,
+      "updated_at": "2026-12-24T02:57:46.211408+00:00",
+      "git_commit": "bae3b6055efe152d30d5cba290b028e49c227fb4",
+      "git_dirty": true,
+      "env_fingerprint": {
+        "torch": "2.10.0+cpu",
+        "triton": "3.5.1",
+        "flag_gems": "0.0.0+f7ae8e6b934a",
+        "vllm_fl": "unknown",
         "vllm": "0.20.2"
       }
     },
