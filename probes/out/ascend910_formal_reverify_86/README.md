@@ -3,7 +3,7 @@
 管理方在 [11:08 的说明](https://github.com/FLAG-OP/FlagOS-OP/issues/86#issuecomment-7990224061)里定下了流程：平台侧提交修复 PR 并固定 SHA，Release 由管理方在合入、统一构建和正式验收后创建。本目录是候选到位后的复验入口，现在还没有执行过，也没有结论。
 
 - PR #102 已合入 `release/0.17.0rc3`，合并提交 `beccfe9`。固定 SHA、manifest 与 RECORD 的变化、测试命令和回退方法见 [PR #102](https://github.com/FLAG-OP/FlagOS-OP/pull/102)。
-- **统一构建前要先合入 #107。** #102 直接改了生成文件 `docs/release.md`，合入后 `build_candidate.py --check` 在 `beccfe9` 和 `ea6481a` 上都退出 1，`build_platform_kit.py` 构建不出 qualification 包和交接包。#107 把那段文字并入生成器并补了一个单测；合入后从 `625b6e7` 能完整构建，wheel 是 `a2b580db…`。
+- **#107 已合入。** #102 直接改了生成文件 `docs/release.md`，合入后 `build_candidate.py --check` 在 `beccfe9` 和 `ea6481a` 上都退出 1，`build_platform_kit.py` 构建不出 qualification 包和交接包。#107 把那段文字并入生成器并补了一个单测；12-24 20:23 CST 合入（合并提交 `318b305`，树与 PR 头 `625b6e7` 相同）。从该树完整构建的参考哈希：wheel `a2b580db…`、qualification `4d6f8d8b…`、交接包 `8f185196…`、源码 `10e3be36…`；正式候选由管理方统一构建，哈希以发布页为准。
 - 带 #102 的 wheel `a2b580db…` 是诊断件，不是候选。它在官方 RC3 交接包上的 49 / 49 只作诊断记录，见 [runtime-fix/](../rc2_ascend910_round2_evidence_2026-12-18/runtime-fix/README.md)。
 - 待管理方指定新候选后，按本页执行一次，结果另存目录，不与本页混放。
 
