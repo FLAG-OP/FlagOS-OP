@@ -301,6 +301,18 @@ def _merge(config, kwargs, entries, version):
                  "candidates": sorted(owners)}
         for schema, owners in preserve.items()
     }
+    # The P800 CSR SpMM backward hands a CSR gradient back to the ``values`` leaf,
+    # which needs the constructor's autograd on that stack (issue #88). Ask for the
+    # companion while the entry is being registered: parent, context and spawned
+    # processes all register the entry through this function.
+    if any(entry.get("operator") == "spmm" and str(entry.get("profile", "")).startswith("p800-")
+           for _, entry in candidate_items):
+        from .p800_csr_autograd import ensure_installed
+        try:
+            _STATE["sparse_autograd_compat"] = ensure_installed()
+        except Exception as exc:  # noqa: BLE001 - the entry itself stays registered
+            _STATE["sparse_autograd_compat"] = {
+                "state": "failed", "reason": f"{type(exc).__name__}: {exc}", "installed": False}
     if "full_config_by_func" in kwargs:
         # Preserve upstream friendly aliases (e.g. softmax -> softmax_out),
         # their ordering, and aliases to non-candidate operators.

@@ -679,3 +679,94 @@ def test_legacy_42_host_square_replaced_or_kept_by_unused_list(runtime, monkeypa
     assert calls[-1][0][1][1](3) == 9
     gems.enable(unused=["square"])
     assert calls[-1][0][1][1] is config[1][1]
+
+
+# ---- P800 CSR constructor autograd companion (issue #88) -----------------------------
+
+def _p800_fixture(runtime, monkeypatch, operators):
+    """Profile p800-kunlunxin-gems5 whose candidate entries are ``operators``."""
+    adapters = SimpleNamespace(make=lambda entry: (lambda *a, **k: "candidate"))
+    monkeypatch.setitem(sys.modules, "test_adapters_p800", adapters)
+    monkeypatch.setitem(sys.modules, "torch", SimpleNamespace(__version__="2.9.0+cu129"))
+    config = [("gelu", lambda *a: "host"), ("other", lambda *a: "host")]
+    by_operator = {"spmm": {"operator": "spmm", "schema": "_sparse_mm", "adapter": "test_adapters_p800:make",
+                            "registration": "autograd"},
+                   "gelu": {"operator": "gelu", "schema": "gelu", "adapter": "test_adapters_p800:make"}}
+    manifest = {"profiles": [{"name": "p800-kunlunxin-gems5", "flag_gems": "5.0.0",
+        "torch": "2.9.0+cu129", "vendor_names": ["kunlunxin"]}],
+        "entries": [dict(by_operator[op], profile="p800-kunlunxin-gems5") for op in operators]}
+    monkeypatch.setattr(runtime, "_manifest", lambda: manifest)
+    calls = []
+    def registrar(candidate, **kwargs):
+        calls.append([item[0] for item in candidate])
+        return SimpleNamespace(config=candidate, kwargs=kwargs)
+    lib = SimpleNamespace(impl=lambda *a, **k: None)
+    def enable(l=lib, unused=None, registrar=registrar):
+        return registrar(config, user_exclude_ops=unused or [], lib=l)
+    gems = SimpleNamespace(__version__="5.0.0", runtime=SimpleNamespace(
+        device=SimpleNamespace(name="cuda", vendor_name="kunlunxin")), enable=enable)
+    return gems, calls
+
+
+@pytest.fixture
+def companion(monkeypatch):
+    import flagos_op.p800_csr_autograd as compat
+    calls = []
+    def record(*args, **kwargs):
+        calls.append(1)
+        return {"state": "installed", "reason": None, "installed": True}
+    monkeypatch.setattr(compat, "ensure_installed", record)
+    return calls
+
+
+def test_p800_spmm_registration_requests_the_csr_companion(runtime, monkeypatch, companion):
+    gems, calls = _p800_fixture(runtime, monkeypatch, ["spmm", "gelu"])
+    runtime.attach(gems)
+    gems.enable()
+    assert companion == [1]
+    assert runtime.status()["sparse_autograd_compat"]["state"] == "installed"
+    assert sorted(calls[0]) == ["_sparse_mm", "gelu", "other"]
+    json.dumps(runtime.status())  # the record stays serializable for flagos_op.status()
+
+
+def test_companion_is_idempotent_across_enable_calls(runtime, monkeypatch, companion):
+    gems, _ = _p800_fixture(runtime, monkeypatch, ["spmm"])
+    runtime.attach(gems)
+    gems.enable()
+    gems.enable()
+    # every registration asks; the companion itself decides whether anything is left to do
+    assert companion == [1, 1]
+
+
+def test_companion_is_not_requested_without_the_p800_spmm_entry(runtime, monkeypatch, companion):
+    for operators in (["gelu"], []):
+        gems, _ = _p800_fixture(runtime, monkeypatch, operators)
+        runtime.attach(gems)
+        gems.enable()
+    assert companion == []
+
+
+def test_companion_is_not_requested_for_other_profiles(runtime, monkeypatch, companion):
+    gems, _ = _p800_fixture(runtime, monkeypatch, ["spmm"])
+    manifest = runtime._manifest()
+    for profile in manifest["profiles"]:
+        profile["name"] = profile["vendor_names"][0] = "ascend910"
+    for entry in manifest["entries"]:
+        entry["profile"] = "ascend910"
+    gems.runtime.device.vendor_name = "ascend910"
+    runtime.attach(gems)
+    gems.enable()
+    assert companion == []
+
+
+def test_companion_failure_keeps_the_entry_registered(runtime, monkeypatch):
+    import flagos_op.p800_csr_autograd as compat
+    def broken():
+        raise OSError("probe device lost")
+    monkeypatch.setattr(compat, "ensure_installed", broken)
+    gems, calls = _p800_fixture(runtime, monkeypatch, ["spmm"])
+    runtime.attach(gems)
+    gems.enable()
+    record = runtime.status()["sparse_autograd_compat"]
+    assert record == {"state": "failed", "reason": "OSError: probe device lost", "installed": False}
+    assert "_sparse_mm" in calls[0] and runtime.status()["operators"]["_sparse_mm"]["state"] == "offered"
