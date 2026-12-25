@@ -21,6 +21,9 @@
 | `nonzero-excluded-fullchain.log` | 修复验证：`enable(unused=["nonzero"])` 后 torch.nonzero 走 native（match=True）、index 反向梯度逐位一致（err 0.0） |
 | `copy-nonzero-embedding-fullchain.log` | all 模式链条验证：copy_ 补丁（见 #101）+ nonzero 排除后 embedding 前向+反向全过（grad err 1.1e-5） |
 
+| `copy-nonzero-env-record.md` | copy_/nonzero 的实际环境版本（flag_gems 5.0.0）、补丁来源（#101/#109 归档 diff 的具体文件与行）、启用前后差异对照表、采用路径 |
+| `source-timeout-diagnosis.md` | source 步逐 case 超时诊断：劣化测量表（8 s/case → >1154 s/case）、逐 case 正面样本（source-recheck 三条转正）、全量覆盖路径 |
+
 ## 环境说明（重要）
 
 - 本节点容器 12-22/12-23 两次重建，`p800-kunlunxin-gems5` 环境锁不再满足（flag_gems/vllm/vllm_fl/transformers）。
