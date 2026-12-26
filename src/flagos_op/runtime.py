@@ -9,17 +9,82 @@ import warnings
 
 _STATE = {"attached": False, "profile": None, "reason": "FlagGems not imported",
           "versions": {}, "hardware": {}, "operators": {}, "registrations": 0,
-          "native_preserved": {}, "autograd_companions": {}}
+          "native_preserved": {}, "autograd_companions": {}, "native_fallbacks": []}
 _OWNERS = {}
 
 # FlagGems registers the non-inplace aten::square at the device key only. ATen
 # declares that operator CompositeImplicitAutograd, so the registered kernel
 # takes the place of the decomposition that recorded the input gradient. On a
-# PrivateUse1 stack the Autograd key then falls to torch_npu's backend fallback
-# and the gradient is lost (issue #86). For the profiles listed, keep the
+# PrivateUse1 stack the Autograd key then falls to the backend fallback and the
+# gradient is lost (issues #86, #87). For the profiles listed, keep the
 # FlagGems kernel in the forward and record the node here. Validated on Ascend
-# 910C with FlagGems 5.3.5. The in-place and out= overloads stay with FlagGems.
-_AUTOGRAD_COMPANIONS = {"ascend910": ("square",)}
+# 910C with FlagGems 5.3.5 and on 真武 810E with FlagGems 5.4.0+g0d95c2092
+# (grad_fn _SquareBackward, gradient 2x/N bitwise). The in-place and out=
+# overloads stay with FlagGems.
+_AUTOGRAD_COMPANIONS = {"ascend910": ("square",), "thead-ppu-c2": ("square",)}
+
+_SCALAR_TYPE_NAMES = {
+    "bool": "Bool", "uint8": "Byte", "int8": "Char", "int16": "Short",
+    "int32": "Int", "int64": "Long", "float16": "Half",
+    "bfloat16": "BFloat16", "float32": "Float", "float64": "Double",
+    "complex64": "ComplexFloat", "complex128": "ComplexDouble",
+}
+
+
+def _aten_dtype_name(dtype):
+    return _SCALAR_TYPE_NAMES.get(str(dtype).rsplit(".", 1)[-1], str(dtype))
+
+
+# FlagGems' index_add kernels lower to tl.atomic_add, which the PPU Triton
+# backend does not support for int1: any bool index_add under a full enable
+# fails with "atomic_add does not support int1" (issue #87). For the profiles
+# listed, bool inputs are redirected to an int32-domain implementation with
+# native OR-accumulation semantics (repeated indices OR together, alpha=-1
+# keeps True; validated against native on device, 17-case battery ALL-PARITY).
+# The int32 index_add_ dispatches to a supported kernel, so the recursion
+# terminates after one level. dtype mismatches reproduce the native error
+# message verbatim. Non-bool inputs take the upstream path unchanged.
+_BOOL_INDEX_ADD_PROFILES = {"thead-ppu-c2": ("index_add", "index_add_")}
+
+# FlagGems' aten::embedding_backward kernel silently returns uninitialized
+# memory for the rows of every gathered index whenever it runs inside an
+# autograd-engine backward on this stack (issue #87): the same call outside
+# the engine and the native composite path are both exact, the garbage values
+# change between runs, and only the scale_grad_by_freq-scaled rows are hit —
+# i.e. the counts buffer of the engine-context execution is never zeroed.
+# For the profiles listed, drop the host entry so the operator stays with the
+# native decomposition (bitwise-exact against the no-enable reference in the
+# official embedding consumer, only/all/context/spawn).
+_NATIVE_FALLBACK_PROFILES = {"thead-ppu-c2": ("embedding_backward",)}
+
+
+def _bool_index_add_guard(upstream, in_place):
+    """Route bool index_add away from the unsupported int1 atomic."""
+    @wraps(upstream)
+    def index_add(inp, dim, index, src, alpha=1, *args, **kwargs):
+        torch = sys.modules.get("torch")
+        if torch is None or (inp.dtype != torch.bool and src.dtype != torch.bool):
+            return upstream(inp, dim, index, src, alpha=alpha, *args, **kwargs)
+        if inp.dtype != torch.bool or src.dtype != torch.bool:
+            raise RuntimeError(
+                "index_add_(): self (Bool) and source "
+                f"({_aten_dtype_name(src.dtype)}) must have the same scalar type"
+                if inp.dtype == torch.bool else
+                f"index_add_(): self ({_aten_dtype_name(inp.dtype)}) and source "
+                "(Bool) must have the same scalar type")
+        if not in_place:
+            inp = inp.clone()
+        # Native bool index_add accumulates OR: the contribution of each source
+        # element is (alpha * src) != 0. Read src before any write to out so a
+        # src view of out stays identical to native; the out-of-place entry
+        # works on a clone so its input is never modified.
+        contrib = (src.to(torch.int32) * alpha) != 0
+        acc = inp.to(torch.int32)
+        acc.index_add_(dim, index, contrib.to(torch.int32))
+        inp.copy_(acc != 0)
+        return inp
+
+    return index_add
 
 
 def _square_companion(upstream):
@@ -55,9 +120,12 @@ def _square_companion(upstream):
 
 
 def _keep_input_gradients(config, kwargs, replaced):
-    """Give the listed host entries an input gradient; see _AUTOGRAD_COMPANIONS."""
-    schemas = _AUTOGRAD_COMPANIONS.get(_STATE.get("profile"), ())
-    if not schemas:
+    """Per-profile host-entry adjustments; see the _*_PROFILES tables."""
+    profile = _STATE.get("profile")
+    schemas = _AUTOGRAD_COMPANIONS.get(profile, ())
+    guard_schemas = _BOOL_INDEX_ADD_PROFILES.get(profile, ())
+    fallback_schemas = _NATIVE_FALLBACK_PROFILES.get(profile, ())
+    if not schemas and not guard_schemas and not fallback_schemas:
         return config
     include = kwargs.get("user_include_ops")
     excluded = kwargs.get("user_exclude_ops", kwargs.get("user_unused_ops_list", [])) or []
@@ -66,7 +134,13 @@ def _keep_input_gradients(config, kwargs, replaced):
     kept = []
     for item in config:
         schema, host = item[0], item[1]
-        if (schema not in schemas or getattr(host, "attaches_autograd", False)
+        if schema in fallback_schemas and getattr(host, "_flagos_record", None) is None:
+            # Keep the native implementation for a host kernel that is broken
+            # on this stack; the entry is dropped before registration.
+            _STATE["native_fallbacks"].append(schema)
+            continue
+        if (schema not in schemas and schema not in guard_schemas
+                or getattr(host, "attaches_autograd", False)
                 or getattr(host, "_flagos_record", None) is not None or schema in cpp):
             kept.append(item)
             continue
@@ -78,14 +152,20 @@ def _keep_input_gradients(config, kwargs, replaced):
         if (include and aliases.isdisjoint(include)) or not aliases.isdisjoint(excluded):
             kept.append(item)
             continue
-        companion = _square_companion(host)
-        record = {"schema": schema, "profile": _STATE.get("profile"), "upstream": name,
-                  "state": "pending", "registered_keys": [], "reason": None}
-        companion._flagos_record = record
-        wrapped = (schema, companion) + tuple(item[2:])
+        if schema in schemas:
+            companion = _square_companion(host)
+            record = {"schema": schema, "profile": profile, "upstream": name,
+                      "state": "pending", "registered_keys": [], "reason": None}
+            companion._flagos_record = record
+            wrapped = (schema, companion) + tuple(item[2:])
+            replaced[id(item)] = wrapped
+            _STATE["autograd_companions"][schema] = record
+            _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
+            kept.append(wrapped)
+            continue
+        guard = _bool_index_add_guard(host, in_place=schema.endswith("_"))
+        wrapped = (schema, guard) + tuple(item[2:])
         replaced[id(item)] = wrapped
-        _STATE["autograd_companions"][schema] = record
-        _OWNERS.setdefault(id(kwargs.get("lib")), []).append(record)
         kept.append(wrapped)
     return kept
 
@@ -187,6 +267,7 @@ def _merge(config, kwargs, entries, version):
     config = list(config)
     _STATE["native_preserved"] = {}
     _STATE["autograd_companions"] = {}
+    _STATE["native_fallbacks"] = []
     original_mapping = kwargs.get("full_config_by_func")
     replaced = {}
     candidate_items = []

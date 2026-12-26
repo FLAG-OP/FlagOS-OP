@@ -770,3 +770,249 @@ def test_companion_failure_keeps_the_entry_registered(runtime, monkeypatch):
     record = runtime.status()["sparse_autograd_compat"]
     assert record == {"state": "failed", "reason": "OSError: probe device lost", "installed": False}
     assert "_sparse_mm" in calls[0] and runtime.status()["operators"]["_sparse_mm"]["state"] == "offered"
+
+# ---------------------------------------------------------------------------
+# thead-ppu-c2 runtime adjustments (issue #87): square autograd companion,
+# bool index_add guard, embedding_backward native fallback.
+# ---------------------------------------------------------------------------
+
+def thead_gems(runtime, monkeypatch, profile="thead-ppu-c2", version="5.4.0"):
+    """A FlagGems stand-in carrying the square/index_add/embedding families."""
+    import torch
+
+    calls = []
+
+    def gelu(x):
+        return "gelu"
+
+    def square(x):
+        return x * x
+
+    def square_out(x, *, out=None):
+        return "out"
+
+    def square_(x):
+        return "inplace"
+
+    def index_add(inp, dim, index, src, alpha=1):
+        calls.append(("index_add", inp, dim, index, src, alpha))
+        return "index_add"
+
+    def index_add_(inp, dim, index, src, alpha=1):
+        calls.append(("index_add_", inp, dim, index, src, alpha))
+        return "index_add_"
+
+    def embedding_backward(grad, indices, num_weights, padding_idx, scale_grad_by_freq, sparse):
+        return "embedding_backward"
+
+    config = [("gelu", gelu), ("square", square), ("square.out", square_out),
+              ("square_", square_), ("index_add", index_add), ("index_add_", index_add_),
+              ("embedding_backward", embedding_backward)]
+    monkeypatch.setitem(sys.modules, "test_adapters", SimpleNamespace(make=lambda entry: lambda x: x))
+    manifest = {"profiles": [{"name": profile, "flag_gems": version, "torch": torch.__version__,
+                              "vendor_names": ["testvendor"]}], "entries": [
+        {"operator": "gelu", "schema": "gelu", "profile": profile, "adapter": "test_adapters:make"}]}
+    monkeypatch.setattr(runtime, "_manifest", lambda: manifest)
+    registrations = []
+
+    def registrar(cfg, **kwargs):
+        registrations.append((cfg, kwargs))
+        return SimpleNamespace(config=cfg, kwargs=kwargs)
+
+    lib = SimpleNamespace(impl=lambda op, fn, key: None)
+
+    def enable(lib=lib, unused=None, registrar=registrar):
+        return registrar(config, user_exclude_ops=unused or [], lib=lib)
+
+    def only_enable(lib=lib, include=None, registrar=registrar):
+        return registrar(config, user_include_ops=include or [], lib=lib,
+                         full_config_by_func={"gelu": [config[0]], "square": [config[1]],
+                                              "index_add": [config[4]], "index_add_": [config[5]]})
+
+    gems = SimpleNamespace(__version__=version, runtime=SimpleNamespace(
+        device=SimpleNamespace(name="cuda", vendor_name="testvendor")),
+        enable=enable, only_enable=only_enable)
+    return gems, registrations, config, lib, calls
+
+
+def test_theadsquare_companion_keeps_host_kernel_and_adds_input_gradient(runtime, monkeypatch):
+    import torch
+
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable()
+    merged, _ = calls[-1]
+    # embedding_backward is dropped for the native fallback; the rest keep order.
+    assert [item[0] for item in merged] == ["gelu", "square", "square.out", "square_",
+                                            "index_add", "index_add_"]
+    companion = merged[1][1]
+    assert companion is not config[1][1]
+    assert merged[2][1] is config[2][1] and merged[3][1] is config[3][1]
+    assert companion._flagos_registration == "paired"
+    record = runtime.status()["autograd_companions"]["square"]
+    assert (record["upstream"], record["state"], record["registered_keys"]) == ("square", "pending", [])
+    assert "square" not in runtime.status()["operators"]
+    assert runtime.status()["native_fallbacks"] == ["embedding_backward"]
+    json.dumps(runtime.status())
+    value = torch.randn(4, 5, requires_grad=True)
+    output = companion(value)
+    torch.testing.assert_close(output, value.detach() * value.detach())
+    (gradient,) = torch.autograd.grad(output.mean(), value)
+    torch.testing.assert_close(gradient, 2 * value.detach() / value.numel())
+    plain = torch.randn(4, 5)
+    assert companion(plain).grad_fn is None
+    with torch.no_grad():
+        assert companion(value).grad_fn is None
+
+
+def test_thead_square_companion_only_for_listed_profiles(runtime, monkeypatch):
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch, profile="test")
+    runtime.attach(gems)
+    gems.enable()
+    merged = calls[-1][0]
+    assert [item[0] for item in merged] == [item[0] for item in config]
+    assert [item[1:] for item in merged[1:]] == [item[1:] for item in config[1:]]
+    assert runtime.status()["autograd_companions"] == {}
+    assert runtime.status()["native_fallbacks"] == []
+
+
+def test_thead_square_companion_follows_include_and_exclude(runtime, monkeypatch):
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable(unused=["square"])
+    merged, _ = calls[-1]
+    assert merged[1][1] is config[1][1]
+    assert runtime.status()["autograd_companions"] == {}
+    gems.only_enable(include=["square"])
+    merged, kwargs = calls[-1]
+    assert kwargs["full_config_by_func"]["square"] == [merged[1]]
+    assert merged[1][1] is not config[1][1]
+    assert merged[2][1] is config[2][1]
+    gems.only_enable(include=["gelu"])
+    merged, _ = calls[-1]
+    assert merged[1][1] is config[1][1]
+    assert runtime.status()["autograd_companions"] == {}
+    # embedding_backward stays native in every mode, include lists cannot
+    # resurrect a host kernel that is broken on this stack.
+    for call in calls[1:]:
+        assert all(item[0] != "embedding_backward" for item in call[0])
+    assert runtime.status()["native_fallbacks"] == ["embedding_backward"]
+
+
+def test_thead_bool_index_add_guard_routes_bool_and_keeps_other_dtypes(runtime, monkeypatch):
+    import torch
+
+    gems, calls, config, _, host_calls = thead_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable()
+    merged, _ = calls[-1]
+    for position in (4, 5):
+        assert merged[position][1] is not config[position][1]
+    assert not hasattr(merged[4][1], "_flagos_registration")
+    inp = torch.tensor([True, False, True])
+    index = torch.tensor([0, 0, 2])
+    src = torch.tensor([True, True, False])
+    # repeated indices accumulate OR, out-of-place leaves the input untouched.
+    result = merged[4][1](inp, 0, index, src)
+    assert result.dtype == torch.bool
+    assert result.tolist() == [True, False, True]
+    assert inp.tolist() == [True, False, True]
+    assert host_calls == []
+    # alpha=-1 keeps True (no negation), in-place writes through the same object.
+    in_place = torch.tensor([True, False, False, False])
+    out = merged[5][1](in_place, 0, torch.arange(4),
+                       torch.tensor([False, True, False, False]), alpha=-1)
+    assert out is in_place
+    assert in_place.tolist() == [True, True, False, False]
+    assert host_calls == []
+    # non-bool inputs take the upstream path unchanged.
+    assert merged[4][1](torch.zeros(3), 0, index, torch.ones(3)) == "index_add"
+    assert merged[5][1](torch.zeros(3), 0, index, torch.ones(3)) == "index_add_"
+    assert [c[0] for c in host_calls] == ["index_add", "index_add_"]
+    # dtype mismatches reproduce the native message verbatim.
+    with pytest.raises(RuntimeError, match=r"self \(Bool\) and source \(Float\)"):
+        merged[4][1](torch.zeros(3, dtype=torch.bool), 0, index, torch.ones(3))
+    with pytest.raises(RuntimeError, match=r"self \(Int\) and source \(Bool\)"):
+        merged[4][1](torch.zeros(3, dtype=torch.int32), 0, index, src)
+
+
+def test_thead_bool_index_add_guard_only_for_listed_profiles(runtime, monkeypatch):
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch, profile="test")
+    runtime.attach(gems)
+    gems.enable()
+    merged = calls[-1][0]
+    assert merged[4][1] is config[4][1] and merged[5][1] is config[5][1]
+
+
+def test_thead_native_fallback_drops_broken_host_entry(runtime, monkeypatch):
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch)
+    runtime.attach(gems)
+    gems.enable()
+    merged, _ = calls[-1]
+    assert all(item[0] != "embedding_backward" for item in merged)
+    assert runtime.status()["native_fallbacks"] == ["embedding_backward"]
+    assert "embedding_backward" not in runtime.status()["operators"]
+    # a repeated enable resets and re-records; the drop is idempotent.
+    gems.enable()
+    assert [item[0] for item in calls[-1][0]] == [item[0] for item in merged]
+    assert all(item[0] != "embedding_backward" for item in calls[-1][0])
+    assert runtime.status()["native_fallbacks"] == ["embedding_backward"]
+    json.dumps(runtime.status())
+
+
+def test_thead_native_fallback_only_for_listed_profiles(runtime, monkeypatch):
+    gems, calls, config, _, _ = thead_gems(runtime, monkeypatch, profile="test")
+    runtime.attach(gems)
+    gems.enable()
+    merged = calls[-1][0]
+    assert [item[0] for item in merged] == [item[0] for item in config]
+    assert merged[6][1] is config[6][1]
+    assert runtime.status()["native_fallbacks"] == []
+
+
+def test_thead_companion_registers_on_backend_and_autograd_keys(runtime, monkeypatch):
+    gems, _, _, _, _ = thead_gems(runtime, monkeypatch)
+    registered = []
+    lib = SimpleNamespace(impl=lambda op, fn, key: registered.append((op, key)))
+
+    def registrar(cfg, **kwargs):
+        for op, fn, *rest in cfg:
+            kwargs["lib"].impl(op, fn, "CUDA")
+
+    runtime.attach(gems)
+    gems.enable(lib=lib, registrar=registrar)
+    assert [key for op, key in registered if op == "square"] == ["AutogradCUDA", "CUDA"]
+    assert [key for op, key in registered if op == "index_add"] == ["CUDA"]
+    assert [key for op, key in registered if op == "index_add_"] == ["CUDA"]
+    assert [key for op, key in registered if op == "gelu"] == ["CUDA"]
+    record = runtime.status()["autograd_companions"]["square"]
+    assert (record["state"], record["registered_keys"]) == ("offered", ["AutogradCUDA", "CUDA"])
+    registered.clear()
+
+    def include_registrar(cfg, **kwargs):
+        for op, fn, *rest in kwargs["full_config_by_func"]["square"]:
+            kwargs["lib"].impl(op, fn, "CUDA")
+
+    gems.only_enable(lib=lib, include=["square"], registrar=include_registrar)
+    assert registered == [("square", "AutogradCUDA"), ("square", "CUDA")]
+
+
+def test_thead_companion_reports_registration_failure(runtime, monkeypatch):
+    gems, _, _, _, _ = thead_gems(runtime, monkeypatch)
+
+    def impl(op, fn, key):
+        if op == "square":
+            raise RuntimeError("no autograd key")
+
+    lib = SimpleNamespace(impl=impl)
+
+    def registrar(cfg, **kwargs):
+        for op, fn, *rest in cfg:
+            kwargs["lib"].impl(op, fn, "CUDA")
+
+    runtime.attach(gems)
+    with pytest.raises(RuntimeError, match="no autograd key"):
+        gems.enable(lib=lib, registrar=registrar)
+    record = runtime.status()["autograd_companions"]["square"]
+    assert record["state"] == "registration_failed"
+    assert "no autograd key" in record["reason"]
