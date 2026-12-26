@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one independent FlagOS-OP RC3 platform acceptance step on Linux."""
+"""Run one independent FlagOS-OP platform acceptance step on Linux."""
 import argparse
 import hashlib
 import json
@@ -15,6 +15,8 @@ from collections import Counter
 from importlib import metadata
 
 KIT = Path(__file__).resolve().parent
+# Kept as test and legacy-import defaults. configure() replaces them from the
+# bundled metadata before any real action runs.
 SRC = "FlagOS-OP-0.17.0rc3-source.tar.gz"
 ZIP = "flagos_op-0.17.0rc3-qualification.zip"
 WHEEL = "flagos_op-0.17.0rc3-py3-none-any.whl"
@@ -32,11 +34,18 @@ TARGETS = ("ascend910", "thead-ppu-c2", "p800-kunlunxin", "p800-kunlunxin-gems5"
 
 
 def configure():
-    global HASHES, SOURCE_COMMIT
+    global HASHES, SOURCE_COMMIT, SRC, ZIP, WHEEL
     config = json.loads((KIT / "release-metadata.json").read_text(encoding="utf-8"))
-    check(config["version"] == "0.17.0rc3", "Wrong release metadata version")
+    version = config.get("version")
+    check(isinstance(version, str) and re.fullmatch(r"0\.17\.0rc\d+", version),
+          "Invalid release metadata version")
+    SRC = f"FlagOS-OP-{version}-source.tar.gz"
+    ZIP = f"flagos_op-{version}-qualification.zip"
+    WHEEL = f"flagos_op-{version}-py3-none-any.whl"
     check(re.fullmatch(r"[0-9a-f]{40}", config["source_commit"]), "Invalid source commit")
     hashes = config["files"]
+    check(all(n in hashes for n in (SRC, ZIP, WHEEL)),
+          "Release metadata filenames do not match its version")
     check(all(re.fullmatch(r"[0-9a-f]{64}", hashes[n]) for n in (SRC, ZIP, WHEEL)),
           "Missing or invalid artifact hashes")
     counts = config["source_cases"]
