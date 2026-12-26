@@ -1,8 +1,8 @@
-# FlagOS-OP 0.17.0rc3 平台测试交接包
+# FlagOS-OP 0.17.0rc4 平台测试交接包
 
 本包用于 [昆仑芯 P800 双环境验收 #88](https://github.com/FLAG-OP/FlagOS-OP/issues/88)。
 请优先在 P800 的 FlagGems 5.0 环境运行。4.2 使用独立环境，缺失时在工单单列阻塞。
-用 [GitHub 预发布页](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc3)
+用 [GitHub 预发布页](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc4)
 提供的 SHA256 核验外层压缩包。解压后进入含本文件和 `run.py` 的目录。
 
 | 环境名 | PyTorch | FlagGems | 源码测试 | 安装报告 |

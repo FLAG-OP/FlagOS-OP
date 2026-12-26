@@ -1,4 +1,4 @@
-# FlagOS-OP 0.17.0rc3 候选包
+# FlagOS-OP 0.17.0rc4 候选包
 
 本包为 GitHub 预发布候选，仅供平台安装自测。实机验收和稳定版发布分别确认。
 [六平台开发总表](../ops/README.md)记录源码覆盖。本轮安装候选含 **20 个算子、6 套环境、53 个组合**，其中 0 个已获安装验收批准。
@@ -72,8 +72,8 @@
 
 ```bash
 sha256sum -c SHA256SUMS
-python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc3-py3-none-any.whl
-python3 verify_installed.py --wheel ./flagos_op-0.17.0rc3-py3-none-any.whl --output result.json
+python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc4-py3-none-any.whl
+python3 verify_installed.py --wheel ./flagos_op-0.17.0rc4-py3-none-any.whl --output result.json
 ```
 
 脚本在隔离进程中自动识别当前环境。可加 `--profile <环境名>` 核对预期环境，用 `--device 0` 选择可见卡序号。仅通过 PYTHONPATH 或用户 site 安装的依赖在隔离模式下不可用。同一进程请使用同型号设备，启动前设置厂商可见卡环境变量。
@@ -133,7 +133,7 @@ wheel 只包含启动钩子、注册适配、运行时清单和指定实现及�
 在离线包目录将各环境的 JSON 放入 `reports/` 后执行。此步骤只需要 Python 标准库。
 
 ```bash
-python3 check_qualification.py --wheel ./flagos_op-0.17.0rc3-py3-none-any.whl reports/*.json
+python3 check_qualification.py --wheel ./flagos_op-0.17.0rc4-py3-none-any.whl reports/*.json
 ```
 
 工具检查 wheel 摘要、已安装文件、环境、原生基线、逐项启用、全量启用、上下文退出和 spawn 子进程。比较固定输入、输出形状、dtype、数值及下游 loss，浮点容差为 `atol=rtol=5e-4`。embedding 验证 padding 和重复索引的权重梯度。因部分设备缺少原生频率缩放反向，该项基线保留设备前向并使用预先计算的 CPU 参考梯度，基线耗时不能用于训练加速比。SDPA 与六返回值 attention 使用独立 CPU 数学参考，dropout=0 时只检查 Philox 元数据。sdpa_math 同时对拍双输出与 Q、K、V 梯度，SpMM 用稠密对照校验 CSR 前向和两侧梯度。每次预热后同步采样 5 次，耗时用于诊断，不据此宣称加速。缺少环境、重复报告、零命中或输出不符都会返回非零。
@@ -164,8 +164,8 @@ python3 scripts/build_ops_index.py --check
 python3 scripts/evidence_check.py
 python3 scripts/build_candidate.py --check
 python3 -m build --wheel --no-isolation
-python3 scripts/check_wheel_install.py dist/flagos_op-0.17.0rc3-py3-none-any.whl
-python3 scripts/build_candidate.py --wheel dist/flagos_op-0.17.0rc3-py3-none-any.whl
+python3 scripts/check_wheel_install.py dist/flagos_op-0.17.0rc4-py3-none-any.whl
+python3 scripts/build_candidate.py --wheel dist/flagos_op-0.17.0rc4-py3-none-any.whl
 ```
 
 更新[候选配置](../configs/release/candidates.yaml)后运行 `python3 scripts/build_candidate.py` 刷新本页。构建产物位于 `dist/`。审批格式与变更规则见[维护说明](../configs/release/README.md)。

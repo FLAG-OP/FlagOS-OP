@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "flagos-op"
-version = "0.17.0rc3"
+version = "0.17.0rc4"
 description = "Device-specific operators registered through an existing FlagGems installation"
 requires-python = ">=3.10"
 license = "Apache-2.0"
