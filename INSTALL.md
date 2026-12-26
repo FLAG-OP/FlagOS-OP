@@ -1,13 +1,13 @@
 # 安装与使用
 
-候选版 [`0.17.0rc3`](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc3) 仅供平台验证。先核对[候选环境和算子范围](docs/release.md)。
+候选版 [`0.17.0rc4`](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc4) 仅供平台验证。先核对[候选环境和算子范围](docs/release.md)。三平台统一候选验收完成前，不将此版本视为稳定发布。
 使用具备厂商驱动、PyTorch、Triton 和 FlagGems 的基础环境，建议使用专用容器或虚拟环境。
 解压离线包后在该目录执行，安装不会联网或升级已有框架。
 
 ```bash
 sha256sum -c SHA256SUMS
-python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc3-py3-none-any.whl
-python3 verify_installed.py --wheel ./flagos_op-0.17.0rc3-py3-none-any.whl --output result.json
+python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc4-py3-none-any.whl
+python3 verify_installed.py --wheel ./flagos_op-0.17.0rc4-py3-none-any.whl --output result.json
 ```
 
 业务仍用原有入口。下例适用于清单中含 embedding 的五套环境。

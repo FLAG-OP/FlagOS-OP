@@ -12,10 +12,10 @@ FlagOS-OP 提供跨硬件算子实现、开发模板与 FlagGems 安装集成。
 
 ## 安装候选版
 
-当前 [`0.17.0rc3`](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc3) 用于平台自测。请在已有对应 PyTorch、FlagGems 和厂商驱动的隔离环境中，进入离线安装包（qualification.zip）解压目录执行。
+当前 [`0.17.0rc4`](https://github.com/FLAG-OP/FlagOS-OP/releases/tag/v0.17.0rc4) 用于平台自测。请在已有对应 PyTorch、FlagGems 和厂商驱动的隔离环境中，进入离线安装包（qualification.zip）解压目录执行。该版本仍是预发布候选，三平台正式验收完成前不会作为稳定版发布。
 
 ```bash
-python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc3-py3-none-any.whl
+python3 -m pip install --no-index --no-deps ./flagos_op-0.17.0rc4-py3-none-any.whl
 ```
 
 业务代码继续使用 `flag_gems.enable()`、`only_enable()` 或 `use_gems()`。
