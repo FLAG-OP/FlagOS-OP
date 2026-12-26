@@ -26,7 +26,9 @@
 
 ## 其他平台已知限制
 
-昇腾与真武在 RC2 中报告了全量启用时的 square 反向断链。真武还报告了布尔 index_add_ 编译错误，昇腾短序列注意力反向可能产生 NaN。RC3 保留原始训练步和梯度检查。这些问题仍需框架侧修复和实机复验。
+昇腾与真武在 RC2 中报告了全量启用时的 square 反向断链。昇腾短序列注意力反向可能产生 NaN。RC3 保留原始训练步和梯度检查。这些问题仍需框架侧修复和实机复验。
+
+真武 810E 上另有一处运行时补齐，不在清单里，也不计入安装组合（issue #87）。FlagGems 只把非原地 `aten::square` 登记到设备键，ATen 为它声明的 CompositeImplicitAutograd 分解被取代，全量启用下 `x.square()` 的输入梯度丢失。FlagGems 注册该入口时，运行时换成可求导的实现：前向仍是 FlagGems 的 kernel，反向为 `2x`，同时登记设备键和 Autograd 键。布尔 `index_add`/`index_add_` 会下沉到 PPU Triton 不支持的 int1 原子操作，运行时把 bool 输入分流到 int32 域的 OR 语义实现，非 bool 输入原样透传。FlagGems 的 `embedding_backward` kernel 在 autograd 引擎反向场景会返回未初始化内存，运行时把该入口移出注册集，保留原生分解路径。三项调整只对 `thead-ppu-c2` 生效，尊重 include/exclude 与 cpp_patched，`only`、`context` 与 `spawn` 行为不变，可在 `status()` 的 `autograd_companions` 与 `native_fallbacks` 里核对。`square_` 与 `square.out` 保持 FlagGems 原样。
 
 ## 源码与安装范围
 
