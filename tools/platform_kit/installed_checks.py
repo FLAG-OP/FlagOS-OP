@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run RC3 installed-wheel checks in an explicitly disposable interpreter."""
+"""Run installed-wheel checks in an explicitly disposable interpreter."""
 import argparse
 import hashlib
 import json
@@ -12,6 +12,8 @@ import sys
 import traceback
 import zipfile
 
+# Kept as a compatibility default for callers that import the checker. main()
+# replaces it from the bundled release metadata before validating a wheel.
 WHEEL = "flagos_op-0.17.0rc3-py3-none-any.whl"
 MARK = "FLAGOS_INSTALL_CHECK="
 WRONG_PROFILE = {
@@ -269,7 +271,11 @@ def main():
     try:
         require(not sys.flags.optimize, "Do not use optimized Python")
         config = json.loads((Path(__file__).resolve().parent / "release-metadata.json").read_text())
-        require(config["version"] == "0.17.0rc3", "Wrong release metadata version")
+        version = config.get("version")
+        require(isinstance(version, str) and re.fullmatch(r"0\.17\.0rc\d+", version),
+                "Invalid release metadata version")
+        global WHEEL
+        WHEEL = f"flagos_op-{version}-py3-none-any.whl"
         expected_digest = config["files"][WHEEL]
         require(isinstance(expected_digest, str) and re.fullmatch(r"[0-9a-f]{64}", expected_digest),
                 "Invalid wheel metadata digest")
