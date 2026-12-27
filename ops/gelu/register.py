@@ -74,17 +74,19 @@ except ImportError:
 try:  # 包态: ops.gelu.kernel.*
     from .kernel import platform as _platform_mod
     from .kernel import p800_kunlunxin as _p800
+    from .kernel import thead_ppu as _thead_probe
     from .kernel import triton_level as _thead
 except ImportError:
     try:  # 脚本态: OP_DIR 在 sys.path（injection 同款）
         from kernel import platform as _platform_mod
         from kernel import p800_kunlunxin as _p800
+        from kernel import thead_ppu as _thead_probe
         from kernel import triton_level as _thead
     except ImportError:
         # 纯 CPU/无 triton 环境（CI 打包导入扫描）: 两个 kernel 模块均含
         # 模块级 triton 导入——置 None 保持本模块可导入, 注册时经
         # _backend_for/_probe_ok 显式报错（不静默）
-        _platform_mod = _p800 = _thead = None
+        _platform_mod = _p800 = _thead_probe = _thead = None
 
 _BACKENDS = {"thead-ppu": _thead, "ascend910": _ascend,
              "p800-kunlunxin": _p800}
@@ -106,7 +108,7 @@ def _cuda_backend():
             return _CUDA_IMPL
         except Exception:
             pass
-    if _thead is not None and _thead._has_ppu_stack():
+    if _thead_probe is not None and _thead_probe._has_ppu_stack():
         _CUDA_IMPL = _thead
         return _CUDA_IMPL
     raise RuntimeError(
