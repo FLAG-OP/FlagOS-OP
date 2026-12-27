@@ -1,6 +1,6 @@
 # Only qualification candidates. Each source profile must be covered or excluded.
 schema: 1
-version: 0.17.0rc4
+version: 0.17.0rc5
 profiles:
   ascend910:
     vendor_names: [ascend]
