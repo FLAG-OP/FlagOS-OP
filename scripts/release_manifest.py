@@ -123,6 +123,7 @@ def candidate_manifest(root=ROOT):
                 "runtime": {name: sha256(root / "src/flagos_op" / name) for name in
                             ("__init__.py", "adapters.py", "foundation.py", "bootstrap.py",
                              "runtime.py", "p800_autograd.py", "p800_csr_autograd.py",
+                             "p800_linear_route.py",
                              "hardware.py")}}
     for profile, fields in spec["profiles"].items():
         if not re.fullmatch(r"[a-z0-9-]+", profile) or not fields["operators"]:
