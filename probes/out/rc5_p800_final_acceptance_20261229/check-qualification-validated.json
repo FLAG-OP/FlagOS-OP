@@ -1,0 +1,16 @@
+{
+  "wheel_sha256": "5d9f0dcc5072ae16a4f44583eb829402b0677c1a8ddcf7563d4af77b996279b6",
+  "manifest_sha256": "9dc9b44b02baff22daa25fea0707764144effd6e0cedc5bd9874418f7da6bede",
+  "validated": [
+    "p800-kunlunxin-gems5"
+  ],
+  "missing": [
+    "ascend910",
+    "cambricon",
+    "mlu590",
+    "p800-kunlunxin",
+    "thead-ppu-c2"
+  ],
+  "errors": [],
+  "all_installation_tests_passed": false
+}

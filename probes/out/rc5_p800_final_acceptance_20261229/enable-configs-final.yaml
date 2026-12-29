@@ -1,0 +1,16 @@
+# P800 (XMLIR 1.0.0.1) exclusions
+# nonzero: masked scatter store in nonzero_kernel triggers XPU 719
+# (unspecified launch failure); flipping is_use_mask_zero to False makes
+# the kernel silently return misaligned indices. Native aten::nonzero is
+# correct on this stack, so exclude the FlagGems registration.
+exclude:
+  - nonzero
+  - index_add
+  - index_add_
+  - embedding_backward
+  - embedding_dense_backward
+  - matmul
+  - mm
+  - addmm
+  - bmm
+  - baddbmm
