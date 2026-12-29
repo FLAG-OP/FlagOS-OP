@@ -77,8 +77,14 @@ def load_profile(name: str | None = None) -> LocalProfile:
             torch_device=os.environ.get("LAYER_NORM_P800_DEVICE", "cuda:1"),
             dispatch_key="AutogradCUDA",
         )
+    if name in ("cambricon", "mlu590", "mlu"):
+        return LocalProfile(
+            "cambricon", "cambricon",
+            os.environ.get("LAYER_NORM_TEST_DEVICE", "mlu:0"),
+            "AutogradPrivateUse1",
+        )
     if name == "cpu":
         return LocalProfile("cpu", "cpu", "cpu", "CPU")
     raise ValueError(
-        f"unknown layer_norm profile: {name}（内置 thead-ppu / ascend910 / p800-kunlunxin / cpu）"
+        f"unknown layer_norm profile: {name}（内置 thead-ppu / ascend910 / p800-kunlunxin / cambricon / cpu）"
     )

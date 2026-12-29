@@ -1,0 +1,11 @@
+/torch/venv3/pytorch/lib/python3.12/site-packages/torch/library.py:361: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::softmax.int(Tensor self, int dim, ScalarType? dtype=None) -> Tensor
+    registered at /pytorch/build/aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: AutogradPrivateUse1
+  previous kernel: registered at /pytorch/aten/src/ATen/autocast_mode.cpp:181
+       new kernel: registered at /verify/src/ops/softmax/register.py:212 (Triggered internally at /pytorch/aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+[W1223 15:44:37.358683130 version.cpp:210] Torch MLU version: 1.34.1+torch2.12.1. Compiled at: Aug 26 2026 18:49:37. CNToolkit compile version: 4.7.3. CNNL compile version: 2.2.15. CNNLExtra compile version: 2.4.1. CNCL compile version: 1.30.10. MLU-OPS compile version: 1.12.0
+[W1223 15:44:37.358719331 version.cpp:220] Current runtime lib versions: CNRT: 7.7.3, CNNL: 2.2.18, CNNLExtra: 2.5.0, CNCL: 1.30.10, MLU-OPS: 1.13.0, Driver: 6.5.52
+{'ok': True, 'registered': 'aten::softmax@AutogradPrivateUse1', 'intercepted_calls': 13, 'inference_mode_note': 'inference_mode 命中 1（known-issues #19.3 边界）'}

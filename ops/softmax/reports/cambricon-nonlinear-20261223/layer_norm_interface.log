@@ -1,0 +1,3 @@
+[W1223 15:45:23.085564739 version.cpp:210] Torch MLU version: 1.34.1+torch2.12.1. Compiled at: Aug 26 2026 18:49:37. CNToolkit compile version: 4.7.3. CNNL compile version: 2.2.15. CNNLExtra compile version: 2.4.1. CNCL compile version: 1.30.10. MLU-OPS compile version: 1.12.0
+[W1223 15:45:23.085642999 version.cpp:220] Current runtime lib versions: CNRT: 7.7.3, CNNL: 2.2.18, CNNLExtra: 2.5.0, CNCL: 1.30.10, MLU-OPS: 1.13.0, Driver: 6.5.52
+{'ok': True, 'registered': 'aten::layer_norm@AutogradPrivateUse1', 'intercepted_calls': 8, 'inference_mode_note': 'inference_mode 命中 1（known-issues #19.3 边界）'}

@@ -9,15 +9,14 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import json
 import sys
 from pathlib import Path
-
-import torch
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent))
+
+from common.golden_index import load_golden_index
 
 
 def _load(name, path):
@@ -32,13 +31,25 @@ def main() -> int:
     ap.add_argument("--impl", choices=["native", "torch"], default="native")
     ap.add_argument("--device", default=None)
     ap.add_argument("--profile", default=None,
-                    help="thead-ppu / ascend910 / p800-kunlunxin（缺省自动探测）")
+                    help="thead-ppu / ascend910 / p800-kunlunxin / cambricon（缺省自动探测）")
+    ap.add_argument("--golden-dir", type=Path, default=HERE / "goldendata/data")
     args = ap.parse_args()
+
+    try:
+        entries = load_golden_index(
+            args.golden_dir, HERE / "goldendata/inputs_spec.yaml", "shapes"
+        )
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        ap.error(str(error))
+
+    import torch
 
     if args.impl == "native":
         from _profile import load_profile
         from kernel import platform as pf
         profile_name = load_profile(args.profile).name
+        if profile_name == "cambricon":
+            import torch_mlu  # noqa: F401
         if profile_name == "cpu":
             impl_mod = _load("softmax_native", "kernel/thead_ppu.py")
             fwd = getattr(impl_mod, "softmax_ppu", None) or getattr(
@@ -48,7 +59,6 @@ def main() -> int:
     else:
         fwd = _load("torch_mod", "kernel/torch_level.py").softmax_ppu
 
-    index = json.loads((HERE / "goldendata/data/index.json").read_text())
     dev = torch.device(args.device) if args.device else torch.device("cpu")
     if args.device and dev.type == "cuda":
         torch.cuda.set_device(dev)
@@ -56,8 +66,8 @@ def main() -> int:
         torch.npu.set_device(dev)
 
     passed, failed, worst = 0, 0, 0.0
-    for entry in index["files"]:
-        payload = torch.load(HERE / "goldendata/data" / entry["file"],
+    for entry in entries:
+        payload = torch.load(args.golden_dir / entry["file"],
                              weights_only=False)
         x = payload["input"].to(dev)
         dim = payload["dim"]

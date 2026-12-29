@@ -1,0 +1,54 @@
+{
+  "source_sha": "01ab4570b650b39c579a51d9b96b7ee831d3b62b",
+  "golden_generator_sha": "c83c2a184fe2ee9c4cdd08726e46d05a4762ba76",
+  "profile": "cambricon",
+  "image_id": "bce98ce8bcda",
+  "device": "MLU590-M9 / mlu:0",
+  "checks": {
+    "environment": {
+      "exit_code": 0,
+      "command": "python -c import\\ torch\\,\\ torch_mlu\\,\\ triton\\,\\ transformers\\;\\ print\\(torch.__version__\\,\\ torch_mlu.__version__\\,\\ triton.__version__\\,\\ transformers.__version__\\)\\;\\ print\\(torch.mlu.device_count\\(\\)\\,\\ torch.mlu.get_device_name\\(0\\)\\)",
+      "log": "environment.log"
+    },
+    "golden_regression": {
+      "exit_code": 0,
+      "command": "python -m unittest discover -s tests -p test_nonlinear_golden_index.py",
+      "log": "golden_regression.log"
+    },
+    "joint_bert": {
+      "exit_code": 0,
+      "command": "python tests/framework_level/cambricon_nonlinear_bert.py --device mlu:0",
+      "log": "joint_bert.log"
+    },
+    "softmax_generate": {
+      "exit_code": 0,
+      "command": "python ops/softmax/script/gen_golden.py --out /verify/softmax",
+      "log": "softmax_generate.log"
+    },
+    "softmax_golden": {
+      "exit_code": 0,
+      "command": "python ops/softmax/script/check_accuracy.py --profile cambricon --device mlu:0 --golden-dir /golden/softmax/data",
+      "log": "softmax_golden.log"
+    },
+    "softmax_interface": {
+      "exit_code": 0,
+      "command": "python ops/softmax/test/op_level.py cambricon",
+      "log": "softmax_interface.log"
+    },
+    "layer_norm_generate": {
+      "exit_code": 0,
+      "command": "python ops/layer_norm/script/gen_golden.py --out /verify/layer_norm",
+      "log": "layer_norm_generate.log"
+    },
+    "layer_norm_golden": {
+      "exit_code": 0,
+      "command": "python ops/layer_norm/script/check_accuracy.py --profile cambricon --device mlu:0 --golden-dir /golden/layer_norm/data",
+      "log": "layer_norm_golden.log"
+    },
+    "layer_norm_interface": {
+      "exit_code": 0,
+      "command": "python ops/layer_norm/test/op_level.py cambricon",
+      "log": "layer_norm_interface.log"
+    }
+  }
+}
