@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""采集 sigmoid 在 P800 FlagGems 5.0 真实 vLLM EngineCore 的 C2 证据。"""
+"""采集 sigmoid 在 P800 / PPU 真实 vLLM EngineCore 的 C2 证据。"""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,8 @@ for path in (ROOT, FRAMEWORK):
         sys.path.insert(0, str(path))
 
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 
 def _version(distribution: str) -> str | None:
@@ -292,7 +294,7 @@ def _write_report(path: Path, bundle: dict, evidence_path: Path) -> None:
         result.get("baseline_output_token_ids"), ensure_ascii=False)
     tokens_injected = json.dumps(
         result.get("injected_output_token_ids"), ensure_ascii=False)
-    text = f"""# aten.sigmoid P800 真实 vLLM C2 报告
+    text = f"""# aten.sigmoid {bundle['profile']} 真实 vLLM C2 报告
 
 > wt-2026-11-20-fix
 
@@ -408,6 +410,9 @@ def main() -> int:
     profile = load_profile(args.profile)
     os.environ["FLAGOS_A1_OPS"] = "sigmoid"
     os.environ["FLAGOS_A1_IMPL"] = "triton"
+    output = Path(args.out)
+    os.environ.setdefault("FLAGOS_C2_ARTIFACT_DIR",
+                          str(output.resolve().parent / "raw-c2"))
     result = run_real_vllm(profile)
 
     acceptance = validate_c2_result(result)
@@ -418,7 +423,12 @@ def main() -> int:
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
     ).strip()
-    output = Path(args.out)
+    dirty = bool(subprocess.check_output(
+        ["git", "status", "--porcelain"], cwd=ROOT, text=True).strip())
+    source_paths = list(OP_DIR.rglob("*.py")) + list((ROOT / "injection").glob("*.py"))
+    source_paths += [FRAMEWORK / "_aten_harness.py", FRAMEWORK / "_aten_runner.py"]
+    source_hashes = {p.relative_to(ROOT).as_posix(): _sha256(p)
+                     for p in sorted(source_paths)}
     try:
         output_label = output.resolve().relative_to(ROOT.resolve()).as_posix()
     except ValueError:
@@ -457,6 +467,8 @@ def main() -> int:
         ),
         "profile": profile.name,
         "commit": commit,
+        "git_dirty": dirty,
+        "source_sha256": source_hashes,
         "collected_at": datetime.now(timezone.utc).isoformat(),
         "command": command,
         "default_route": "native",

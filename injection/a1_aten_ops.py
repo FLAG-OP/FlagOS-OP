@@ -20,6 +20,8 @@ from pathlib import Path
 _DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 # 可在真实 vLLM 进程内安全注册的算子（实测）。
 # 排除项与原因:
@@ -324,6 +326,7 @@ def install_sigmoid_consumer() -> bool:
     import functools
     import json as _json
     import time as _time
+    from injection.sigmoid_evidence import current_phase
 
     import torch
     from vllm.v1.sample.sampler import Sampler
@@ -334,29 +337,29 @@ def install_sigmoid_consumer() -> bool:
 
     @functools.wraps(original)
     def forward(self, logits, *args, **kwargs):
+        phase = current_phase()
         # Per-row scaling keeps values in [-1, 1], avoiding fp16 saturation
         # ties while preserving the original argmax order.
         scale = logits.detach().abs().amax(dim=-1, keepdim=True).clamp_min(1.0)
         gated = torch.sigmoid(logits / scale)
         evidence_path = os.environ.get("A1_SIGMOID_EVIDENCE_FILE")
         if evidence_path:
-            try:
-                with open(evidence_path, "a", encoding="utf-8") as handle:
-                    handle.write(_json.dumps({
-                        "type": "consume",
-                        "consumer_type": "sampler_logits",
-                        "consumer": "vllm.v1.sample.Sampler.forward",
-                        "phase": "generation",
-                        "injected": os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1",
-                        "run_id": os.environ.get("FLAGOS_C2_RUN_ID"),
-                        "pid": os.getpid(),
-                        "shape": list(logits.shape),
-                        "dtype": str(logits.dtype),
-                        "device": str(logits.device),
-                        "timestamp": round(_time.time(), 6),
-                    }) + "\n")
-            except OSError:
-                pass
+            if phase != "generation":
+                evidence_path += "." + phase + ".jsonl"
+            with open(evidence_path, "a", encoding="utf-8") as handle:
+                handle.write(_json.dumps({
+                    "type": "consume",
+                    "consumer_type": "sampler_logits",
+                    "consumer": "vllm.v1.sample.Sampler.forward",
+                    "phase": phase,
+                    "injected": os.environ.get("FLAGOS_A1_ATEN_INJECT") == "1",
+                    "run_id": os.environ.get("FLAGOS_C2_RUN_ID"),
+                    "pid": os.getpid(),
+                    "shape": list(logits.shape),
+                    "dtype": str(logits.dtype),
+                    "device": str(logits.device),
+                    "timestamp": round(_time.time(), 6),
+                }) + "\n")
         return original(self, gated, *args, **kwargs)
 
     Sampler.forward = forward

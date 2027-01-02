@@ -1,6 +1,13 @@
-# aten.sigmoid（昆仑芯 P800）
+# aten.sigmoid（昆仑芯 P800 / 平头哥 PPU）
 
 本目录交付昆仑芯 P800 FlagGems 5.0 的 `aten::sigmoid(Tensor self) -> Tensor` 推理前向，已完成 C1 小样例验证。A1 通过 `torch.library` 成对注册 `AutogradCUDA` 和 `CUDA`。默认走原生实现，显式指定 `impl="triton"` 才使用自研路径。注册后不保证训练梯度兼容性。
+
+> 2027-01-02 PPU 更新（wt-2027-01-02-fix；wt <liyanze1560495@hotmail.com>）：
+> 独立 PPU backend 固定 1024 调度，三个原先编译超时用例通过；原始三层 75/9/3、
+> 候选黄金 93/93、当前工作树真实 vLLM 显式 sampler 双跑通过，36 格性能已采集。
+> 12 个性能组合仍慢于 native，默认保持 native。代码及证据均尚未提交或推送。
+> 本轮实测 profile 为 `thead-ppu-c2`，依赖归档的个人容器 FL 兼容补丁。
+> 见 [PPU 报告](reports/ppu-20270102.md)、[平台绑定](PLATFORM.md)及 [多平台流程](MERGE.md)。
 
 > wt-2026-11-09-sigmoid-p800
 
@@ -9,7 +16,7 @@
 > 真实 vLLM 已改为显式单卡 TP=1；`USE_FLAGGEMS=0` 对照可在 26.33 秒完成
 > EngineCore 初始化，但首批生成 420 秒仍为 `0/2`，因此 C2 仍不标记为通过。
 
-## 支持范围
+## P800 历史支持范围
 
 | 维度 | 已验证范围 |
 |---|---|
@@ -28,12 +35,20 @@
 - `kernel/torch_level.py`：ATen 组合实现。
 - `kernel/triton_level.py`：可移植 Triton 入口与原生回退。
 - `kernel/backends/kunlunxin.py`：P800 `pointwise_dynamic` 与 CodeGenConfig。
+- `kernel/backends/thead_ppu.py`：PPU 固定 1024 Triton program。
 - `register.py`：A1 注册、平台校验与调用计数。
 - `test/`：kernel、op、C1 应用三层测试。
 - `goldendata/`：19 个 shape、3 个核心 dtype、93 份黄金数据。
 - `script/`：黄金、三方性能矩阵和 dispatch 测试。
 
-## 复现
+## PPU 复现
+
+选授权可用卡后设置 `CUDA_VISIBLE_DEVICES` 为物理卡列表、`SIGMOID_TEST_DEVICE=cuda:0`
+为隔离后的逻辑卡，再运行 `python3 ops/sigmoid/example.py thead-ppu-c2`。
+黄金、性能和 C2 的完整命令见 [PPU 报告](reports/ppu-20270102.md)。
+软件锁沿用 `thead-ppu-c2`，其他旧 PPU 栈未在本轮复验。
+
+## P800 历史复现
 
 复现只使用仓库已提交的 `p800-kunlunxin-gems5`。目标容器映射宿主机
 `/dev/xpu1`、`/dev/xpu2`，并设置两个可见设备变量为 `1,2`；XMLIR
@@ -64,7 +79,7 @@ python ops/sigmoid/script/c2_real_vllm.py \
   --tensor-parallel-size 1 --logical-device cuda:0 --seed 20260823 --use-flaggems 0
 ```
 
-## 当前结论
+## P800 历史结论（不代表 PPU 本轮状态）
 
 - 当前 PR：200 项 CPU 单测和证据检查通过；P800 kernel 75 例、A1 9 次命中、C1 三种 dtype、Triton 黄金 93/93 均通过。
 - 当前性能矩阵 36/36 已采集，自研/原生为 `1.198–5.736×`，12 个组合均未超过原生；A1 dispatch 增量为 `4.714 μs`（8.6%）。
@@ -72,7 +87,7 @@ python ops/sigmoid/script/c2_real_vllm.py \
 - C2 现在会记录并校验物理可见卡、逻辑设备、TP、seed 和 `USE_FLAGGEMS`，避免 baseline/injected 配置漂移。
 - 当前代码不宣称已完成 C2 验收或获得普遍加速。可复核材料见 [当前验收材料](evidence/p800-current-validation-2026-11-27/ANALYSIS.md)、[TP=2 环境故障材料](evidence/p800-runtime-failure-2026-11-27/ANALYSIS.md)、[TP=1/FlagGems 开启记录](evidence/p800-tp1-c2-timeout-2026-12-11/ANALYSIS.md) 和 [TP=1/FlagGems 关闭对照](evidence/p800-tp1-usefg0-card3-2026-12-12/ANALYSIS.md)。
 
-## 交付自查
+## P800 历史交付自查
 
 - [x] reference、三级状态、A1 注册和包化入口齐备。
 - [x] 修改后的三层、Triton 黄金和 dtype/shape/layout/special 矩阵已在 P800 复测通过。

@@ -1,0 +1,13 @@
+{
+  "label": "ppu-fix-critical",
+  "command": [
+    "python3",
+    "/workspace/ppu-fix-20270102/critical_cases.py"
+  ],
+  "timeout_s": 180,
+  "started_at": 1798861843.0397077,
+  "pid": 224,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798861849.4614854
+}

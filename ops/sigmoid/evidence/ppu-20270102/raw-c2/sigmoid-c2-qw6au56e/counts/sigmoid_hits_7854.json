@@ -1,0 +1,1 @@
+{"pid": 7854, "ppid": 1, "op": "sigmoid", "aten": "aten::sigmoid", "run_id": "injected-e577b9101e884719be7fc271b780d130", "hits": 0, "hit_times": [], "registered_at": 1798862298.252814, "dump_s": 0.0, "dumped_at": "2027-01-02T03:58:50Z"}

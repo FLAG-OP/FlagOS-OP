@@ -1,0 +1,21 @@
+{
+  "label": "ppu-fix-perf",
+  "command": [
+    "python3",
+    "/workspace/ppu-development/ops/sigmoid/script/bench_matrix.py",
+    "--profile",
+    "thead-ppu-c2",
+    "--warmup",
+    "20",
+    "--iters",
+    "100",
+    "--out",
+    "/workspace/ppu-fix-20270102/evidence/perf_matrix.json"
+  ],
+  "timeout_s": 600,
+  "started_at": 1798862403.3988898,
+  "pid": 8759,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862562.703706
+}

@@ -8,6 +8,8 @@ import torch
 
 # wt-2026-11-09-sigmoid-p800
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 CALL_COUNT = {"sigmoid": 0}
 _COUNT_BASE = os.environ.get("A1_SIGMOID_COUNT_FILE")
@@ -18,7 +20,14 @@ _ACTIVE_IMPL = "native"
 _COUNTERS = []
 _SUPPORTED_PLATFORMS = {
     "kunlunxin", "p800-kunlunxin", "p800-kunlunxin-gems5",
+    "thead", "thead-ppu", "thead-ppu-c2",
 }
+_PPU_PLATFORMS = {"thead", "thead-ppu", "thead-ppu-c2"}
+
+
+def _runtime_vendor():
+    from flag_gems.runtime import device as runtime_device
+    return getattr(runtime_device, "vendor_name", None)
 
 
 def _load_impl(name: str):
@@ -66,12 +75,12 @@ def register_a1(
 ) -> list[torch.library.Library]:
     """注册一次并保持 Library 生命周期。
 
-    ``AutogradCUDA`` 是 P800 A1 canonical key，``CUDA`` 是兼容 key；
+    ``AutogradCUDA`` 是算子 A1 canonical key，``CUDA`` 是兼容 key；
     两者成对注册，本次仅验证推理前向。默认 ``native`` 使用原生计算，
     开发验证显式传 ``impl="triton"``。注册后不保证训练梯度兼容性。
 
     ``counter`` 遵循仓库 A1 契约，在命中时增加 ``counter["n"]``；
-    ``platform`` 显式限定当前已交付的昆仑芯 P800 平台。
+    ``platform`` 支持昆仑芯 P800 和经过运行时检查的平头哥 PPU。
     """
     global _ACTIVE_IMPL, _REGISTERED_KEYS
     pairs = {
@@ -88,6 +97,8 @@ def register_a1(
             f"unknown platform={platform!r}; supported: "
             f"{sorted(_SUPPORTED_PLATFORMS)}"
         )
+    if platform in _PPU_PLATFORMS and _runtime_vendor() != "thead":
+        raise RuntimeError("sigmoid thead platform requires an active PPU runtime")
     _load_impl(impl)  # validate before mutating registration state
     keys = pairs[dispatch_key]
     if _LIBS:

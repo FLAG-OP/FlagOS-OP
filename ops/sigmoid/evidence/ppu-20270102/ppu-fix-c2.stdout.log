@@ -1,0 +1,39 @@
+WARNING 01-02 11:57:17 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:57:19 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:57:19 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:57:19 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:57:19 [vllm.py:1062] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 01-02 11:57:19 [vllm.py:1110] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+WARNING 01-02 11:57:28 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:57:29 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=3025) WARNING 01-02 11:57:30 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=3025) WARNING 01-02 11:57:30 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=3025) WARNING 01-02 11:57:30 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=3025) ERROR 01-02 11:57:34 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=3025) ERROR 01-02 11:57:34 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=3025) ERROR 01-02 11:57:34 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=3025) ERROR 01-02 11:57:42 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=3025) WARNING 01-02 11:57:47 [vllm.py:1062] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=3025) WARNING 01-02 11:57:47 [vllm.py:1110] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+WARNING 01-02 11:58:01 [utils.py:620] [shutdown] Process manager: force killing remaining processes count=1
+WARNING 01-02 11:58:12 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:58:14 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:58:14 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:58:14 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:58:14 [vllm.py:1062] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 01-02 11:58:14 [vllm.py:1110] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+WARNING 01-02 11:58:23 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+WARNING 01-02 11:58:23 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=7855) WARNING 01-02 11:58:24 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=7855) WARNING 01-02 11:58:24 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=7855) WARNING 01-02 11:58:24 [interface.py:358] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+(EngineCore pid=7855) ERROR 01-02 11:58:28 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=7855) ERROR 01-02 11:58:28 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=7855) ERROR 01-02 11:58:28 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=7855) ERROR 01-02 11:58:31 [fa_utils.py:177] Cannot use FA version 2 is not supported due to FA2 is unavailable due to: cannot import name '_vllm_fa2_C' from partially initialized module 'vllm.vllm_flash_attn' (most likely due to a circular import) (/opt/vllm/vllm/vllm_flash_attn/__init__.py)
+(EngineCore pid=7855) WARNING 01-02 11:58:35 [vllm.py:1062] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=7855) WARNING 01-02 11:58:35 [vllm.py:1110] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+WARNING 01-02 11:58:49 [utils.py:620] [shutdown] Process manager: force killing remaining processes count=1
+{"passed": true, "errors": [], "output_match": true, "expected_requests": 2, "generated_requests": 2, "generated_tokens": 32, "sigmoid_hits": 21, "generation_hits": 17, "worker_process_hit": true, "consumer_records": 17, "matched_consumer_records": 17}
+C2 PASS: /workspace/ppu-fix-20270102/evidence/c2.json
+report: /workspace/ppu-development/ops/sigmoid/reports/c2_thead-ppu-c2.md

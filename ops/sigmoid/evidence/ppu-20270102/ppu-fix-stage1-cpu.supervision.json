@@ -1,0 +1,22 @@
+{
+  "label": "ppu-fix-stage1-cpu",
+  "command": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "/workspace/ppu-development/tests/unit/test_sigmoid_ppu_routing.py",
+    "/workspace/ppu-development/tests/unit/test_sigmoid_register_contract.py",
+    "/workspace/ppu-development/tests/unit/test_sigmoid_c2_contract.py",
+    "/workspace/ppu-development/tests/unit/test_sigmoid_runtime_probe.py",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=/workspace/ppu-fix-20270102/evidence/stage1-cpu.xml"
+  ],
+  "timeout_s": 180,
+  "started_at": 1798861827.9670708,
+  "pid": 154,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798861831.0348134
+}

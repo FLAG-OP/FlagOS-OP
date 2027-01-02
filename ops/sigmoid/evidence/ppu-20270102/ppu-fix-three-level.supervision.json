@@ -1,0 +1,14 @@
+{
+  "label": "ppu-fix-three-level",
+  "command": [
+    "python3",
+    "/workspace/ppu-development/ops/sigmoid/example.py",
+    "thead-ppu-c2"
+  ],
+  "timeout_s": 300,
+  "started_at": 1798862044.6784568,
+  "pid": 545,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862077.231519
+}

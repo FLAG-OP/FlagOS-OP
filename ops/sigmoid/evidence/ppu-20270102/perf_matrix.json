@@ -1,0 +1,542 @@
+{
+  "schema": 1,
+  "operator": "aten.sigmoid",
+  "profile": "thead-ppu-c2",
+  "collected_at": "2027-01-02T04:02:42.454257+00:00",
+  "git_commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "command": "python3 ops/sigmoid/script/bench_matrix.py --profile thead-ppu-c2 --warmup 20 --iters 100 --out /workspace/ppu-fix-20270102/evidence/perf_matrix.json",
+  "device": "cuda:0",
+  "visible_devices": "0",
+  "profile_visible_devices": "0",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.11.0+v0.1.0.ppu2.1.0.oe",
+    "triton": "3.5.0+gitcc5446cf",
+    "flag_gems": "5.4.0+g0d95c2092"
+  },
+  "default_route": "native",
+  "verification_route": "triton",
+  "isolated_subprocess_per_case": true,
+  "summary": {
+    "cases": 36,
+    "triton_combinations": 12,
+    "triton_faster_than_native": 0,
+    "triton_native_ratio_min": 2.62021,
+    "triton_native_ratio_max": 4.730447
+  },
+  "records": [
+    {
+      "impl": "triton",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float16",
+      "latency_ms": 0.024253,
+      "GBps": 2.36,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float16",
+      "latency_ms": 0.065367,
+      "GBps": 0.88,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float16",
+      "latency_ms": 0.005127,
+      "GBps": 11.18,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "bfloat16",
+      "latency_ms": 0.02418,
+      "GBps": 2.37,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "bfloat16",
+      "latency_ms": 0.064424,
+      "GBps": 0.89,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "bfloat16",
+      "latency_ms": 0.005316,
+      "GBps": 10.79,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float32",
+      "latency_ms": 0.024014,
+      "GBps": 4.78,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float32",
+      "latency_ms": 0.064049,
+      "GBps": 1.79,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        1,
+        14336
+      ],
+      "numel": 14336,
+      "dtype": "float32",
+      "latency_ms": 0.005406,
+      "GBps": 21.21,
+      "warmup": 20,
+      "iters": 100,
+      "case": "tail_hidden"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float16",
+      "latency_ms": 0.02421,
+      "GBps": 10.83,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float16",
+      "latency_ms": 0.064346,
+      "GBps": 4.07,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float16",
+      "latency_ms": 0.005161,
+      "GBps": 50.79,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "bfloat16",
+      "latency_ms": 0.024544,
+      "GBps": 10.68,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "bfloat16",
+      "latency_ms": 0.066347,
+      "GBps": 3.95,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "bfloat16",
+      "latency_ms": 0.005375,
+      "GBps": 48.77,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float32",
+      "latency_ms": 0.024156,
+      "GBps": 21.7,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float32",
+      "latency_ms": 0.064065,
+      "GBps": 8.18,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        64,
+        1024
+      ],
+      "numel": 65536,
+      "dtype": "float32",
+      "latency_ms": 0.005291,
+      "GBps": 99.1,
+      "warmup": 20,
+      "iters": 100,
+      "case": "small_activation"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float16",
+      "latency_ms": 0.024011,
+      "GBps": 87.34,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float16",
+      "latency_ms": 0.064038,
+      "GBps": 32.75,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float16",
+      "latency_ms": 0.005206,
+      "GBps": 402.81,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "bfloat16",
+      "latency_ms": 0.02401,
+      "GBps": 87.35,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "bfloat16",
+      "latency_ms": 0.063712,
+      "GBps": 32.92,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "bfloat16",
+      "latency_ms": 0.005212,
+      "GBps": 402.39,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float32",
+      "latency_ms": 0.02411,
+      "GBps": 173.96,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float32",
+      "latency_ms": 0.065304,
+      "GBps": 64.23,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2,
+        64,
+        4096
+      ],
+      "numel": 524288,
+      "dtype": "float32",
+      "latency_ms": 0.005228,
+      "GBps": 802.27,
+      "warmup": 20,
+      "iters": 100,
+      "case": "transformer"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float16",
+      "latency_ms": 0.02433,
+      "GBps": 689.58,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float16",
+      "latency_ms": 0.063981,
+      "GBps": 262.22,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float16",
+      "latency_ms": 0.0088,
+      "GBps": 1906.5,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "bfloat16",
+      "latency_ms": 0.024043,
+      "GBps": 697.8,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "bfloat16",
+      "latency_ms": 0.064612,
+      "GBps": 259.66,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "bfloat16",
+      "latency_ms": 0.008942,
+      "GBps": 1876.28,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "triton",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float32",
+      "latency_ms": 0.023933,
+      "GBps": 1401.99,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "flaggems",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float32",
+      "latency_ms": 0.064448,
+      "GBps": 520.64,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    },
+    {
+      "impl": "native",
+      "shape": [
+        2048,
+        2048
+      ],
+      "numel": 4194304,
+      "dtype": "float32",
+      "latency_ms": 0.009134,
+      "GBps": 3673.72,
+      "warmup": 20,
+      "iters": 100,
+      "case": "throughput"
+    }
+  ]
+}

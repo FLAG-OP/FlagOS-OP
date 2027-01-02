@@ -1,0 +1,127 @@
+........................................................................ [ 75%]
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1053: 56 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1053: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    syms.append(ast.Str(sym))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1055: 56 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1055: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expls.append(ast.Str(expl))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:804: 475 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:804: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    keys = [ast.Str(key) for key in current.keys()]
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:914: 135 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:914: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    assertmsg = ast.Str("")
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:916: 141 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:916: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    template = ast.BinOp(assertmsg, ast.Add(), ast.Str(explanation))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:928: 141 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:928: DeprecationWarning: ast.NameConstant is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    clear = ast.Assign(variables, ast.NameConstant(None))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:940: 153 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:940: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    inlocs = ast.Compare(ast.Str(name.id), [ast.In()], [locs])
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:943: 153 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:943: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expr = ast.IfExp(test, self.display(name), ast.Str(name.id))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expl_format = self.pop_format_context(ast.Str(expl))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977: DeprecationWarning: ast.Num is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expl_template = self.helper("_format_boolop", expl_list, ast.Num(is_or))
+
+ppu-development/tests/unit/test_perf_registry_case_selection.py::test_load_cases_twice_returns_stable_21
+  /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:34: UserWarning: [device_info] Failed to get current device, fallback to device_id=0.
+    warnings.warn(
+
+ppu-development/tests/unit/test_perf_registry_case_selection.py::test_load_cases_twice_returns_stable_21
+  /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:46: UserWarning: [device_info] Failed to get device properties for device_id=0, fallback to None.
+    warnings.warn(
+
+ppu-development/tests/unit/test_perf_registry_case_selection.py::test_load_cases_twice_returns_stable_21
+  /usr/local/lib/python3.12/site-packages/flag_gems/utils/device_info.py:65: UserWarning: [device_info] Failed to get device capability for device_id=0 using torch_device_fn, fallback to (0, 0).
+    warnings.warn(
+
+ppu-development/tests/unit/test_perf_registry_case_selection.py::test_load_cases_twice_returns_stable_21
+  /usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 4: driver shutting down (Triggered internally at ../c10/cuda/CUDAFunctions.cpp:119.)
+    return torch._C._cuda_getDeviceCount() > 0
+
+ppu-development/tests/unit/test_perf_registry_case_selection.py::test_native_binding_follows_provider
+  /workspace/ppu-development/ops/spmm/example.py:90: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:49.)
+    a = dense.to_sparse_csr()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/ppu-development/ops/sigmoid/evidence/ppu-20270102/catalog-unit.xml -
+=========================== warnings summary (final) ===========================
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:670: 12 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:670: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    and isinstance(item.value, ast.Str)
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:672: 12 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:672: DeprecationWarning: Attribute s is deprecated and will be removed in Python 3.14; use value instead
+    doc = item.value.s
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:940: 761 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:940: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    inlocs = ast.Compare(ast.Str(name.id), [ast.In()], [locs])
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:943: 761 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:943: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expr = ast.IfExp(test, self.display(name), ast.Str(name.id))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1053: 288 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1053: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    syms.append(ast.Str(sym))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1055: 288 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:1055: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expls.append(ast.Str(expl))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:804: 1627 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:804: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    keys = [ast.Str(key) for key in current.keys()]
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:914: 319 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:914: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    assertmsg = ast.Str("")
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:916: 352 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:916: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    template = ast.BinOp(assertmsg, ast.Add(), ast.Str(explanation))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:928: 350 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:928: DeprecationWarning: ast.NameConstant is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    clear = ast.Assign(variables, ast.NameConstant(None))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965: 63 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:965: DeprecationWarning: ast.Str is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expl_format = self.pop_format_context(ast.Str(expl))
+
+../usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977: 30 warnings
+  /usr/local/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:977: DeprecationWarning: ast.Num is deprecated and will be removed in Python 3.14; use ast.Constant instead
+    expl_template = self.helper("_format_boolop", expl_list, ast.Num(is_or))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+95 passed, 6191 warnings in 7.01s

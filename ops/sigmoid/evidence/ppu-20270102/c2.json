@@ -1,0 +1,1080 @@
+{
+  "schema": 1,
+  "operator": "aten::sigmoid",
+  "status": "PASS",
+  "ok": true,
+  "evidence_level": "C2",
+  "consumer_type": "real-vllm-enginecore",
+  "consumer": "vllm.v1.sample.Sampler.forward logits",
+  "consumer_contract": "baseline=native sigmoid; injected=Triton sigmoid; both consume normalized logits before greedy sampling",
+  "profile": "thead-ppu-c2",
+  "commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "git_dirty": true,
+  "source_sha256": {
+    "injection/a1_aten_ops.py": "8e422037f251b9ecb887f19a17c245ca2cb105802b3678e27609d6cf048c36b4",
+    "injection/sigmoid_evidence.py": "0eb5d1255bb33986eb5fd18a7e35753553da0b62ea0bcf3c3a1e35e20131e526",
+    "injection/sitecustomize.py": "299b6d4030850079df8567709b7fc37504ddd8ce3902598cf70070f04ddca02f",
+    "ops/sigmoid/__init__.py": "839a1f53a1273c4a82b366ba95c6dc4a223692e12af9d33fba563a60d871d910",
+    "ops/sigmoid/_profile.py": "07e1e4020f944e996d7c53a62bf4b65b75acf1e2e96201b8518926cace419b82",
+    "ops/sigmoid/example.py": "deefdee3147454bd8e81158d4192725864bffc9cc37abf6bbaf6cd467a239627",
+    "ops/sigmoid/kernel/backends/__init__.py": "bef1407354e680d7b2fb538088e49a14248c8852fdbe6d30357486d4ccb56ff8",
+    "ops/sigmoid/kernel/backends/kunlunxin.py": "7541cc7bd793a1b1d68bd7a4fc7fa57d72372e0103f04a3db731d4e92b030cc7",
+    "ops/sigmoid/kernel/backends/thead_ppu.py": "91f79edd710aca48da58247acca84a7ad5cb36e397dff6cb8ebc3d668774fd7a",
+    "ops/sigmoid/kernel/torch_level.py": "97efbae2f05b144d7967053bc56ab81adf1781d66701da49be94d50e44c58abc",
+    "ops/sigmoid/kernel/triton_level.py": "31c96887023f4e73aefda6f3dd0031f07535662f6fa76957dc91a7cdc305c85c",
+    "ops/sigmoid/reference.py": "c875d23c54ef2a8b2f5cde41e67a188231d1a596d52ace82198431091704e378",
+    "ops/sigmoid/register.py": "1b0a50cd017b91405c6d93532bd9884424c931df2349b84f9a534e3f1a969b0b",
+    "ops/sigmoid/script/bench_dispatch.py": "9b798a60b2dd5ae912743949ac24b7e5f6bbaa55825253ff5e01969488a27ed4",
+    "ops/sigmoid/script/bench_matrix.py": "f23ed63e8db1675200d759b424730bb88ccecb1f8d3969364d0b45ea4a96139b",
+    "ops/sigmoid/script/bench_perf.py": "4e59f3db2596f4b0dcced47fa41b89efc14322f0b399ce42a52d94330f2d0052",
+    "ops/sigmoid/script/c2_real_vllm.py": "ca5387f3e36119cd1a19ed583df16cec3faf16fd7716a418e128f11f772a5926",
+    "ops/sigmoid/script/check_accuracy.py": "ffcd477d6128ba5192f24185f6a559badb3af013361f455c0b73e1b630042394",
+    "ops/sigmoid/script/gen_golden.py": "3db711b6a4630b4aa2a2b48a847bb36e3379967eb2d647f644303f52f7d5732c",
+    "ops/sigmoid/script/p800_runtime_probe.py": "f2acaee1a748b015a3ddb3cd5ea839ec197d547adc6db54eb57a16f10541feb5",
+    "ops/sigmoid/test/framework_level.py": "0a900692bd9072e4617da0d8adf01042aca70929fe8b4bf5d543d961e7c16ea0",
+    "ops/sigmoid/test/kernel_level.py": "2d73ca15d4f0fe08234e3c90d27abc4c1c64a3e152d66d40609f5a345165b62d",
+    "ops/sigmoid/test/op_level.py": "affd1d35bcce07a3184c8f4abd19d8752076fbc1b9ec27e8b4277369ce97561e",
+    "tests/framework_level/_aten_harness.py": "5697c68d979fbfbd23fd72645f2c116b27d86a05ceed78fa85f8fb711b2ff866",
+    "tests/framework_level/_aten_runner.py": "ea55f623191ee3034b5400a636ffdeadc98f4279c0b1142da452bbc07e45abd4"
+  },
+  "collected_at": "2027-01-02T03:58:50.761695+00:00",
+  "command": "python3 ops/sigmoid/script/c2_real_vllm.py --profile thead-ppu-c2 --model /workspace/cache/tmp/flagos_tiny_llama --visible-devices 0 --tensor-parallel-size 1 --logical-device cuda:0 --seed 20260823 --use-flaggems 0 --out /workspace/ppu-fix-20270102/evidence/c2.json --report /workspace/ppu-development/ops/sigmoid/reports/c2_thead-ppu-c2.md",
+  "default_route": "native",
+  "verification_route": "triton",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.11.0+v0.1.0.ppu2.1.0.oe",
+    "triton": "3.5.0+gitcc5446cf",
+    "flag_gems": "5.4.0+g0d95c2092",
+    "vllm": "0.24.0+empty",
+    "vllm_fl": "0.3.0rc2.post3",
+    "env_lock": "configs/env/thead-ppu-c2.lock.yaml",
+    "env_lock_sha256": "7dc92f20707e5cd767515bca7c91854918c0ee032da2be9b819208cda43967d5",
+    "device_profile": "configs/devices/thead-ppu-c2.yaml",
+    "device_profile_sha256": "4def4336f6e1d7d7cdd72ebafc4897cd230d31d24a4ea84679664ffa0a04dd4f",
+    "torch_device": "cuda:10",
+    "visible_devices": "0",
+    "profile_visible_devices": "10,14",
+    "logical_device": "cuda:0",
+    "tensor_parallel_size": 1,
+    "seed": 20260823,
+    "use_flaggems": "0",
+    "distributed_executor_backend": "mp",
+    "runtime_device_count": 1,
+    "runtime_current_device": 0,
+    "runtime_device_name": "PPU-ZW810E"
+  },
+  "result": {
+    "ok": true,
+    "c2_ok": true,
+    "evidence": {
+      "baseline_ran": true,
+      "injected_ran": true,
+      "tokens_nonempty": true,
+      "generate_window_valid": true,
+      "runner_pid": 7475,
+      "worker_pids": [
+        7855
+      ],
+      "worker_identity_complete": true,
+      "baseline_counts_empty": true,
+      "baseline_count_files": [
+        "sigmoid_consumer.jsonl",
+        "sigmoid_consumer.jsonl.phase.json",
+        "sigmoid_consumer.jsonl.warmup.jsonl"
+      ],
+      "injected_count_files": [
+        "sigmoid.7855",
+        "sigmoid_consumer.jsonl",
+        "sigmoid_consumer.jsonl.phase.json",
+        "sigmoid_consumer.jsonl.warmup.jsonl",
+        "sigmoid_hits_7475.json",
+        "sigmoid_hits_7855.json"
+      ],
+      "probe_baseline_present": false,
+      "probe_injected_present": false,
+      "a1_ops_requested": "sigmoid",
+      "registered_ops": [
+        "sigmoid"
+      ],
+      "complete": true
+    },
+    "baseline_counts": {},
+    "baseline_zero_injection": true,
+    "injected_counts": {
+      "sigmoid": 21
+    },
+    "engine": "vllm",
+    "artifact_dir": "/workspace/ppu-fix-20270102/evidence/raw-c2/sigmoid-c2-qw6au56e",
+    "profile": "thead-ppu-c2",
+    "model": "/workspace/cache/tmp/flagos_tiny_llama",
+    "output_match": true,
+    "baseline_output_token_ids": [
+      [
+        3,
+        7,
+        21,
+        1,
+        18,
+        10,
+        23,
+        7,
+        21,
+        1,
+        18,
+        14,
+        1,
+        18,
+        14,
+        1
+      ],
+      [
+        4,
+        7,
+        21,
+        7,
+        21,
+        7,
+        21,
+        7,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        11,
+        21
+      ]
+    ],
+    "injected_output_token_ids": [
+      [
+        3,
+        7,
+        21,
+        1,
+        18,
+        10,
+        23,
+        7,
+        21,
+        1,
+        18,
+        14,
+        1,
+        18,
+        14,
+        1
+      ],
+      [
+        4,
+        7,
+        21,
+        7,
+        21,
+        7,
+        21,
+        7,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        11,
+        21
+      ]
+    ],
+    "counts": {
+      "sigmoid": 21
+    },
+    "count_processes": [
+      {
+        "op": "sigmoid",
+        "pid": 7855,
+        "hits": 21,
+        "file": "sigmoid.7855"
+      }
+    ],
+    "total_calls": 21,
+    "runner_pids": {
+      "baseline": 2164,
+      "injected": 7475
+    },
+    "runs": {
+      "baseline": {
+        "runner_pid": 2164,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "injection_enabled": false,
+        "expected_request_count": 2,
+        "generated_request_count": 2,
+        "generated_token_count": 32,
+        "generation_started_at": 1798862267.197367,
+        "generation_finished_at": 1798862276.872619,
+        "generate_window": [
+          1798862267.197367,
+          1798862276.872619
+        ],
+        "tensor_parallel_size": 1,
+        "seed": 20260823,
+        "use_flaggems": "0",
+        "logical_device": "cuda:0",
+        "visible_devices": "0",
+        "runtime_device_count": 1,
+        "runtime_current_device": 0,
+        "runtime_device_name": "PPU-ZW810E",
+        "output_token_ids": [
+          [
+            3,
+            7,
+            21,
+            1,
+            18,
+            10,
+            23,
+            7,
+            21,
+            1,
+            18,
+            14,
+            1,
+            18,
+            14,
+            1
+          ],
+          [
+            4,
+            7,
+            21,
+            7,
+            21,
+            7,
+            21,
+            7,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            11,
+            21
+          ]
+        ],
+        "latency_s": 9.6752
+      },
+      "injected": {
+        "runner_pid": 7475,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "injection_enabled": true,
+        "expected_request_count": 2,
+        "generated_request_count": 2,
+        "generated_token_count": 32,
+        "generation_started_at": 1798862315.202973,
+        "generation_finished_at": 1798862324.351106,
+        "generate_window": [
+          1798862315.202973,
+          1798862324.351106
+        ],
+        "tensor_parallel_size": 1,
+        "seed": 20260823,
+        "use_flaggems": "0",
+        "logical_device": "cuda:0",
+        "visible_devices": "0",
+        "runtime_device_count": 1,
+        "runtime_current_device": 0,
+        "runtime_device_name": "PPU-ZW810E",
+        "output_token_ids": [
+          [
+            3,
+            7,
+            21,
+            1,
+            18,
+            10,
+            23,
+            7,
+            21,
+            1,
+            18,
+            14,
+            1,
+            18,
+            14,
+            1
+          ],
+          [
+            4,
+            7,
+            21,
+            7,
+            21,
+            7,
+            21,
+            7,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            11,
+            21
+          ]
+        ],
+        "latency_s": 9.1481
+      }
+    },
+    "sigmoid_consumer": [
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          1,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.27271
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.278257
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.282022
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.285547
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.289203
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.292635
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.296107
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.299544
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.302958
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.306375
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.309789
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.313222
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.316778
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.320206
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.323646
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.327073
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": true,
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "pid": 7855,
+        "shape": [
+          1,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862324.350008
+      }
+    ],
+    "sigmoid_consumer_errors": [],
+    "sigmoid_counter_records": [
+      {
+        "pid": 7475,
+        "ppid": 2095,
+        "op": "sigmoid",
+        "aten": "aten::sigmoid",
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "hits": 0,
+        "hit_times": [],
+        "registered_at": 1798862287.36557,
+        "dump_s": 0.0,
+        "dumped_at": "2027-01-02T03:58:49Z",
+        "file": "sigmoid_hits_7475.json"
+      },
+      {
+        "pid": 7855,
+        "ppid": 7475,
+        "op": "sigmoid",
+        "aten": "aten::sigmoid",
+        "run_id": "injected-e577b9101e884719be7fc271b780d130",
+        "hits": 21,
+        "hit_times": [
+          1798862309.719172,
+          1798862310.605029,
+          1798862311.959819,
+          1798862311.960779,
+          1798862324.27112,
+          1798862324.277992,
+          1798862324.281788,
+          1798862324.285318,
+          1798862324.288965,
+          1798862324.292406,
+          1798862324.29588,
+          1798862324.299315,
+          1798862324.302733,
+          1798862324.306138,
+          1798862324.309561,
+          1798862324.312988,
+          1798862324.316547,
+          1798862324.319974,
+          1798862324.323421,
+          1798862324.326849,
+          1798862324.349781
+        ],
+        "registered_at": 1798862298.255763,
+        "dump_s": 0.000591,
+        "dumped_at": "2027-01-02T03:58:45Z",
+        "file": "sigmoid_hits_7855.json"
+      }
+    ],
+    "sigmoid_counter_errors": [],
+    "baseline_counter_records": [],
+    "baseline_counter_errors": [],
+    "baseline_consumer_records": [
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          1,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.791885
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.801084
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.805103
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.808547
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.811911
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.815176
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.818458
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.821784
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.82505
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.828373
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.831663
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.83498
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.838472
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.841801
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.845119
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          2,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.84838
+      },
+      {
+        "type": "consume",
+        "consumer_type": "sampler_logits",
+        "consumer": "vllm.v1.sample.Sampler.forward",
+        "phase": "generation",
+        "injected": false,
+        "run_id": "baseline-df7e719e636a4f4aab504cc7515cf1a1",
+        "pid": 3025,
+        "shape": [
+          1,
+          24
+        ],
+        "dtype": "torch.bfloat16",
+        "device": "cuda:0",
+        "timestamp": 1798862276.871222
+      }
+    ],
+    "baseline_consumer_errors": [],
+    "probe": null,
+    "tokens": {
+      "baseline": [
+        [
+          3,
+          7,
+          21,
+          1,
+          18,
+          10,
+          23,
+          7,
+          21,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14,
+          1
+        ],
+        [
+          4,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          11,
+          21
+        ]
+      ],
+      "injected": [
+        [
+          3,
+          7,
+          21,
+          1,
+          18,
+          10,
+          23,
+          7,
+          21,
+          1,
+          18,
+          14,
+          1,
+          18,
+          14,
+          1
+        ],
+        [
+          4,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          7,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          11,
+          21
+        ]
+      ]
+    },
+    "generate_window": [
+      1798862315.202973,
+      1798862324.351106
+    ],
+    "runner_pid": 7475,
+    "hit_records": [
+      {
+        "op": "sigmoid",
+        "pid": 7475,
+        "ppid": 2095,
+        "hits": 0,
+        "hit_times": []
+      },
+      {
+        "op": "sigmoid",
+        "pid": 7855,
+        "ppid": 7475,
+        "hits": 21,
+        "hit_times": [
+          1798862309.719172,
+          1798862310.605029,
+          1798862311.959819,
+          1798862311.960779,
+          1798862324.27112,
+          1798862324.277992,
+          1798862324.281788,
+          1798862324.285318,
+          1798862324.288965,
+          1798862324.292406,
+          1798862324.29588,
+          1798862324.299315,
+          1798862324.302733,
+          1798862324.306138,
+          1798862324.309561,
+          1798862324.312988,
+          1798862324.316547,
+          1798862324.319974,
+          1798862324.323421,
+          1798862324.326849,
+          1798862324.349781
+        ]
+      }
+    ],
+    "runtime_config": {
+      "visible_devices": "0",
+      "tensor_parallel_size": 1,
+      "logical_device": "cuda:0",
+      "seed": 20260823,
+      "use_flaggems": "0",
+      "distributed_executor_backend": "mp"
+    },
+    "sdpa": {},
+    "latency_s": {
+      "base": 9.6752,
+      "inj": 9.1481
+    }
+  },
+  "acceptance": {
+    "passed": true,
+    "errors": [],
+    "output_match": true,
+    "expected_requests": 2,
+    "generated_requests": 2,
+    "generated_tokens": 32,
+    "sigmoid_hits": 21,
+    "generation_hits": 17,
+    "worker_process_hit": true,
+    "consumer_records": 17,
+    "matched_consumer_records": 17
+  }
+}

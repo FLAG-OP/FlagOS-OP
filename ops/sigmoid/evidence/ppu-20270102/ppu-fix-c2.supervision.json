@@ -1,0 +1,29 @@
+{
+  "label": "ppu-fix-c2",
+  "command": [
+    "python3",
+    "/workspace/ppu-development/ops/sigmoid/script/c2_real_vllm.py",
+    "--profile",
+    "thead-ppu-c2",
+    "--model",
+    "/workspace/cache/tmp/flagos_tiny_llama",
+    "--visible-devices",
+    "0",
+    "--tensor-parallel-size",
+    "1",
+    "--logical-device",
+    "cuda:0",
+    "--seed",
+    "20260823",
+    "--out",
+    "/workspace/ppu-fix-20270102/evidence/c2.json",
+    "--report",
+    "/workspace/ppu-development/ops/sigmoid/reports/c2_thead-ppu-c2.md"
+  ],
+  "timeout_s": 600,
+  "started_at": 1798862225.989946,
+  "pid": 2095,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862331.0269754
+}

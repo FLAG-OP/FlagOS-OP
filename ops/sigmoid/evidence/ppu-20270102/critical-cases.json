@@ -1,0 +1,56 @@
+{
+  "base_commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "branch": "feat/sigmoid-ppu-scheduling",
+  "uncommitted": true,
+  "started_at": 1798861843.0927346,
+  "cases": [
+    {
+      "shape": [
+        65535
+      ],
+      "dtype": "float32",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 1.3078598959837109,
+      "backend_calls": 1,
+      "max_abs": 1.1920928955078125e-07
+    },
+    {
+      "shape": [
+        65536
+      ],
+      "dtype": "float16",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 0.22287514596246183,
+      "backend_calls": 1,
+      "max_abs": 0.000244140625
+    },
+    {
+      "shape": [
+        65535
+      ],
+      "dtype": "bfloat16",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 0.2261788840405643,
+      "backend_calls": 1,
+      "max_abs": 0.0
+    }
+  ],
+  "status": "PASS",
+  "cache_dir": "/workspace/ppu-fix-20270102/cache/critical",
+  "backend_source_sha256": "91f79edd710aca48da58247acca84a7ad5cb36e397dff6cb8ebc3d668774fd7a",
+  "compiled_binaries": [
+    "/workspace/ppu-fix-20270102/cache/critical/WTK25ETE7WOSAEWNZPYR4CWIHGYFTGPPA3JZSUVCA35U6YBWT6CQ/_sigmoid_ppu_kernel.hgbin",
+    "/workspace/ppu-fix-20270102/cache/critical/U2AUP4QDQQ3MLLPKXM7G3CQKROSSDR5ELTVHTGLKYI7CMWATLOKQ/_sigmoid_ppu_kernel.hgbin",
+    "/workspace/ppu-fix-20270102/cache/critical/4W5PBWXRJVWGBMHKFEX3HGMCY6A3W2KWKNOYYFC64L4XLMXZLM4Q/_sigmoid_ppu_kernel.hgbin"
+  ],
+  "finished_at": 1798861848.8875856
+}

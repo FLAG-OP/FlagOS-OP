@@ -1,5 +1,11 @@
 # aten.sigmoid 测试报告
 
+> 2027-01-02 PPU 当前工作树：原始三层 75/9/3、黄金 93/93、显式真实 vLLM C2
+> 通过；全部 CPU 单测 564 passed / 8 skipped。36 格性能均有记录，无额外候选格跳过。
+> 8 个 CPU 跳过项依赖其他 P800 设备能力，本轮没有 P800 真机复测。
+> 见 [PPU 分平台报告](ppu-20270102.md)与 [原始汇总](../evidence/ppu-20270102/summary.json)。
+> 以下 P800 表格保留历史状态。wt-2027-01-02-fix；wt <liyanze1560495@hotmail.com>。
+
 > wt-2026-11-09-sigmoid-p800
 
 | 项 | 值 |

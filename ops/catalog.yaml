@@ -117,11 +117,13 @@ operators:
     group: pointwise-activation
     purpose: 标准 aten sigmoid 推理前向，覆盖 LLM 激活形状和安全 dtype 回退。
     route: A1 · native 默认 / Triton 验证
-    key_result: 2026-11-27 当前 P800 kernel 75 例、硬件黄金 93/93、C1 三种 dtype 通过；36 项性能中自研 0/12 快于原生，默认保持原生路由。
-    evidence: C1
-    evidence_basis: P800 FlagGems 5.0 已验证推理前向的三层测试、Triton 黄金与性能矩阵。2026-12-12 单卡 vLLM 基线初始化完成，生成超时，未运行注入组。C2 单独跟踪。
+    key_result: P800 保留历史 C1；PPU 固定 1024 调度解决三个大块编译超时，三层 75/9/3、黄金 93/93、显式 sampler 真实 vLLM 双跑通过；两平台均未宣称普遍加速，默认 native。
+    evidence: C2
+    evidence_basis: P800 C1 历史证据不变。2027-01-02 thead-ppu-c2 在归档 FL 兼容补丁环境完成当前未提交工作树的三层、黄金、36 格性能与显式 sampler C2；不代表模型天然消费独立 sigmoid，也不覆盖 backward。
     evidence_paths:
       - ops/sigmoid/reports/test-report.md
+      - ops/sigmoid/evidence/ppu-20270102/c2.json
+      - ops/sigmoid/reports/ppu-20270102.md
     platforms:
       kunlunxin:
         profiles: [p800-kunlunxin-gems5]
@@ -130,6 +132,16 @@ operators:
           - profile: p800-kunlunxin-gems5
             level: C1
             basis: 2026-11-27 kernel 75 例、A1 9 次命中、Transformer 门控样例三种 dtype 与 Triton 黄金 93/93 通过。单卡 C2 未注入基线生成超时。
+      thead:
+        profiles: [thead-ppu-c2]
+        implementation: PPU 固定 1024 元素 Triton program；fp32 中间计算；A1 双键推理注册
+        evidence:
+          - profile: thead-ppu-c2
+            level: C2
+            basis: 2027-01-02 三层 75/9/3、候选黄金 93/93；真实 EngineCore 显式 sampler 双跑各 32 token 一致，生成命中 17。依赖已归档 FL 兼容补丁，未验证训练或生产模型自然消费。
+            report: ops/sigmoid/evidence/ppu-20270102/c2.json
+            consumer: real-vllm-enginecore
+            status: complete-pending-review
 
   - name: efficient_attention
     directory: efficient_attention
