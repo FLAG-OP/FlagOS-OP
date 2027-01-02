@@ -1,0 +1,48 @@
+(EngineCore pid=3025) [2027-01-02 11:57:32] [INFO] [vllm_fl.dispatch.policy] Using custom config from '/opt/vllm-plugin-FL/vllm_fl/dispatch/config/thead.yaml'
+(EngineCore pid=3025) [2027-01-02 11:57:32] [INFO] [vllm_fl.dispatch] Registering vendor backends for current platform: thead
+(EngineCore pid=3025) [2027-01-02 11:57:32] [INFO] [vllm_fl.dispatch.manager] OpManager initialized: 7 ops with 8 implementations
+(EngineCore pid=3025) [2027-01-02 11:57:32] [INFO] [vllm_fl.dispatch.manager] Op 'attention_backend' using 'vendor.thead' (kind=vendor, vendor=thead)
+(EngineCore pid=3025) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=3025) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 452.85it/s]
+(EngineCore pid=3025) 
+(EngineCore pid=3025) [2027-01-02 11:57:34] [INFO] [vllm_fl.dispatch.manager] Op 'rms_norm' using 'reference.torch' (kind=reference, vendor=None)
+(EngineCore pid=3025) [2027-01-02 11:57:35] [INFO] [vllm_fl.dispatch.manager] Op 'rotary_embedding' using 'reference.torch' (kind=reference, vendor=None)
+(EngineCore pid=3025) [2027-01-02 11:57:35] [INFO] [vllm_fl.dispatch.manager] Op 'silu_and_mul' using 'reference.torch' (kind=reference, vendor=None)
+Rendering prompts:   0%|          | 0/2 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 2/2 [00:00<00:00, 104.49it/s]
+Processed prompts:   0%|          | 0/2 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:  50%|█████     | 1/2 [00:09<00:09,  9.65s/it, est. speed input: 0.52 toks/s, output: 1.66 toks/s]Processed prompts: 100%|██████████| 2/2 [00:09<00:00,  9.65s/it, est. speed input: 0.73 toks/s, output: 3.31 toks/s]Processed prompts: 100%|██████████| 2/2 [00:09<00:00,  4.83s/it, est. speed input: 0.73 toks/s, output: 3.31 toks/s]
+/usr/local/lib/python3.12/site-packages/torch/library.py:363: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::sigmoid(Tensor self) -> Tensor
+    registered at aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at ../aten/src/ATen/LegacyBatchingRegistrations.cpp:1076
+       new kernel: registered at /workspace/ppu-development/ops/sigmoid/register.py:119 (Triggered internally at ../aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+/usr/local/lib/python3.12/site-packages/torch/library.py:363: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::sigmoid(Tensor self) -> Tensor
+    registered at aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at ../aten/src/ATen/LegacyBatchingRegistrations.cpp:1076
+       new kernel: registered at /workspace/ppu-development/ops/sigmoid/register.py:119 (Triggered internally at ../aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+/usr/local/lib/python3.12/site-packages/torch/library.py:363: UserWarning: Warning only once for all operators,  other operators may also be overridden.
+  Overriding a previously registered kernel for the same operator and the same dispatch key
+  operator: aten::sigmoid(Tensor self) -> Tensor
+    registered at aten/src/ATen/RegisterSchema.cpp:6
+  dispatch key: CUDA
+  previous kernel: registered at ../aten/src/ATen/LegacyBatchingRegistrations.cpp:1076
+       new kernel: registered at /workspace/ppu-development/ops/sigmoid/register.py:119 (Triggered internally at ../aten/src/ATen/core/dispatch/OperatorEntry.cpp:208.)
+  self.m.impl(
+(EngineCore pid=7855) [2027-01-02 11:58:26] [INFO] [vllm_fl.dispatch.policy] Using custom config from '/opt/vllm-plugin-FL/vllm_fl/dispatch/config/thead.yaml'
+(EngineCore pid=7855) [2027-01-02 11:58:26] [INFO] [vllm_fl.dispatch] Registering vendor backends for current platform: thead
+(EngineCore pid=7855) [2027-01-02 11:58:26] [INFO] [vllm_fl.dispatch.manager] OpManager initialized: 7 ops with 8 implementations
+(EngineCore pid=7855) [2027-01-02 11:58:26] [INFO] [vllm_fl.dispatch.manager] Op 'attention_backend' using 'vendor.thead' (kind=vendor, vendor=thead)
+(EngineCore pid=7855) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=7855) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 546.63it/s]
+(EngineCore pid=7855) 
+(EngineCore pid=7855) [2027-01-02 11:58:28] [INFO] [vllm_fl.dispatch.manager] Op 'rms_norm' using 'reference.torch' (kind=reference, vendor=None)
+(EngineCore pid=7855) [2027-01-02 11:58:29] [INFO] [vllm_fl.dispatch.manager] Op 'rotary_embedding' using 'reference.torch' (kind=reference, vendor=None)
+(EngineCore pid=7855) [2027-01-02 11:58:29] [INFO] [vllm_fl.dispatch.manager] Op 'silu_and_mul' using 'reference.torch' (kind=reference, vendor=None)
+Rendering prompts:   0%|          | 0/2 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 2/2 [00:00<00:00, 106.59it/s]
+Processed prompts:   0%|          | 0/2 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:  50%|█████     | 1/2 [00:09<00:09,  9.13s/it, est. speed input: 0.55 toks/s, output: 1.75 toks/s]Processed prompts: 100%|██████████| 2/2 [00:09<00:00,  9.13s/it, est. speed input: 0.77 toks/s, output: 3.51 toks/s]Processed prompts: 100%|██████████| 2/2 [00:09<00:00,  4.56s/it, est. speed input: 0.77 toks/s, output: 3.51 toks/s]

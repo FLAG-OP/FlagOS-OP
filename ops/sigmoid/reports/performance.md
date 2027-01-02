@@ -1,5 +1,13 @@
 # aten.sigmoid 性能报告
 
+> PPU 新结果（2027-01-02，wt-2027-01-02-fix；wt <liyanze1560495@hotmail.com>）：
+> 四种 shape × 三种 dtype × 三种实现共 36 格全部采集，20 次预热、100 次迭代。
+> Triton/native 函数级时长比 2.620～4.730，0/12 快于原生；本轮解决编译阻塞，
+> 默认仍为 native。中央入口有真实记录但判为 NEW，不冒充回归基线通过。
+> [矩阵原始 JSON](../evidence/ppu-20270102/perf_matrix.json) /
+> [PPU 报告](ppu-20270102.md) / [中央 NEW 报告](central_perf_thead-ppu-c2.md)。
+> 以下保留原 P800 性能测量。
+
 > wt-2026-11-09-sigmoid-p800
 
 ## 1. 测试口径

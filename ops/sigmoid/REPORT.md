@@ -2,6 +2,25 @@
 
 > wt-2026-11-09-sigmoid-p800
 
+## PPU 新增验证（2027-01-02，未提交工作树）
+
+<!-- wt-2027-01-02-fix; wt <liyanze1560495@hotmail.com> -->
+
+| 层级 | `thead-ppu-c2` 结果 | 证据 |
+|---|---|---|
+| 三个故障用例 | PASS：全新缓存首次调用+同步 1.308 / 0.223 / 0.226 秒 | [记录](evidence/ppu-20270102/critical-cases.json) |
+| kernel / op / C1 | PASS：75 例及哨兵 / 9 次拦截 / 三种 dtype 双跑 | [汇总](evidence/ppu-20270102/summary.json) |
+| 黄金 | PASS：93/93 | [日志](evidence/ppu-20270102/ppu-fix-golden.stdout.log) |
+| C2 vLLM thead-ppu-c2 | PASS：显式 sampler 双跑各 32 token 一致，生成阶段命中 17 | [JSON](evidence/ppu-20270102/c2.json) |
+| 性能 | 36/36 已采集，Triton/native=2.620～4.730，0/12 快于 native | [矩阵](evidence/ppu-20270102/perf_matrix.json) |
+| 中央性能 | 1 NEW、0 FAIL，未建立回归基线 | [报告](reports/central_perf_thead-ppu-c2.md) |
+
+新增 PPU 专用 1024 调度，P800 原 backend/通用入口/reference 未变。默认 native，
+不宣称普遍加速。C2 依赖个人容器的 FL 兼容补丁，消费路径非模型天然独立 Sigmoid，
+不覆盖训练或 backward。本轮没有 P800 真机回归。详见 [PPU 报告](reports/ppu-20270102.md)。
+
+以下为原 P800 验收与历史故障记录，保留其原有平台归属和结论。
+
 | 项 | 值 |
 |---|---|
 | 算子 | `aten::sigmoid(Tensor self) -> Tensor` |

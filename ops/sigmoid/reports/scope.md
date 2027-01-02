@@ -17,7 +17,7 @@
 
 | dtype/layout | 路径 | 证据 |
 |---|---|---|
-| fp16、bf16、fp32 strided | P800 自研 pointwise | 全正确性和性能矩阵 |
+| fp16、bf16、fp32 strided | P800 pointwise / PPU 固定 1024 调度 | 各平台分别验证，不相互背书 |
 | int32、int64、bool | ATen redispatch | float32 输出与原生一致 |
 | fp64、complex、非 strided | ATen redispatch | 不声明自研优化 |
 | sparse、quantized | 范围外 | 未纳入当前 LLM 推理范围 |
@@ -50,9 +50,17 @@
 | 平台 | 状态 |
 |---|---|
 | 昆仑芯 P800 | 5.0 栈 kernel、op、C1、Triton 黄金和性能已复测。单卡 TP=1 已绕过旧 NCCL 初始化故障，未注入基线生成超时，C2 未通过 |
-| 华为昇腾、寒武纪、平头哥、燧原、壁仞 | 未验证，不能由 P800 结果外推 |
+| 平头哥 PPU `thead-ppu-c2` | 2027-01-02 三层 75/9/3、候选黄金 93/93、显式 sampler C2、36 格性能完成；兼容补丁环境，不覆盖旧 PPU 开发栈 |
+| 华为昇腾、寒武纪、燧原、壁仞 | 未验证，不能由 P800/PPU 结果外推 |
 
 通用 Triton fallback 只表示代码结构可移植；平台必须完成真实硬件测试、环境锁、三层验证和性能报告后才能登记支持。
+
+PPU 本轮的 dtype/布局/shape 范围与原始测试矩阵一致，整型回退实测仅 int32/int64/bool。
+fp64、complex、sparse、quantized 不因存在回退代码而自动获得已验证声明。
+PPU 默认 native；候选性能仍慢于原生，不适合作为无条件全局加速替换。
+训练、backward、原地/out 接口及生产模型自然独立 Sigmoid 消费不在范围内。
+见 [PPU 分平台说明](ppu-20270102.md)。
+wt-2027-01-02-fix；wt <liyanze1560495@hotmail.com>。
 
 ## 6. 验收入口
 

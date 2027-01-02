@@ -1,0 +1,53 @@
+[01/36] tail_hidden float16 triton
+[02/36] tail_hidden float16 flaggems
+[03/36] tail_hidden float16 native
+[04/36] tail_hidden bfloat16 triton
+[05/36] tail_hidden bfloat16 flaggems
+[06/36] tail_hidden bfloat16 native
+[07/36] tail_hidden float32 triton
+[08/36] tail_hidden float32 flaggems
+[09/36] tail_hidden float32 native
+[10/36] small_activation float16 triton
+[11/36] small_activation float16 flaggems
+[12/36] small_activation float16 native
+[13/36] small_activation bfloat16 triton
+[14/36] small_activation bfloat16 flaggems
+[15/36] small_activation bfloat16 native
+[16/36] small_activation float32 triton
+[17/36] small_activation float32 flaggems
+[18/36] small_activation float32 native
+[19/36] transformer float16 triton
+[20/36] transformer float16 flaggems
+[21/36] transformer float16 native
+[22/36] transformer bfloat16 triton
+[23/36] transformer bfloat16 flaggems
+[24/36] transformer bfloat16 native
+[25/36] transformer float32 triton
+[26/36] transformer float32 flaggems
+[27/36] transformer float32 native
+[28/36] throughput float16 triton
+[29/36] throughput float16 flaggems
+[30/36] throughput float16 native
+[31/36] throughput bfloat16 triton
+[32/36] throughput bfloat16 flaggems
+[33/36] throughput bfloat16 native
+[34/36] throughput float32 triton
+[35/36] throughput float32 flaggems
+[36/36] throughput float32 native
+
+| case | shape | dtype | Triton ms | FlagGems ms | 原生 ms | Triton/原生 |
+|---|---|---:|---:|---:|---:|---:|
+| tail_hidden | 1×14336 | float16 | 0.024253 | 0.065367 | 0.005127 | 4.730× |
+| tail_hidden | 1×14336 | bfloat16 | 0.024180 | 0.064424 | 0.005316 | 4.549× |
+| tail_hidden | 1×14336 | float32 | 0.024014 | 0.064049 | 0.005406 | 4.442× |
+| small_activation | 64×1024 | float16 | 0.024210 | 0.064346 | 0.005161 | 4.691× |
+| small_activation | 64×1024 | bfloat16 | 0.024544 | 0.066347 | 0.005375 | 4.566× |
+| small_activation | 64×1024 | float32 | 0.024156 | 0.064065 | 0.005291 | 4.565× |
+| transformer | 2×64×4096 | float16 | 0.024011 | 0.064038 | 0.005206 | 4.612× |
+| transformer | 2×64×4096 | bfloat16 | 0.024010 | 0.063712 | 0.005212 | 4.607× |
+| transformer | 2×64×4096 | float32 | 0.024110 | 0.065304 | 0.005228 | 4.612× |
+| throughput | 2048×2048 | float16 | 0.024330 | 0.063981 | 0.008800 | 2.765× |
+| throughput | 2048×2048 | bfloat16 | 0.024043 | 0.064612 | 0.008942 | 2.689× |
+| throughput | 2048×2048 | float32 | 0.023933 | 0.064448 | 0.009134 | 2.620× |
+
+JSON: /workspace/ppu-fix-20270102/evidence/perf_matrix.json

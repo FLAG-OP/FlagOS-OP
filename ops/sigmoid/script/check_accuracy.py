@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
 # wt-2026-11-09-sigmoid-p800
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 
 def _load(path: str, entry: str):
@@ -30,7 +32,7 @@ def _load(path: str, entry: str):
 def _resolve_device(name: str) -> str:
     if name == "cpu" or name.startswith(("cuda", "xpu", "npu", "mlu")):
         return name
-    from common.device import load_profile
+    from ops.sigmoid._profile import load_profile
     return load_profile(name).torch_device
 
 

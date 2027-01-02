@@ -1,0 +1,19 @@
+{
+  "label": "ppu-fix-unit",
+  "command": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "/workspace/ppu-development/tests/unit",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=/workspace/ppu-fix-20270102/evidence/unit.xml"
+  ],
+  "timeout_s": 300,
+  "started_at": 1798862222.7118735,
+  "pid": 1930,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862287.454769
+}

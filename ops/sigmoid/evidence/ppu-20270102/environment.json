@@ -1,0 +1,20 @@
+{
+  "python": "3.12.3",
+  "system": "Linux-5.10.134-17.2.al8.x86_64-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.11.0+v0.1.0.ppu2.1.0.oe",
+    "triton": "3.5.0+gitcc5446cf",
+    "flagtree": "0.7.0+ppu.gitf51dde96",
+    "flag-gems": "5.4.0+g0d95c2092",
+    "vllm": "0.24.0+empty",
+    "vllm-plugin-FL": "0.3.0rc2.post3",
+    "transformers": "5.19.0"
+  },
+  "device_profile": "thead-ppu-c2",
+  "physical_visible": "0",
+  "logical_device": "cuda:0",
+  "compiler_version": "LLVM (http://llvm.org/):\n  LLVM version 13.0.1\n  ppu version: 2.1.0-a5f865-\n  Optimized build.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: icelake-client\n",
+  "compatibility_patch_required": true,
+  "compat_patch_sha256": "6e5ed6e9d1f69e7f95fe5f82536e207d75c6cd9ec3d9d7c8d9d03bcaf755f84e",
+  "patched_attention_sha256": "be2e54e4ca4838ee32f0ae390259236cfae8d9fada3cbda2186e7a9af850625d"
+}

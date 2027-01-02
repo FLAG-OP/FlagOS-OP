@@ -1,0 +1,19 @@
+{
+  "label": "ppu-fix-golden",
+  "command": [
+    "python3",
+    "/workspace/ppu-development/ops/sigmoid/script/check_accuracy.py",
+    "--impl",
+    "triton",
+    "--device",
+    "cuda:0",
+    "--golden",
+    "/workspace/golden"
+  ],
+  "timeout_s": 180,
+  "started_at": 1798862187.3144605,
+  "pid": 1761,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862192.7851682
+}

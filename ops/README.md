@@ -38,7 +38,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 | 华为昇腾（`ascend`） | 部分交付 | 16 | `ascend910` · `ascend910-c2-vllm` |
 | 寒武纪（`cambricon`） | 部分交付 | 17 | `cambricon` · `mlu590` |
 | 昆仑芯（`kunlunxin`） | 部分交付 | 25 | `p800-kunlunxin` · `p800-kunlunxin-gems5` |
-| 平头哥（`thead`） | 部分交付 | 11 | `thead-ppu` · `thead-ppu-c2` |
+| 平头哥（`thead`） | 部分交付 | 12 | `thead-ppu` · `thead-ppu-c2` |
 | 燧原 GCU（`enflame`） | 规划中 | 0 | 计划覆盖：GCU300 / GCU400 / GCU410 |
 | 壁仞（`biren`） | 部分交付 | 1 | `biren` |
 
@@ -65,7 +65,7 @@ grep -rl my_op . | xargs sed -i 's/my_op/<你的算子名>/g'
 
 | 算子 | 作用 | 交付路线 | 证据 | 关键结论 |
 |---|---|---|---|---|
-| [sigmoid](sigmoid/) | 标准 aten sigmoid 推理前向，覆盖 LLM 激活形状和安全 dtype 回退。 | A1 · native 默认 / Triton 验证 | C1（p800-kunlunxin-gems5） | 2026-11-27 当前 P800 kernel 75 例、硬件黄金 93/93、C1 三种 dtype 通过；36 项性能中自研 0/12 快于原生，默认保持原生路由。 |
+| [sigmoid](sigmoid/) | 标准 aten sigmoid 推理前向，覆盖 LLM 激活形状和安全 dtype 回退。 | A1 · native 默认 / Triton 验证 | C2（thead-ppu-c2） / C1（p800-kunlunxin-gems5） | P800 保留历史 C1；PPU 固定 1024 调度解决三个大块编译超时，三层 75/9/3、黄金 93/93、显式 sampler 真实 vLLM 双跑通过；两平台均未宣称普遍加速，默认 native。 |
 
 ### 布局、复制与类型转换
 

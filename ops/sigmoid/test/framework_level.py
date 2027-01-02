@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 
 # wt-2026-11-09-sigmoid-p800
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 
 def _app_forward(device: str, dtype_name: str):
@@ -101,6 +103,6 @@ if __name__ == "__main__":
                sys.argv[sys.argv.index("--platform") + 1],
                sys.argv[sys.argv.index("--dtype") + 1])
     else:
-        from common.device import load_profile
+        from ops.sigmoid._profile import load_profile
         print(run(load_profile(sys.argv[1] if len(sys.argv) > 1
                                else "p800-kunlunxin-gems5")))

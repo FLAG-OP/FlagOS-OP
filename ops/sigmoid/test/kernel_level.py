@@ -10,6 +10,8 @@ sys.path.insert(0, str(OP_DIR))
 sys.path.insert(0, str(OP_DIR.parent.parent))
 
 # wt-2026-11-09-sigmoid-p800
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 
 def _sync(device: str) -> None:
@@ -179,6 +181,6 @@ def perf_cases(profile):
 
 
 if __name__ == "__main__":
-    from common.device import load_profile
+    from ops.sigmoid._profile import load_profile
     print(run(load_profile(sys.argv[1] if len(sys.argv) > 1
                            else "p800-kunlunxin-gems5")))

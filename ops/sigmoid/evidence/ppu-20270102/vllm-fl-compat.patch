@@ -1,0 +1,32 @@
+--- a/vllm_fl/dispatch/backends/vendor/thead/impl/attention.py
++++ b/vllm_fl/dispatch/backends/vendor/thead/impl/attention.py
+@@ -78,6 +78,9 @@
+     cp_world_size=1,
+     cp_rank=0,
+     cp_tot_seqused_k=None,
++    dynamic_causal=None,
++    mask_mod=None,
++    aux_tensors=None,
+ ):
+     """Custom flash_attn_varlen_func for PPU using the flash_attn_3 wheel.
+ 
+@@ -87,6 +90,11 @@
+     """
+     del fa_version, cp_world_size, cp_rank, cp_tot_seqused_k  # unused
+     del dropout_p, deterministic, return_attn_probs  # unused in FA3
++
++    if dynamic_causal is not None or mask_mod is not None or aux_tensors is not None:
++        raise NotImplementedError(
++            "PPU FA3 does not support dynamic_causal, mask_mod, or aux_tensors"
++        )
+ 
+     assert alibi_slopes is None, "Alibi is not supported in FA3"
+ 
+@@ -229,7 +237,6 @@
+     FlashAttentionMetadataBuilder,
+ )
+ from vllm.v1.attention.backends.fa_utils import (
+-    flash_attn_supports_fp8,
+     flash_attn_supports_sinks,
+     get_flash_attn_version,
+     is_flash_attn_varlen_func_available,

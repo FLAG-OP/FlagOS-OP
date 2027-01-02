@@ -1,5 +1,11 @@
 # aten.sigmoid 精度报告
 
+> PPU 新结果（2027-01-02，wt-2027-01-02-fix；wt <liyanze1560495@hotmail.com>）：
+> 原 kernel 75 例通过，max abs=1.788139e-7、max rel=9.652798e-7；
+> 候选黄金 93/93，最差 abs=2.441e-4、rel=4.909e-4。采用原 dtype 容差，未放宽。
+> 已检查布局、空张量、IEEE/NaN mask、确定性、敏感性和整型/bool 回退。
+> 见 [PPU 报告](ppu-20270102.md)。下文是 P800 历史结果。
+
 > wt-2026-11-09-sigmoid-p800
 
 | 覆盖项 | 内容 |

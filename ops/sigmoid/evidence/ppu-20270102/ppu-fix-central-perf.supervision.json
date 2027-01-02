@@ -1,0 +1,13 @@
+{
+  "label": "ppu-fix-central-perf",
+  "command": [
+    "python3",
+    "/workspace/ppu-fix-20270102/central_perf.py"
+  ],
+  "timeout_s": 120,
+  "started_at": 1798862861.937069,
+  "pid": 11537,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798862871.5628543
+}

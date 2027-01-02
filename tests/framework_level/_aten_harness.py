@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +27,8 @@ HERE = Path(__file__).parent
 INJECTION = ROOT / "injection"
 
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 # 算子 → 计数文件环境变量（与 ops/<op>/register.py 一致）
 COUNT_ENV = {
@@ -69,7 +72,7 @@ INJECT_ENV_VARS = (
     "FLAGOS_SDPA_MATH_ATTN", "A1_SDPA_MATH_IMPL", "A1_SDPA_CONSUMER",
     "A1_SDPA_EVIDENCE_FILE", "A1_SDPA_GRADPROBE",
     "FLAGOS_C2_RUN_ID", "A1_SIGMOID_CONSUMER",
-    "A1_SIGMOID_EVIDENCE_FILE",
+    "A1_SIGMOID_EVIDENCE_FILE", "A1_SIGMOID_PHASE_FILE",
 ) + tuple(COUNT_ENV.values())
 
 
@@ -152,6 +155,8 @@ def _run(model: str, out_json: str, *, inject: bool, count_dir: str,
         base_dir.mkdir(parents=True, exist_ok=True)
         for op, var in COUNT_ENV.items():
             env[var] = str(base_dir / op)
+    if env.get("A1_SIGMOID_EVIDENCE_FILE"):
+        env["A1_SIGMOID_PHASE_FILE"] = env["A1_SIGMOID_EVIDENCE_FILE"] + ".phase.json"
     cmd = [sys.executable, str(HERE / "_aten_runner.py"), str(out_json), model]
     subprocess.run(cmd, check=True, env=env, cwd=str(ROOT))
     return json.loads(Path(out_json).read_text())
@@ -319,7 +324,13 @@ def run_real_vllm(profile) -> dict:
     probe_ops = os.environ.get("A1_ENGINE_PROBE_OPS", "")
     sigmoid = "sigmoid" in ops
     common_env = _sigmoid_environment(profile) if sigmoid else {}
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+    artifact_root = os.environ.get("FLAGOS_C2_ARTIFACT_DIR") if sigmoid else None
+    if artifact_root:
+        Path(artifact_root).mkdir(parents=True, exist_ok=True)
+        workspace = nullcontext(tempfile.mkdtemp(prefix="sigmoid-c2-", dir=artifact_root))
+    else:
+        workspace = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    with workspace as d:
         out_base = os.path.join(d, "base.json")
         out_inj = os.path.join(d, "inj.json")
         count_dir = os.path.join(d, "counts")
@@ -482,6 +493,7 @@ def run_real_vllm(profile) -> dict:
         "baseline_zero_injection": not base_contaminated,
         "injected_counts": counts,
         "engine": "vllm",
+        "artifact_dir": str(d) if artifact_root else None,
         "profile": profile.name,
         "model": model,
         "output_match": match,

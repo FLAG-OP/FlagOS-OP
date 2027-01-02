@@ -1,0 +1,231 @@
+{
+  "base_commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "branch": "feat/sigmoid-ppu-scheduling",
+  "git_dirty": true,
+  "profile": "thead-ppu-c2",
+  "critical": [
+    {
+      "shape": [
+        65535
+      ],
+      "dtype": "float32",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 1.3078598959837109,
+      "backend_calls": 1,
+      "max_abs": 1.1920928955078125e-07
+    },
+    {
+      "shape": [
+        65536
+      ],
+      "dtype": "float16",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 0.22287514596246183,
+      "backend_calls": 1,
+      "max_abs": 0.000244140625
+    },
+    {
+      "shape": [
+        65535
+      ],
+      "dtype": "bfloat16",
+      "stage": "validated",
+      "status": "PASS",
+      "backend": "ops.sigmoid.kernel.backends.thead_ppu",
+      "block": 1024,
+      "cold_first_call_and_sync_s": 0.2261788840405643,
+      "backend_calls": 1,
+      "max_abs": 0.0
+    }
+  ],
+  "levels": [
+    {
+      "ok": true,
+      "cases": 75,
+      "shape_count": 19,
+      "optimized_dtypes": [
+        "float16",
+        "bfloat16",
+        "float32"
+      ],
+      "fallback_dtypes": [
+        "int32",
+        "int64",
+        "bool"
+      ],
+      "max_abs": 1.7881393432617188e-07,
+      "max_rel": 9.652798098613857e-07,
+      "sentinel": "deterministic+sensitive",
+      "triton_ms": 0.023773,
+      "native_ms": 0.009124,
+      "speedup_vs_native": 0.3838
+    },
+    {
+      "ok": true,
+      "registered": "aten::sigmoid@AutogradCUDA+CUDA",
+      "impl": "triton",
+      "intercepted_calls": 9,
+      "contract_counter": 9,
+      "optimized_dtypes": [
+        "float16",
+        "bfloat16",
+        "float32"
+      ],
+      "fallback_dtypes": [
+        "int32",
+        "int64",
+        "bool"
+      ],
+      "layout": "contiguous+noncontiguous+empty"
+    },
+    {
+      "ok": true,
+      "engine": "subprocess-transformer-activation",
+      "application_shape": [
+        2,
+        64,
+        4096
+      ],
+      "dtypes": {
+        "float16": {
+          "calls": 1,
+          "output_match": true
+        },
+        "bfloat16": {
+          "calls": 1,
+          "output_match": true
+        },
+        "float32": {
+          "calls": 1,
+          "output_match": true
+        }
+      },
+      "calls": 3
+    }
+  ],
+  "golden": {
+    "passed": 93,
+    "failed": 0
+  },
+  "unit": {
+    "tests": 572,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 8
+  },
+  "skipped_unit": [
+    {
+      "test": "ppu-development.tests.unit.test_p800_direct_shape_contract.test_softmax_direct_out_resizes_preallocated_empty",
+      "reason": "\u9700\u771f\u5b9e\u8bbe\u5907\uff08p800 \u76f4\u8c03\u8bbe\u5907\u6821\u9a8c\uff09"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_direct_shape_contract.test_native_layer_norm_direct_out_resizes_preallocated_empty",
+      "reason": "\u9700\u771f\u5b9e\u8bbe\u5907\uff08p800 \u76f4\u8c03\u8bbe\u5907\u6821\u9a8c\uff09"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_direct_shape_contract.test_ln_p800_stable_keepdim_3d_input",
+      "reason": "\u9700\u771f\u5b9e\u8bbe\u5907\uff08p800 \u76f4\u8c03\u8bbe\u5907\u6821\u9a8c\uff09"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_validate_and_profile.test_validate_unsupported_dtype_raises_runtimeerror[linear]",
+      "reason": "\u65e0\u8bbe\u5907\u6808"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_validate_and_profile.test_validate_unsupported_dtype_raises_runtimeerror[layer_norm]",
+      "reason": "\u65e0\u8bbe\u5907\u6808"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_validate_and_profile.test_validate_unsupported_dtype_raises_runtimeerror[native_layer_norm]",
+      "reason": "\u65e0\u8bbe\u5907\u6808"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_validate_and_profile.test_validate_unsupported_dtype_raises_runtimeerror[softmax]",
+      "reason": "\u65e0\u8bbe\u5907\u6808"
+    },
+    {
+      "test": "ppu-development.tests.unit.test_p800_validate_and_profile.test_validate_unsupported_dtype_raises_runtimeerror[_softmax]",
+      "reason": "\u65e0\u8bbe\u5907\u6808"
+    }
+  ],
+  "c2": {
+    "passed": true,
+    "errors": [],
+    "output_match": true,
+    "expected_requests": 2,
+    "generated_requests": 2,
+    "generated_tokens": 32,
+    "sigmoid_hits": 21,
+    "generation_hits": 17,
+    "worker_process_hit": true,
+    "consumer_records": 17,
+    "matched_consumer_records": 17
+  },
+  "perf": {
+    "cases": 36,
+    "triton_combinations": 12,
+    "triton_faster_than_native": 0,
+    "triton_native_ratio_min": 2.62021,
+    "triton_native_ratio_max": 4.730447
+  },
+  "compiler_artifacts": [
+    {
+      "binary_sha256": "7962b31ef987581aa1a01e702e53b5fb3bd2a54ba1d22830147903dc5daad016",
+      "binary_bytes": 5624,
+      "llir_bytes": 11228
+    },
+    {
+      "binary_sha256": "23efc266fe5ff248efa6b9262acf3a8c29d24984d1842e3f047a43d2aad1e83c",
+      "binary_bytes": 5920,
+      "llir_bytes": 11489
+    },
+    {
+      "binary_sha256": "5d82d70231346f036e821adb7098db3b5432dc7fb99cf27c04845b885b438118",
+      "binary_bytes": 5584,
+      "llir_bytes": 10496
+    },
+    {
+      "binary_sha256": "1bdf20bbea2099fec5d177c98efaddaea8740b12280f55ee298cbed8ff45218b",
+      "binary_bytes": 5920,
+      "llir_bytes": 11585
+    },
+    {
+      "binary_sha256": "ba01a36eaae69dfb28686ab73e483c539fc01747a40cb315455e5b099f41fa7b",
+      "binary_bytes": 5264,
+      "llir_bytes": 8529
+    },
+    {
+      "binary_sha256": "2b7075855a089dc1ee30937fee586a1f4b838c9a0a68829d24e2893f88d87900",
+      "binary_bytes": 5232,
+      "llir_bytes": 8241
+    },
+    {
+      "binary_sha256": "8a00a2fabe977d7b8a3c205c728a4b18f8bccf1d441019edc6a434e7e27d8f29",
+      "binary_bytes": 5816,
+      "llir_bytes": 10757
+    },
+    {
+      "binary_sha256": "20ce8b7adf9fd98f51c8cba3232338b61eb3fa27df22440dc4720deb484ecd28",
+      "binary_bytes": 5256,
+      "llir_bytes": 8589
+    },
+    {
+      "binary_sha256": "e59804a7457519e76b8fabd3b53a00dbdad51176a07e9c0570431d13f47bb48f",
+      "binary_bytes": 5624,
+      "llir_bytes": 11324
+    }
+  ],
+  "strict_validator_functions_unchanged": true,
+  "original_p800_files_unchanged": {
+    "ops/sigmoid/kernel/triton_level.py": true,
+    "ops/sigmoid/kernel/backends/kunlunxin.py": true,
+    "ops/sigmoid/reference.py": true
+  },
+  "p800_hardware_retest_performed": false,
+  "pushed_or_committed": false
+}

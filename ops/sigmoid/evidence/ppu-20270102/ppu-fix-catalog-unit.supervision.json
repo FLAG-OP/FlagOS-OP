@@ -1,0 +1,21 @@
+{
+  "label": "ppu-fix-catalog-unit",
+  "command": [
+    "python3",
+    "-m",
+    "pytest",
+    "-q",
+    "/workspace/ppu-development/tests/unit/test_ops_catalog.py",
+    "/workspace/ppu-development/tests/unit/test_evidence_check.py",
+    "/workspace/ppu-development/tests/unit/test_perf_registry_case_selection.py",
+    "-p",
+    "no:cacheprovider",
+    "--junitxml=/workspace/ppu-development/ops/sigmoid/evidence/ppu-20270102/catalog-unit.xml"
+  ],
+  "timeout_s": 180,
+  "started_at": 1798863254.9330895,
+  "pid": 11830,
+  "status": "PASS",
+  "returncode": 0,
+  "finished_at": 1798863263.0568907
+}

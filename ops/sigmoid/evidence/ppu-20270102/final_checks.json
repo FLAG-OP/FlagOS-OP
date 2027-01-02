@@ -1,0 +1,68 @@
+{
+  "base_commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "branch": "feat/sigmoid-ppu-scheduling",
+  "git_status": "M injection/a1_aten_ops.py\n M injection/sitecustomize.py\n M ops/README.md\n M ops/catalog.yaml\n M ops/sigmoid/README.md\n M ops/sigmoid/REPORT.md\n M ops/sigmoid/__init__.py\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/ANALYSIS.md\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/bench_dispatch.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/bench_matrix.json\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/bench_matrix.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/check_env.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/framework_level.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/golden_triton.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/kernel_level.log\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/manifest.json\n M ops/sigmoid/evidence/p800-current-validation-2026-11-27/op_level.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/ANALYSIS.md\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/REPORT.md\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_14336.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_14336.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_17.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_17.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_255.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/copy_255.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/generic_triton_257.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/identity.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/identity.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/manifest.json\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_14336.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_14336.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_17.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_17.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_255.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/native_sigmoid_255.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/sigmoid_255.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/sigmoid_255.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/sigmoid_257.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/sigmoid_257.stdout.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/vllm_tp2_c2.stderr.log\n M ops/sigmoid/evidence/p800-runtime-failure-2026-11-27/vllm_tp2_c2.stdout.log\n M ops/sigmoid/evidence/p800-tp1-c2-timeout-2026-12-11/ANALYSIS.md\n M ops/sigmoid/evidence/p800-tp1-c2-timeout-2026-12-11/captured_after_stop.txt\n M ops/sigmoid/evidence/p800-tp1-c2-timeout-2026-12-11/container_inspect_after_stop.json\n M ops/sigmoid/evidence/p800-tp1-c2-timeout-2026-12-11/git_status_after_stop.txt\n M ops/sigmoid/evidence/p800-tp1-c2-timeout-2026-12-11/xpu_smi_after_stop.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/ANALYSIS.md\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/captured_at_timeout.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/container_inspect_after_stop.json\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/container_inspect_before_stop.json\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/container_processes_at_timeout.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/exit_code.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/finished_at.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/run_baseline_diagnostic.sh\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/started_at.txt\n M ops/sigmoid/evidence/p800-tp1-usefg0-card3-2026-12-12/xpu_smi_at_timeout.txt\n M ops/sigmoid/evidence/redaction-record.json\n M ops/sigmoid/example.py\n M ops/sigmoid/goldendata/.gitignore\n M ops/sigmoid/goldendata/README.md\n M ops/sigmoid/goldendata/inputs_spec.yaml\n M ops/sigmoid/kernel/backends/__init__.py\n M ops/sigmoid/kernel/backends/kunlunxin.py\n M ops/sigmoid/kernel/hardware_level/BUILD.md\n M ops/sigmoid/kernel/hardware_level/kernel.cu\n M ops/sigmoid/kernel/hardware_level/xtorch_binding.cpp\n M ops/sigmoid/kernel/torch_level.py\n M ops/sigmoid/kernel/triton_level.py\n M ops/sigmoid/reference.py\n M ops/sigmoid/register.py\n M ops/sigmoid/reports/accuracy.md\n M ops/sigmoid/reports/development.md\n M ops/sigmoid/reports/performance.md\n M ops/sigmoid/reports/scope.md\n M ops/sigmoid/reports/test-report.md\n M ops/sigmoid/script/bench_dispatch.py\n M ops/sigmoid/script/bench_matrix.py\n M ops/sigmoid/script/bench_perf.py\n M ops/sigmoid/script/c2_real_vllm.py\n M ops/sigmoid/script/check_accuracy.py\n M ops/sigmoid/script/gen_golden.py\n M ops/sigmoid/script/p800_runtime_probe.py\n M ops/sigmoid/test/framework_level.py\n M ops/sigmoid/test/kernel_level.py\n M ops/sigmoid/test/op_level.py\n M tests/framework_level/_aten_harness.py\n M tests/framework_level/_aten_runner.py\n M tests/unit/test_sigmoid_register_contract.py\n?? injection/sigmoid_evidence.py\n?? ops/sigmoid/MERGE.md\n?? ops/sigmoid/PLATFORM.md\n?? ops/sigmoid/_profile.py\n?? ops/sigmoid/evidence/ppu-20270102/\n?? ops/sigmoid/kernel/backends/thead_ppu.py\n?? ops/sigmoid/reports/c2_thead-ppu-c2.md\n?? ops/sigmoid/reports/central_perf_thead-ppu-c2.md\n?? ops/sigmoid/reports/ppu-20270102.md\n?? tests/unit/test_sigmoid_capture_phases.py\n?? tests/unit/test_sigmoid_ppu_routing.py",
+  "staged": false,
+  "new_commit_created": false,
+  "pushed": false,
+  "tested_source_files_verified": 25,
+  "catalog_unit": {
+    "tests": 95,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "checks": {
+    "whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'ops/README.md', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "evidence": {
+      "command": [
+        "python3",
+        "scripts/evidence_check.py"
+      ],
+      "returncode": 0,
+      "stdout": "evidence_check: OK\n",
+      "stderr": ""
+    },
+    "ops_index": {
+      "command": [
+        "python3",
+        "scripts/build_ops_index.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": "ops/README.md is up to date.\n",
+      "stderr": ""
+    },
+    "env_index": {
+      "command": [
+        "python3",
+        "scripts/build_env_index.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": "/workspace/ppu-development/docs/environments.md is up to date.\n",
+      "stderr": ""
+    },
+    "image_index": {
+      "command": [
+        "python3",
+        "scripts/build_base_image_index.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": "/workspace/ppu-development/docs/base-images.md is up to date.\n",
+      "stderr": ""
+    }
+  },
+  "p800_hardware_retest": false,
+  "central_regression_baseline": "NEW, no baseline"
+}

@@ -5,6 +5,7 @@ import importlib
 import pytest
 
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
 # wt <liyanze1560495@hotmail.com>
 
 
@@ -120,3 +121,19 @@ def test_library_failure_leaves_registration_and_counter_state_clean(
     assert register._LIBS == {}
     assert register._REGISTERED_KEYS == ()
     assert register._ACTIVE_IMPL == "native"
+
+
+@pytest.mark.parametrize("platform", ["thead", "thead-ppu", "thead-ppu-c2"])
+def test_ppu_platform_registration_keeps_dual_keys(monkeypatch, platform):
+    register = _module(monkeypatch)
+    monkeypatch.setattr(register, "_runtime_vendor", lambda: "thead")
+    assert len(register.register_a1("CUDA", impl="triton", platform=platform)) == 2
+    assert register._REGISTERED_KEYS == ("AutogradCUDA", "CUDA")
+
+
+def test_ppu_platform_rejects_wrong_runtime_without_partial_state(monkeypatch):
+    register = _module(monkeypatch)
+    monkeypatch.setattr(register, "_runtime_vendor", lambda: "nvidia")
+    with pytest.raises(RuntimeError, match="PPU runtime"):
+        register.register_a1(platform="thead-ppu")
+    assert register._LIBS == {} and register._COUNTERS == []

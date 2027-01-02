@@ -17,6 +17,8 @@ import time
 from pathlib import Path
 
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 
 def main() -> None:
@@ -24,6 +26,9 @@ def main() -> None:
     ap.add_argument("out_json")
     ap.add_argument("model")
     args = ap.parse_args()
+
+    from injection.sigmoid_evidence import publish_phase
+    publish_phase("warmup")
 
     import torch  # noqa: F401
     # 先于 vllm 导入绑定后端：MLU 走 torch_mlu，P800/XPU 走 torch_xmlir。
@@ -55,14 +60,16 @@ def main() -> None:
               gpu_memory_utilization=0.2, trust_remote_code=True,
               disable_log_stats=True, **engine_kwargs)
     prompts = ["the future of AI is", "hello world"]
-    generation_started_at = time.time()
+    generation_started_at = publish_phase("generation")
     t0 = time.perf_counter()
-    outs = llm.generate(
-        prompts,
-        SamplingParams(max_tokens=16, temperature=0.0, detokenize=False),
-    )
+    try:
+        outs = llm.generate(
+            prompts,
+            SamplingParams(max_tokens=16, temperature=0.0, detokenize=False),
+        )
+    finally:
+        generation_finished_at = publish_phase("finished")
     latency = time.perf_counter() - t0
-    generation_finished_at = time.time()
     output_token_ids = [list(o.outputs[0].token_ids) for o in outs]
     result = {
         "runner_pid": os.getpid(),

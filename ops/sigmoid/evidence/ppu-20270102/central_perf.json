@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "case_id": "ops.sigmoid.triton",
+  "group": "ops",
+  "level": "kernel",
+  "device": "thead-ppu-c2",
+  "metrics": {
+    "latency_ms": 0.023763,
+    "GBps": 1412.036
+  },
+  "warmup": 20,
+  "iters": 100,
+  "timestamp": "2027-01-02T04:07:47.009681+00:00",
+  "git_commit": "0f81ac341e83be63295580c37a10e1206fcef85d",
+  "git_dirty": true,
+  "env_fingerprint": {
+    "torch": "2.11.0",
+    "triton": "3.6.0",
+    "flag_gems": "5.4.0+g0d95c2092",
+    "vllm_fl": "unknown",
+    "vllm": "0.24.0"
+  }
+}

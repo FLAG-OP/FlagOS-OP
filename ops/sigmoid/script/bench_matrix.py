@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 # wt-2026-11-09-sigmoid-p800
 # wt-2026-11-20-fix
+# wt-2027-01-02-fix
+# wt <liyanze1560495@hotmail.com>
 
 CASES = [
     ("tail_hidden", [1, 14336]),
@@ -82,7 +84,7 @@ def main() -> int:
     parser.add_argument("--out", help="可选 JSON 输出路径")
     args = parser.parse_args()
 
-    from common.device import load_profile
+    from ops.sigmoid._profile import load_profile
     profile = load_profile(args.profile)
     # 默认按官方 profile 暴露物理卡；允许部署环境显式选择同型号健康卡。
     # 例如新服务器物理 XPU 2 的小张量 XMLIR 路径会停住，本次使用 0,1。
